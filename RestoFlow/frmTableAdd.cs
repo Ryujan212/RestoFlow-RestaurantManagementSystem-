@@ -1,91 +1,71 @@
 ﻿using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class frmTableAdd : Form
     {
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+
         public frmTableAdd()
         {
             InitializeComponent();
-
-            // I-subscribe sa Load ug SizeChanged para ma-rounded ang tibuok pop-up form
-            this.Load += FrmTableAdd_Load;
-            this.SizeChanged += FrmTableAdd_SizeChanged;
+            btnCancelTable.Click += (s, e) => this.Close();
+            btnAddTable.Click += btnAddTable_Click;
         }
 
-        private void FrmTableAdd_Load(object sender, EventArgs e)
+        private void btnAddTable_Click(object sender, EventArgs e)
         {
-            ApplyFormRounding();
-        }
+            int tblNum = (int)numTableNumber.Value;
+            int seats = (int)numTableCapacity.Value;
 
-        private void FrmTableAdd_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyFormRounding();
-        }
-
-        // Method para gawing bilugan ang gilid ng mismong Windows Form para prehas sa mockup
-        private void ApplyFormRounding()
-        {
-            if (this.Width <= 0 || this.Height <= 0) return;
-
-            int radius = 25; // Kadak-on sa pagka-rounded sa mga kanto
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(this.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(this.Width - radius, this.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, this.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            this.Region = new Region(path);
-        }
-
-        // ADD / CREATE BUTTON NG POP-UP FORM MO
-        private void btnfrmAddTable_Click(object sender, EventArgs e)
-        {
-            // ========== VALIDATION ==========
-            if (numTableNumber.Value <= 0)
+            if (tblNum <= 0 || seats <= 0)
             {
-                MessageBox.Show("Please enter a valid Table Number!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                numTableNumber.Focus();
+                MessageBox.Show("Please enter a valid table number and seating capacity.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (numTableCapacity.Value <= 0)
+            try
             {
-                MessageBox.Show("Please enter a valid table capacity/seats!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                numTableCapacity.Focus();
-                return;
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+
+                    // Check duplicate table number
+                    string checkSql = "SELECT COUNT(*) FROM dining_tables WHERE number = @num";
+                    using (SqlCommand cmdChk = new SqlCommand(checkSql, conn))
+                    {
+                        cmdChk.Parameters.AddWithValue("@num", tblNum.ToString());
+                        if (Convert.ToInt32(cmdChk.ExecuteScalar()) > 0)
+                        {
+                            MessageBox.Show($"Table {tblNum} already exists!", "Duplicate", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            return;
+                        }
+                    }
+
+                    string insertSql = "INSERT INTO dining_tables (number, seats, status) VALUES (@num, @seats, 'available')";
+                    using (SqlCommand cmd = new SqlCommand(insertSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@num", tblNum.ToString());
+                        cmd.Parameters.AddWithValue("@seats", seats);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
-
-            // ========== SAVE DATA MULA SA INPUTS MO ==========
-            TableModel newTable = new TableModel
+            catch (Exception ex)
             {
-                // KINI NA JUD: Numero ra gyud ang ipasa (e.g. "6" o "1") aron mao ray mabutang sa lblTableNumber!
-                TableNumber = numTableNumber.Value.ToString(),
-
-                // Ang capacity value mapunta sa seats field
-                Seats = (int)numTableCapacity.Value,
-                Status = "Available" // Default status sa simula
-            };
-
-            // I-save ang mesa sa static list ng Tables form
-            RestoFlow.Tables.AllTables.Add(newTable);
-
-            MessageBox.Show("Table added successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            // I-set ang result sa OK para mag-trigger ang refresh sa kabilang screen
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+                MessageBox.Show("Error adding table: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
-
-        // CANCEL BUTTON NG POP-UP FORM MO
-        private void btnCancelAddTable_Click(object sender, EventArgs e)
+            private void btnCancelTable_Click(object sender, EventArgs e)
         {
-            this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
+
     }
 }
+

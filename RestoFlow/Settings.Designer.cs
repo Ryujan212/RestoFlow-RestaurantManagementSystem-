@@ -28,732 +28,657 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.pnlRestaurantInfo = new System.Windows.Forms.Panel();
-            this.pnlBackup = new System.Windows.Forms.Panel();
-            this.label10 = new System.Windows.Forms.Label();
-            this.btnRestore = new System.Windows.Forms.Button();
-            this.btnBackup = new System.Windows.Forms.Button();
-            this.label9 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.pnlInsideRestInfo = new System.Windows.Forms.Panel();
-            this.btnSaveRestaurant = new System.Windows.Forms.Button();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.pnlProfile = new Guna.UI2.WinForms.Guna2Panel();
+            this.pnlAccount = new Guna.UI2.WinForms.Guna2Panel();
+            this.pnlSecurity = new Guna.UI2.WinForms.Guna2Panel();
+            this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
-            this.txtEmail = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
-            this.txtContactNumber = new System.Windows.Forms.TextBox();
+            this.label4 = new System.Windows.Forms.Label();
             this.label5 = new System.Windows.Forms.Label();
-            this.txtAddress = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
-            this.txtRestaurantName = new System.Windows.Forms.TextBox();
             this.label7 = new System.Windows.Forms.Label();
-            this.pnlGenSettings = new System.Windows.Forms.Panel();
-            this.pnlUserManagement = new System.Windows.Forms.Panel();
-            this.btnManage = new System.Windows.Forms.Button();
-            this.label17 = new System.Windows.Forms.Label();
-            this.label18 = new System.Windows.Forms.Label();
-            this.pnlInsideGenSettings = new System.Windows.Forms.Panel();
-            this.txtServiceCharge = new System.Windows.Forms.TextBox();
-            this.txtTaxRate = new System.Windows.Forms.TextBox();
-            this.chkReceiptFooter = new System.Windows.Forms.CheckBox();
-            this.txtReceiptFooter = new System.Windows.Forms.TextBox();
-            this.cbCurrency = new System.Windows.Forms.ComboBox();
-            this.btnSaveGeneral = new System.Windows.Forms.Button();
-            this.label11 = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
+            this.txtRestoName = new Guna.UI2.WinForms.Guna2TextBox();
+            this.txtAddress = new Guna.UI2.WinForms.Guna2TextBox();
+            this.txtContact = new Guna.UI2.WinForms.Guna2TextBox();
+            this.numVatRate = new Guna.UI2.WinForms.Guna2NumericUpDown();
+            this.txtFooter = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnSaveChanges = new Guna.UI2.WinForms.Guna2Button();
+            this.label9 = new System.Windows.Forms.Label();
+            this.guna2Panel4 = new Guna.UI2.WinForms.Guna2Panel();
+            this.label10 = new System.Windows.Forms.Label();
+            this.lblAccountName = new System.Windows.Forms.Label();
+            this.guna2Panel5 = new Guna.UI2.WinForms.Guna2Panel();
             this.label12 = new System.Windows.Forms.Label();
-            this.label13 = new System.Windows.Forms.Label();
+            this.lblAccountRole = new System.Windows.Forms.Label();
             this.label14 = new System.Windows.Forms.Label();
             this.label15 = new System.Windows.Forms.Label();
-            this.pnlSystemSettings = new System.Windows.Forms.Panel();
-            this.pnlAboutSystem = new System.Windows.Forms.Panel();
-            this.label26 = new System.Windows.Forms.Label();
-            this.label25 = new System.Windows.Forms.Label();
-            this.label24 = new System.Windows.Forms.Label();
-            this.label20 = new System.Windows.Forms.Label();
-            this.label23 = new System.Windows.Forms.Label();
-            this.pnlInsideSystemSettings = new System.Windows.Forms.Panel();
-            this.chkLowStock = new System.Windows.Forms.CheckBox();
-            this.chkDarkMode = new System.Windows.Forms.CheckBox();
-            this.btnSaveSystem = new System.Windows.Forms.Button();
-            this.txtAutoLogout = new System.Windows.Forms.TextBox();
+            this.btnSettingsLogout = new Guna.UI2.WinForms.Guna2Button();
+            this.guna2Panel6 = new Guna.UI2.WinForms.Guna2Panel();
             this.label16 = new System.Windows.Forms.Label();
+            this.label17 = new System.Windows.Forms.Label();
+            this.label18 = new System.Windows.Forms.Label();
+            this.label19 = new System.Windows.Forms.Label();
+            this.label20 = new System.Windows.Forms.Label();
+            this.btnUpdatePin = new Guna.UI2.WinForms.Guna2Button();
+            this.txtManagerPin = new Guna.UI2.WinForms.Guna2TextBox();
+            this.lblCurrentPin = new System.Windows.Forms.Label();
+            this.guna2Panel7 = new Guna.UI2.WinForms.Guna2Panel();
             this.label22 = new System.Windows.Forms.Label();
-            this.pictureBox7 = new System.Windows.Forms.PictureBox();
-            this.pictureBox6 = new System.Windows.Forms.PictureBox();
-            this.pictureBox5 = new System.Windows.Forms.PictureBox();
-            this.pictureBox4 = new System.Windows.Forms.PictureBox();
-            this.pictureBox3 = new System.Windows.Forms.PictureBox();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.pnlRestaurantInfo.SuspendLayout();
-            this.pnlBackup.SuspendLayout();
-            this.pnlInsideRestInfo.SuspendLayout();
-            this.pnlGenSettings.SuspendLayout();
-            this.pnlUserManagement.SuspendLayout();
-            this.pnlInsideGenSettings.SuspendLayout();
-            this.pnlSystemSettings.SuspendLayout();
-            this.pnlAboutSystem.SuspendLayout();
-            this.pnlInsideSystemSettings.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
+            this.label23 = new System.Windows.Forms.Label();
+            this.panel1.SuspendLayout();
+            this.pnlProfile.SuspendLayout();
+            this.pnlAccount.SuspendLayout();
+            this.pnlSecurity.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numVatRate)).BeginInit();
+            this.guna2Panel4.SuspendLayout();
+            this.guna2Panel5.SuspendLayout();
+            this.guna2Panel6.SuspendLayout();
+            this.guna2Panel7.SuspendLayout();
             this.SuspendLayout();
             // 
-            // pnlRestaurantInfo
+            // panel1
             // 
-            this.pnlRestaurantInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(64)))), ((int)(((byte)(0)))));
-            this.pnlRestaurantInfo.Controls.Add(this.pnlBackup);
-            this.pnlRestaurantInfo.Controls.Add(this.pnlInsideRestInfo);
-            this.pnlRestaurantInfo.Location = new System.Drawing.Point(68, 63);
-            this.pnlRestaurantInfo.Name = "pnlRestaurantInfo";
-            this.pnlRestaurantInfo.Size = new System.Drawing.Size(432, 691);
-            this.pnlRestaurantInfo.TabIndex = 10;
+            this.panel1.Controls.Add(this.guna2Panel7);
+            this.panel1.Controls.Add(this.pnlSecurity);
+            this.panel1.Controls.Add(this.pnlAccount);
+            this.panel1.Controls.Add(this.pnlProfile);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1440, 990);
+            this.panel1.TabIndex = 0;
             // 
-            // pnlBackup
+            // pnlProfile
             // 
-            this.pnlBackup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlBackup.Controls.Add(this.label10);
-            this.pnlBackup.Controls.Add(this.btnRestore);
-            this.pnlBackup.Controls.Add(this.btnBackup);
-            this.pnlBackup.Controls.Add(this.label9);
-            this.pnlBackup.Controls.Add(this.label8);
-            this.pnlBackup.Controls.Add(this.pictureBox3);
-            this.pnlBackup.Location = new System.Drawing.Point(19, 447);
-            this.pnlBackup.Name = "pnlBackup";
-            this.pnlBackup.Size = new System.Drawing.Size(395, 222);
-            this.pnlBackup.TabIndex = 12;
+            this.pnlProfile.BackColor = System.Drawing.Color.Transparent;
+            this.pnlProfile.BorderRadius = 20;
+            this.pnlProfile.Controls.Add(this.btnSaveChanges);
+            this.pnlProfile.Controls.Add(this.txtFooter);
+            this.pnlProfile.Controls.Add(this.numVatRate);
+            this.pnlProfile.Controls.Add(this.txtContact);
+            this.pnlProfile.Controls.Add(this.txtAddress);
+            this.pnlProfile.Controls.Add(this.txtRestoName);
+            this.pnlProfile.Controls.Add(this.label8);
+            this.pnlProfile.Controls.Add(this.label7);
+            this.pnlProfile.Controls.Add(this.label6);
+            this.pnlProfile.Controls.Add(this.label5);
+            this.pnlProfile.Controls.Add(this.label4);
+            this.pnlProfile.Controls.Add(this.label3);
+            this.pnlProfile.Controls.Add(this.label2);
+            this.pnlProfile.Controls.Add(this.label1);
+            this.pnlProfile.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.pnlProfile.Location = new System.Drawing.Point(26, 24);
+            this.pnlProfile.Name = "pnlProfile";
+            this.pnlProfile.Size = new System.Drawing.Size(835, 514);
+            this.pnlProfile.TabIndex = 0;
             // 
-            // label10
+            // pnlAccount
             // 
-            this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.Location = new System.Drawing.Point(26, 174);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(102, 20);
-            this.label10.TabIndex = 14;
-            this.label10.Text = "Last Backup:";
+            this.pnlAccount.BackColor = System.Drawing.Color.Transparent;
+            this.pnlAccount.BorderRadius = 20;
+            this.pnlAccount.Controls.Add(this.btnSettingsLogout);
+            this.pnlAccount.Controls.Add(this.label14);
+            this.pnlAccount.Controls.Add(this.guna2Panel5);
+            this.pnlAccount.Controls.Add(this.lblAccountName);
+            this.pnlAccount.Controls.Add(this.guna2Panel4);
+            this.pnlAccount.Controls.Add(this.label9);
+            this.pnlAccount.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.pnlAccount.Location = new System.Drawing.Point(901, 24);
+            this.pnlAccount.Name = "pnlAccount";
+            this.pnlAccount.Size = new System.Drawing.Size(493, 344);
+            this.pnlAccount.TabIndex = 1;
             // 
-            // btnRestore
+            // pnlSecurity
             // 
-            this.btnRestore.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnRestore.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRestore.ForeColor = System.Drawing.Color.White;
-            this.btnRestore.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnRestore.Location = new System.Drawing.Point(195, 106);
-            this.btnRestore.Name = "btnRestore";
-            this.btnRestore.Size = new System.Drawing.Size(173, 54);
-            this.btnRestore.TabIndex = 13;
-            this.btnRestore.Text = "Restore Backup";
-            this.btnRestore.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnRestore.UseVisualStyleBackColor = false;
+            this.pnlSecurity.BackColor = System.Drawing.Color.Transparent;
+            this.pnlSecurity.BorderRadius = 20;
+            this.pnlSecurity.Controls.Add(this.lblCurrentPin);
+            this.pnlSecurity.Controls.Add(this.txtManagerPin);
+            this.pnlSecurity.Controls.Add(this.btnUpdatePin);
+            this.pnlSecurity.Controls.Add(this.label20);
+            this.pnlSecurity.Controls.Add(this.label19);
+            this.pnlSecurity.Controls.Add(this.label18);
+            this.pnlSecurity.Controls.Add(this.label17);
+            this.pnlSecurity.Controls.Add(this.guna2Panel6);
+            this.pnlSecurity.Controls.Add(this.label15);
+            this.pnlSecurity.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.pnlSecurity.Location = new System.Drawing.Point(26, 568);
+            this.pnlSecurity.Name = "pnlSecurity";
+            this.pnlSecurity.Size = new System.Drawing.Size(835, 378);
+            this.pnlSecurity.TabIndex = 1;
             // 
-            // btnBackup
+            // label1
             // 
-            this.btnBackup.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnBackup.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBackup.ForeColor = System.Drawing.Color.White;
-            this.btnBackup.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnBackup.Location = new System.Drawing.Point(16, 106);
-            this.btnBackup.Name = "btnBackup";
-            this.btnBackup.Size = new System.Drawing.Size(173, 54);
-            this.btnBackup.TabIndex = 12;
-            this.btnBackup.Text = "Backup Now";
-            this.btnBackup.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnBackup.UseVisualStyleBackColor = false;
-            // 
-            // label9
-            // 
-            this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(26, 73);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(281, 20);
-            this.label9.TabIndex = 11;
-            this.label9.Text = "Back up your data to prevent data lose";
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.Location = new System.Drawing.Point(86, 22);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(255, 29);
-            this.label8.TabIndex = 11;
-            this.label8.Text = "Back up and Restore";
-            // 
-            // pnlInsideRestInfo
-            // 
-            this.pnlInsideRestInfo.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlInsideRestInfo.Controls.Add(this.pictureBox1);
-            this.pnlInsideRestInfo.Controls.Add(this.btnSaveRestaurant);
-            this.pnlInsideRestInfo.Controls.Add(this.label2);
-            this.pnlInsideRestInfo.Controls.Add(this.txtEmail);
-            this.pnlInsideRestInfo.Controls.Add(this.label3);
-            this.pnlInsideRestInfo.Controls.Add(this.txtContactNumber);
-            this.pnlInsideRestInfo.Controls.Add(this.label5);
-            this.pnlInsideRestInfo.Controls.Add(this.txtAddress);
-            this.pnlInsideRestInfo.Controls.Add(this.label6);
-            this.pnlInsideRestInfo.Controls.Add(this.txtRestaurantName);
-            this.pnlInsideRestInfo.Controls.Add(this.label7);
-            this.pnlInsideRestInfo.Location = new System.Drawing.Point(19, 15);
-            this.pnlInsideRestInfo.Name = "pnlInsideRestInfo";
-            this.pnlInsideRestInfo.Size = new System.Drawing.Size(395, 416);
-            this.pnlInsideRestInfo.TabIndex = 11;
-            // 
-            // btnSaveRestaurant
-            // 
-            this.btnSaveRestaurant.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnSaveRestaurant.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveRestaurant.ForeColor = System.Drawing.Color.White;
-            this.btnSaveRestaurant.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnSaveRestaurant.Location = new System.Drawing.Point(16, 338);
-            this.btnSaveRestaurant.Name = "btnSaveRestaurant";
-            this.btnSaveRestaurant.Size = new System.Drawing.Size(331, 45);
-            this.btnSaveRestaurant.TabIndex = 10;
-            this.btnSaveRestaurant.Text = "Save Changes";
-            this.btnSaveRestaurant.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnSaveRestaurant.UseVisualStyleBackColor = false;
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(20, 17);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(220, 32);
+            this.label1.TabIndex = 0;
+            this.label1.Text = "Restaurant profile";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(86, 27);
+            this.label2.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Location = new System.Drawing.Point(22, 57);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(275, 29);
+            this.label2.Size = new System.Drawing.Size(361, 21);
             this.label2.TabIndex = 1;
-            this.label2.Text = "Restaurant Information";
-            // 
-            // txtEmail
-            // 
-            this.txtEmail.Location = new System.Drawing.Point(30, 293);
-            this.txtEmail.Name = "txtEmail";
-            this.txtEmail.Size = new System.Drawing.Size(331, 26);
-            this.txtEmail.TabIndex = 9;
+            this.label2.Text = "Shown on receipts and used for VAT computations.";
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(26, 84);
+            this.label3.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Location = new System.Drawing.Point(22, 92);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(135, 20);
+            this.label3.Size = new System.Drawing.Size(132, 21);
             this.label3.TabIndex = 2;
-            this.label3.Text = "Restaurant Name";
+            this.label3.Text = "Restaurant name";
             // 
-            // txtContactNumber
+            // label4
             // 
-            this.txtContactNumber.Location = new System.Drawing.Point(30, 232);
-            this.txtContactNumber.Name = "txtContactNumber";
-            this.txtContactNumber.Size = new System.Drawing.Size(331, 26);
-            this.txtContactNumber.TabIndex = 8;
+            this.label4.AutoSize = true;
+            this.label4.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label4.Location = new System.Drawing.Point(22, 168);
+            this.label4.Name = "label4";
+            this.label4.Size = new System.Drawing.Size(70, 21);
+            this.label4.TabIndex = 3;
+            this.label4.Text = "Address";
             // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(26, 148);
+            this.label5.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label5.Location = new System.Drawing.Point(22, 241);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(68, 20);
-            this.label5.TabIndex = 3;
-            this.label5.Text = "Address";
-            // 
-            // txtAddress
-            // 
-            this.txtAddress.Location = new System.Drawing.Point(30, 171);
-            this.txtAddress.Name = "txtAddress";
-            this.txtAddress.Size = new System.Drawing.Size(331, 26);
-            this.txtAddress.TabIndex = 7;
+            this.label5.Size = new System.Drawing.Size(128, 21);
+            this.label5.TabIndex = 4;
+            this.label5.Text = "Contact number";
             // 
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(26, 209);
+            this.label6.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label6.Location = new System.Drawing.Point(22, 332);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(116, 20);
-            this.label6.TabIndex = 4;
-            this.label6.Text = "Contact Nmber";
-            // 
-            // txtRestaurantName
-            // 
-            this.txtRestaurantName.Location = new System.Drawing.Point(30, 119);
-            this.txtRestaurantName.Name = "txtRestaurantName";
-            this.txtRestaurantName.Size = new System.Drawing.Size(331, 26);
-            this.txtRestaurantName.TabIndex = 6;
+            this.label6.Size = new System.Drawing.Size(117, 21);
+            this.label6.TabIndex = 5;
+            this.label6.Text = "Receipt footer";
             // 
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(26, 270);
+            this.label7.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label7.Location = new System.Drawing.Point(443, 241);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(48, 20);
-            this.label7.TabIndex = 5;
-            this.label7.Text = "Email";
+            this.label7.Size = new System.Drawing.Size(98, 21);
+            this.label7.TabIndex = 6;
+            this.label7.Text = "VAT rate (%)";
             // 
-            // pnlGenSettings
+            // label8
             // 
-            this.pnlGenSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(64)))), ((int)(((byte)(0)))));
-            this.pnlGenSettings.Controls.Add(this.pnlUserManagement);
-            this.pnlGenSettings.Controls.Add(this.pnlInsideGenSettings);
-            this.pnlGenSettings.Location = new System.Drawing.Point(537, 63);
-            this.pnlGenSettings.Name = "pnlGenSettings";
-            this.pnlGenSettings.Size = new System.Drawing.Size(432, 691);
-            this.pnlGenSettings.TabIndex = 11;
+            this.label8.AutoSize = true;
+            this.label8.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label8.ForeColor = System.Drawing.Color.DimGray;
+            this.label8.Location = new System.Drawing.Point(443, 322);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(195, 21);
+            this.label8.TabIndex = 7;
+            this.label8.Text = "Applied at the point of sale";
             // 
-            // pnlUserManagement
+            // txtRestoName
             // 
-            this.pnlUserManagement.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlUserManagement.Controls.Add(this.btnManage);
-            this.pnlUserManagement.Controls.Add(this.label17);
-            this.pnlUserManagement.Controls.Add(this.label18);
-            this.pnlUserManagement.Controls.Add(this.pictureBox5);
-            this.pnlUserManagement.Location = new System.Drawing.Point(18, 447);
-            this.pnlUserManagement.Name = "pnlUserManagement";
-            this.pnlUserManagement.Size = new System.Drawing.Size(395, 222);
-            this.pnlUserManagement.TabIndex = 15;
+            this.txtRestoName.BorderColor = System.Drawing.Color.DimGray;
+            this.txtRestoName.BorderRadius = 10;
+            this.txtRestoName.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtRestoName.DefaultText = "";
+            this.txtRestoName.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtRestoName.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtRestoName.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtRestoName.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtRestoName.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtRestoName.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtRestoName.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtRestoName.Location = new System.Drawing.Point(26, 117);
+            this.txtRestoName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtRestoName.Name = "txtRestoName";
+            this.txtRestoName.PlaceholderText = "";
+            this.txtRestoName.SelectedText = "";
+            this.txtRestoName.Size = new System.Drawing.Size(755, 44);
+            this.txtRestoName.TabIndex = 8;
             // 
-            // btnManage
+            // txtAddress
             // 
-            this.btnManage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnManage.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnManage.ForeColor = System.Drawing.Color.White;
-            this.btnManage.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnManage.Location = new System.Drawing.Point(16, 106);
-            this.btnManage.Name = "btnManage";
-            this.btnManage.Size = new System.Drawing.Size(173, 54);
-            this.btnManage.TabIndex = 12;
-            this.btnManage.Text = "Manage Users";
-            this.btnManage.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnManage.UseVisualStyleBackColor = false;
+            this.txtAddress.BorderColor = System.Drawing.Color.DimGray;
+            this.txtAddress.BorderRadius = 10;
+            this.txtAddress.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtAddress.DefaultText = "";
+            this.txtAddress.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtAddress.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtAddress.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtAddress.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtAddress.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtAddress.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtAddress.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtAddress.Location = new System.Drawing.Point(26, 193);
+            this.txtAddress.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtAddress.Name = "txtAddress";
+            this.txtAddress.PlaceholderText = "";
+            this.txtAddress.SelectedText = "";
+            this.txtAddress.Size = new System.Drawing.Size(755, 43);
+            this.txtAddress.TabIndex = 9;
             // 
-            // label17
+            // txtContact
             // 
-            this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(26, 73);
-            this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(284, 20);
-            this.label17.TabIndex = 11;
-            this.label17.Text = "Manage system users and their access";
+            this.txtContact.BorderColor = System.Drawing.Color.DimGray;
+            this.txtContact.BorderRadius = 10;
+            this.txtContact.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtContact.DefaultText = "";
+            this.txtContact.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtContact.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtContact.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtContact.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtContact.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtContact.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtContact.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtContact.Location = new System.Drawing.Point(26, 267);
+            this.txtContact.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtContact.Name = "txtContact";
+            this.txtContact.PlaceholderText = "";
+            this.txtContact.SelectedText = "";
+            this.txtContact.Size = new System.Drawing.Size(403, 44);
+            this.txtContact.TabIndex = 10;
             // 
-            // label18
+            // numVatRate
             // 
-            this.label18.AutoSize = true;
-            this.label18.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label18.Location = new System.Drawing.Point(86, 22);
-            this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(225, 29);
-            this.label18.TabIndex = 11;
-            this.label18.Text = "User Management";
+            this.numVatRate.BackColor = System.Drawing.Color.Transparent;
+            this.numVatRate.BorderColor = System.Drawing.Color.DimGray;
+            this.numVatRate.BorderRadius = 10;
+            this.numVatRate.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.numVatRate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.numVatRate.Location = new System.Drawing.Point(447, 265);
+            this.numVatRate.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.numVatRate.Name = "numVatRate";
+            this.numVatRate.Size = new System.Drawing.Size(334, 45);
+            this.numVatRate.TabIndex = 11;
             // 
-            // pnlInsideGenSettings
+            // txtFooter
             // 
-            this.pnlInsideGenSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlInsideGenSettings.Controls.Add(this.txtServiceCharge);
-            this.pnlInsideGenSettings.Controls.Add(this.txtTaxRate);
-            this.pnlInsideGenSettings.Controls.Add(this.chkReceiptFooter);
-            this.pnlInsideGenSettings.Controls.Add(this.txtReceiptFooter);
-            this.pnlInsideGenSettings.Controls.Add(this.cbCurrency);
-            this.pnlInsideGenSettings.Controls.Add(this.pictureBox4);
-            this.pnlInsideGenSettings.Controls.Add(this.btnSaveGeneral);
-            this.pnlInsideGenSettings.Controls.Add(this.label11);
-            this.pnlInsideGenSettings.Controls.Add(this.label12);
-            this.pnlInsideGenSettings.Controls.Add(this.label13);
-            this.pnlInsideGenSettings.Controls.Add(this.label14);
-            this.pnlInsideGenSettings.Controls.Add(this.label15);
-            this.pnlInsideGenSettings.Location = new System.Drawing.Point(18, 15);
-            this.pnlInsideGenSettings.Name = "pnlInsideGenSettings";
-            this.pnlInsideGenSettings.Size = new System.Drawing.Size(395, 416);
-            this.pnlInsideGenSettings.TabIndex = 12;
+            this.txtFooter.BorderColor = System.Drawing.Color.DimGray;
+            this.txtFooter.BorderRadius = 10;
+            this.txtFooter.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtFooter.DefaultText = "";
+            this.txtFooter.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtFooter.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtFooter.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtFooter.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtFooter.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtFooter.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtFooter.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtFooter.Location = new System.Drawing.Point(26, 362);
+            this.txtFooter.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtFooter.Multiline = true;
+            this.txtFooter.Name = "txtFooter";
+            this.txtFooter.PlaceholderText = "";
+            this.txtFooter.SelectedText = "";
+            this.txtFooter.Size = new System.Drawing.Size(755, 60);
+            this.txtFooter.TabIndex = 12;
             // 
-            // txtServiceCharge
+            // btnSaveChanges
             // 
-            this.txtServiceCharge.Location = new System.Drawing.Point(219, 180);
-            this.txtServiceCharge.Name = "txtServiceCharge";
-            this.txtServiceCharge.Size = new System.Drawing.Size(149, 26);
-            this.txtServiceCharge.TabIndex = 15;
+            this.btnSaveChanges.BorderColor = System.Drawing.Color.Gainsboro;
+            this.btnSaveChanges.BorderRadius = 10;
+            this.btnSaveChanges.BorderThickness = 1;
+            this.btnSaveChanges.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveChanges.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveChanges.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSaveChanges.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSaveChanges.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnSaveChanges.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveChanges.ForeColor = System.Drawing.Color.White;
+            this.btnSaveChanges.Location = new System.Drawing.Point(26, 443);
+            this.btnSaveChanges.Name = "btnSaveChanges";
+            this.btnSaveChanges.Size = new System.Drawing.Size(182, 43);
+            this.btnSaveChanges.TabIndex = 13;
+            this.btnSaveChanges.Text = "Save changes";
             // 
-            // txtTaxRate
+            // label9
             // 
-            this.txtTaxRate.Location = new System.Drawing.Point(219, 145);
-            this.txtTaxRate.Name = "txtTaxRate";
-            this.txtTaxRate.Size = new System.Drawing.Size(149, 26);
-            this.txtTaxRate.TabIndex = 14;
+            this.label9.AutoSize = true;
+            this.label9.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label9.Location = new System.Drawing.Point(12, 17);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(165, 32);
+            this.label9.TabIndex = 1;
+            this.label9.Text = "Your account";
             // 
-            // chkReceiptFooter
+            // guna2Panel4
             // 
-            this.chkReceiptFooter.AutoSize = true;
-            this.chkReceiptFooter.Location = new System.Drawing.Point(30, 293);
-            this.chkReceiptFooter.Name = "chkReceiptFooter";
-            this.chkReceiptFooter.Size = new System.Drawing.Size(195, 24);
-            this.chkReceiptFooter.TabIndex = 13;
-            this.chkReceiptFooter.Text = "Enable Receipt Footer";
-            this.chkReceiptFooter.UseVisualStyleBackColor = true;
+            this.guna2Panel4.BorderRadius = 16;
+            this.guna2Panel4.Controls.Add(this.label10);
+            this.guna2Panel4.FillColor = System.Drawing.Color.Linen;
+            this.guna2Panel4.Location = new System.Drawing.Point(50, 71);
+            this.guna2Panel4.Name = "guna2Panel4";
+            this.guna2Panel4.Size = new System.Drawing.Size(42, 42);
+            this.guna2Panel4.TabIndex = 2;
             // 
-            // txtReceiptFooter
+            // label10
             // 
-            this.txtReceiptFooter.Location = new System.Drawing.Point(30, 251);
-            this.txtReceiptFooter.Name = "txtReceiptFooter";
-            this.txtReceiptFooter.Size = new System.Drawing.Size(161, 26);
-            this.txtReceiptFooter.TabIndex = 12;
+            this.label10.AutoSize = true;
+            this.label10.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label10.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.label10.Location = new System.Drawing.Point(9, 8);
+            this.label10.Name = "label10";
+            this.label10.Size = new System.Drawing.Size(25, 25);
+            this.label10.TabIndex = 3;
+            this.label10.Text = "A";
             // 
-            // cbCurrency
+            // lblAccountName
             // 
-            this.cbCurrency.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbCurrency.FormattingEnabled = true;
-            this.cbCurrency.Location = new System.Drawing.Point(219, 103);
-            this.cbCurrency.Name = "cbCurrency";
-            this.cbCurrency.Size = new System.Drawing.Size(149, 28);
-            this.cbCurrency.TabIndex = 11;
+            this.lblAccountName.AutoSize = true;
+            this.lblAccountName.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAccountName.Location = new System.Drawing.Point(98, 82);
+            this.lblAccountName.Name = "lblAccountName";
+            this.lblAccountName.Size = new System.Drawing.Size(61, 21);
+            this.lblAccountName.TabIndex = 4;
+            this.lblAccountName.Text = "Admin";
             // 
-            // btnSaveGeneral
+            // guna2Panel5
             // 
-            this.btnSaveGeneral.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnSaveGeneral.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveGeneral.ForeColor = System.Drawing.Color.White;
-            this.btnSaveGeneral.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnSaveGeneral.Location = new System.Drawing.Point(16, 338);
-            this.btnSaveGeneral.Name = "btnSaveGeneral";
-            this.btnSaveGeneral.Size = new System.Drawing.Size(331, 45);
-            this.btnSaveGeneral.TabIndex = 10;
-            this.btnSaveGeneral.Text = "Save Changes";
-            this.btnSaveGeneral.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnSaveGeneral.UseVisualStyleBackColor = false;
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.Location = new System.Drawing.Point(86, 27);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(208, 29);
-            this.label11.TabIndex = 1;
-            this.label11.Text = "General Settings";
+            this.guna2Panel5.BorderColor = System.Drawing.Color.Gainsboro;
+            this.guna2Panel5.BorderRadius = 24;
+            this.guna2Panel5.Controls.Add(this.lblAccountRole);
+            this.guna2Panel5.Controls.Add(this.label12);
+            this.guna2Panel5.FillColor = System.Drawing.Color.Linen;
+            this.guna2Panel5.Location = new System.Drawing.Point(28, 144);
+            this.guna2Panel5.Name = "guna2Panel5";
+            this.guna2Panel5.Size = new System.Drawing.Size(425, 45);
+            this.guna2Panel5.TabIndex = 5;
             // 
             // label12
             // 
             this.label12.AutoSize = true;
-            this.label12.Location = new System.Drawing.Point(26, 106);
+            this.label12.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label12.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.label12.Location = new System.Drawing.Point(30, 6);
             this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(72, 20);
-            this.label12.TabIndex = 2;
-            this.label12.Text = "Currency";
+            this.label12.Size = new System.Drawing.Size(43, 30);
+            this.label12.TabIndex = 0;
+            this.label12.Text = "🛡️";
             // 
-            // label13
+            // lblAccountRole
             // 
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(26, 148);
-            this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(101, 20);
-            this.label13.TabIndex = 3;
-            this.label13.Text = "Tax Rate (%)";
+            this.lblAccountRole.AutoSize = true;
+            this.lblAccountRole.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblAccountRole.Location = new System.Drawing.Point(79, 13);
+            this.lblAccountRole.Name = "lblAccountRole";
+            this.lblAccountRole.Size = new System.Drawing.Size(113, 21);
+            this.lblAccountRole.TabIndex = 6;
+            this.lblAccountRole.Text = "Admin access";
             // 
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(26, 180);
+            this.label14.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label14.Location = new System.Drawing.Point(34, 202);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(145, 20);
-            this.label14.TabIndex = 4;
-            this.label14.Text = "Service Charge (%)";
+            this.label14.Size = new System.Drawing.Size(306, 42);
+            this.label14.TabIndex = 6;
+            this.label14.Text = "Admins manage the menu, staff, inventory,\r\n purchases and reports.";
             // 
             // label15
             // 
             this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(26, 218);
+            this.label15.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label15.Location = new System.Drawing.Point(109, 30);
             this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(115, 20);
-            this.label15.TabIndex = 5;
-            this.label15.Text = "Receipt Footer";
+            this.label15.Size = new System.Drawing.Size(225, 28);
+            this.label15.TabIndex = 7;
+            this.label15.Text = "Security & Manager PIN";
             // 
-            // pnlSystemSettings
+            // btnSettingsLogout
             // 
-            this.pnlSystemSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(64)))), ((int)(((byte)(0)))));
-            this.pnlSystemSettings.Controls.Add(this.pnlAboutSystem);
-            this.pnlSystemSettings.Controls.Add(this.pnlInsideSystemSettings);
-            this.pnlSystemSettings.Location = new System.Drawing.Point(1000, 63);
-            this.pnlSystemSettings.Name = "pnlSystemSettings";
-            this.pnlSystemSettings.Size = new System.Drawing.Size(432, 691);
-            this.pnlSystemSettings.TabIndex = 12;
+            this.btnSettingsLogout.BorderColor = System.Drawing.Color.DimGray;
+            this.btnSettingsLogout.BorderRadius = 10;
+            this.btnSettingsLogout.BorderThickness = 1;
+            this.btnSettingsLogout.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSettingsLogout.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSettingsLogout.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSettingsLogout.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSettingsLogout.FillColor = System.Drawing.Color.White;
+            this.btnSettingsLogout.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSettingsLogout.ForeColor = System.Drawing.Color.Black;
+            this.btnSettingsLogout.Location = new System.Drawing.Point(38, 265);
+            this.btnSettingsLogout.Name = "btnSettingsLogout";
+            this.btnSettingsLogout.Size = new System.Drawing.Size(415, 45);
+            this.btnSettingsLogout.TabIndex = 8;
+            this.btnSettingsLogout.Text = "↪ Logout";
+            this.btnSettingsLogout.Click += new System.EventHandler(this.guna2Button3_Click);
             // 
-            // pnlAboutSystem
+            // guna2Panel6
             // 
-            this.pnlAboutSystem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlAboutSystem.Controls.Add(this.label26);
-            this.pnlAboutSystem.Controls.Add(this.label25);
-            this.pnlAboutSystem.Controls.Add(this.label24);
-            this.pnlAboutSystem.Controls.Add(this.label20);
-            this.pnlAboutSystem.Controls.Add(this.label23);
-            this.pnlAboutSystem.Controls.Add(this.pictureBox7);
-            this.pnlAboutSystem.Location = new System.Drawing.Point(19, 447);
-            this.pnlAboutSystem.Name = "pnlAboutSystem";
-            this.pnlAboutSystem.Size = new System.Drawing.Size(395, 222);
-            this.pnlAboutSystem.TabIndex = 16;
-            // 
-            // label26
-            // 
-            this.label26.AutoSize = true;
-            this.label26.Location = new System.Drawing.Point(26, 174);
-            this.label26.Name = "label26";
-            this.label26.Size = new System.Drawing.Size(138, 20);
-            this.label26.TabIndex = 14;
-            this.label26.Text = "All rights reserved.";
-            // 
-            // label25
-            // 
-            this.label25.AutoSize = true;
-            this.label25.Location = new System.Drawing.Point(26, 140);
-            this.label25.Name = "label25";
-            this.label25.Size = new System.Drawing.Size(125, 20);
-            this.label25.TabIndex = 13;
-            this.label25.Text = "2026 RestoFlow";
-            // 
-            // label24
-            // 
-            this.label24.AutoSize = true;
-            this.label24.Location = new System.Drawing.Point(26, 106);
-            this.label24.Name = "label24";
-            this.label24.Size = new System.Drawing.Size(102, 20);
-            this.label24.TabIndex = 12;
-            this.label24.Text = "Version 1.0.0";
-            // 
-            // label20
-            // 
-            this.label20.AutoSize = true;
-            this.label20.Location = new System.Drawing.Point(26, 73);
-            this.label20.Name = "label20";
-            this.label20.Size = new System.Drawing.Size(85, 20);
-            this.label20.TabIndex = 11;
-            this.label20.Text = "RestoFlow";
-            // 
-            // label23
-            // 
-            this.label23.AutoSize = true;
-            this.label23.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label23.Location = new System.Drawing.Point(86, 22);
-            this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(172, 29);
-            this.label23.TabIndex = 11;
-            this.label23.Text = "About System";
-            // 
-            // pnlInsideSystemSettings
-            // 
-            this.pnlInsideSystemSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlInsideSystemSettings.Controls.Add(this.chkLowStock);
-            this.pnlInsideSystemSettings.Controls.Add(this.chkDarkMode);
-            this.pnlInsideSystemSettings.Controls.Add(this.btnSaveSystem);
-            this.pnlInsideSystemSettings.Controls.Add(this.txtAutoLogout);
-            this.pnlInsideSystemSettings.Controls.Add(this.pictureBox6);
-            this.pnlInsideSystemSettings.Controls.Add(this.label16);
-            this.pnlInsideSystemSettings.Controls.Add(this.label22);
-            this.pnlInsideSystemSettings.Location = new System.Drawing.Point(19, 15);
-            this.pnlInsideSystemSettings.Name = "pnlInsideSystemSettings";
-            this.pnlInsideSystemSettings.Size = new System.Drawing.Size(395, 416);
-            this.pnlInsideSystemSettings.TabIndex = 13;
-            // 
-            // chkLowStock
-            // 
-            this.chkLowStock.AutoSize = true;
-            this.chkLowStock.Location = new System.Drawing.Point(30, 119);
-            this.chkLowStock.Name = "chkLowStock";
-            this.chkLowStock.Size = new System.Drawing.Size(200, 24);
-            this.chkLowStock.TabIndex = 17;
-            this.chkLowStock.Text = "Enable Low Stock Alert";
-            this.chkLowStock.UseVisualStyleBackColor = true;
-            // 
-            // chkDarkMode
-            // 
-            this.chkDarkMode.AutoSize = true;
-            this.chkDarkMode.Location = new System.Drawing.Point(30, 154);
-            this.chkDarkMode.Name = "chkDarkMode";
-            this.chkDarkMode.Size = new System.Drawing.Size(167, 24);
-            this.chkDarkMode.TabIndex = 16;
-            this.chkDarkMode.Text = "Enable Dark Mode";
-            this.chkDarkMode.UseVisualStyleBackColor = true;
-            // 
-            // btnSaveSystem
-            // 
-            this.btnSaveSystem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(0)))), ((int)(((byte)(0)))));
-            this.btnSaveSystem.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSaveSystem.ForeColor = System.Drawing.Color.White;
-            this.btnSaveSystem.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnSaveSystem.Location = new System.Drawing.Point(30, 338);
-            this.btnSaveSystem.Name = "btnSaveSystem";
-            this.btnSaveSystem.Size = new System.Drawing.Size(331, 45);
-            this.btnSaveSystem.TabIndex = 13;
-            this.btnSaveSystem.Text = "Save Changes";
-            this.btnSaveSystem.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnSaveSystem.UseVisualStyleBackColor = false;
-            // 
-            // txtAutoLogout
-            // 
-            this.txtAutoLogout.Location = new System.Drawing.Point(32, 218);
-            this.txtAutoLogout.Name = "txtAutoLogout";
-            this.txtAutoLogout.Size = new System.Drawing.Size(187, 26);
-            this.txtAutoLogout.TabIndex = 12;
+            this.guna2Panel6.BorderRadius = 16;
+            this.guna2Panel6.Controls.Add(this.label16);
+            this.guna2Panel6.FillColor = System.Drawing.Color.Linen;
+            this.guna2Panel6.Location = new System.Drawing.Point(38, 30);
+            this.guna2Panel6.Name = "guna2Panel6";
+            this.guna2Panel6.Size = new System.Drawing.Size(54, 54);
+            this.guna2Panel6.TabIndex = 8;
             // 
             // label16
             // 
             this.label16.AutoSize = true;
-            this.label16.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label16.Location = new System.Drawing.Point(86, 27);
+            this.label16.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label16.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.label16.Location = new System.Drawing.Point(7, 12);
             this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(200, 29);
+            this.label16.Size = new System.Drawing.Size(39, 28);
             this.label16.TabIndex = 1;
-            this.label16.Text = "System Settings";
+            this.label16.Text = "🛡️";
+            this.label16.Click += new System.EventHandler(this.label16_Click);
+            // 
+            // label17
+            // 
+            this.label17.AutoSize = true;
+            this.label17.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label17.Location = new System.Drawing.Point(110, 64);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(545, 19);
+            this.label17.TabIndex = 9;
+            this.label17.Text = "A 4-digit PIN required for voids, cancellations and custom discounts at the point" +
+    " of sale.";
+            // 
+            // label18
+            // 
+            this.label18.AutoSize = true;
+            this.label18.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label18.Location = new System.Drawing.Point(34, 121);
+            this.label18.Name = "label18";
+            this.label18.Size = new System.Drawing.Size(110, 21);
+            this.label18.TabIndex = 10;
+            this.label18.Text = "Manager PIN";
+            // 
+            // label19
+            // 
+            this.label19.AutoSize = true;
+            this.label19.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label19.Location = new System.Drawing.Point(34, 205);
+            this.label19.Name = "label19";
+            this.label19.Size = new System.Drawing.Size(228, 19);
+            this.label19.TabIndex = 12;
+            this.label19.Text = "Default PIN is 1234. Change it here.";
+            // 
+            // label20
+            // 
+            this.label20.AutoSize = true;
+            this.label20.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label20.Location = new System.Drawing.Point(34, 293);
+            this.label20.Name = "label20";
+            this.label20.Size = new System.Drawing.Size(95, 21);
+            this.label20.TabIndex = 13;
+            this.label20.Text = "Current PIN:";
+            // 
+            // btnUpdatePin
+            // 
+            this.btnUpdatePin.BorderColor = System.Drawing.Color.Gainsboro;
+            this.btnUpdatePin.BorderRadius = 10;
+            this.btnUpdatePin.BorderThickness = 1;
+            this.btnUpdatePin.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnUpdatePin.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnUpdatePin.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnUpdatePin.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnUpdatePin.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnUpdatePin.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnUpdatePin.ForeColor = System.Drawing.Color.White;
+            this.btnUpdatePin.Location = new System.Drawing.Point(38, 240);
+            this.btnUpdatePin.Name = "btnUpdatePin";
+            this.btnUpdatePin.Size = new System.Drawing.Size(241, 43);
+            this.btnUpdatePin.TabIndex = 14;
+            this.btnUpdatePin.Text = "🔑 Update PIN";
+            // 
+            // txtManagerPin
+            // 
+            this.txtManagerPin.BorderColor = System.Drawing.Color.DimGray;
+            this.txtManagerPin.BorderRadius = 10;
+            this.txtManagerPin.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtManagerPin.DefaultText = "";
+            this.txtManagerPin.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtManagerPin.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtManagerPin.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtManagerPin.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtManagerPin.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtManagerPin.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtManagerPin.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtManagerPin.Location = new System.Drawing.Point(38, 157);
+            this.txtManagerPin.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtManagerPin.MaxLength = 4;
+            this.txtManagerPin.Name = "txtManagerPin";
+            this.txtManagerPin.PlaceholderForeColor = System.Drawing.Color.DimGray;
+            this.txtManagerPin.PlaceholderText = "••••";
+            this.txtManagerPin.SelectedText = "";
+            this.txtManagerPin.Size = new System.Drawing.Size(241, 43);
+            this.txtManagerPin.TabIndex = 14;
+            // 
+            // lblCurrentPin
+            // 
+            this.lblCurrentPin.AutoSize = true;
+            this.lblCurrentPin.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCurrentPin.Location = new System.Drawing.Point(133, 295);
+            this.lblCurrentPin.Name = "lblCurrentPin";
+            this.lblCurrentPin.Size = new System.Drawing.Size(58, 21);
+            this.lblCurrentPin.TabIndex = 15;
+            this.lblCurrentPin.Text = "1 2 3 4";
+            // 
+            // guna2Panel7
+            // 
+            this.guna2Panel7.BackColor = System.Drawing.Color.Transparent;
+            this.guna2Panel7.BorderRadius = 20;
+            this.guna2Panel7.Controls.Add(this.label23);
+            this.guna2Panel7.Controls.Add(this.label22);
+            this.guna2Panel7.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(21)))), ((int)(((byte)(14)))));
+            this.guna2Panel7.Location = new System.Drawing.Point(901, 386);
+            this.guna2Panel7.Name = "guna2Panel7";
+            this.guna2Panel7.Size = new System.Drawing.Size(496, 181);
+            this.guna2Panel7.TabIndex = 8;
             // 
             // label22
             // 
             this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(26, 192);
+            this.label22.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label22.ForeColor = System.Drawing.Color.White;
+            this.label22.Location = new System.Drawing.Point(23, 18);
             this.label22.Name = "label22";
-            this.label22.Size = new System.Drawing.Size(167, 20);
-            this.label22.TabIndex = 5;
-            this.label22.Text = "Auto Logout (minutes)";
+            this.label22.Size = new System.Drawing.Size(216, 28);
+            this.label22.TabIndex = 0;
+            this.label22.Text = "Need another admin?";
             // 
-            // pictureBox7
+            // label23
             // 
-            this.pictureBox7.Location = new System.Drawing.Point(30, 12);
-            this.pictureBox7.Name = "pictureBox7";
-            this.pictureBox7.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox7.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox7.TabIndex = 11;
-            this.pictureBox7.TabStop = false;
-            // 
-            // pictureBox6
-            // 
-            this.pictureBox6.Location = new System.Drawing.Point(30, 19);
-            this.pictureBox6.Name = "pictureBox6";
-            this.pictureBox6.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox6.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox6.TabIndex = 0;
-            this.pictureBox6.TabStop = false;
-            // 
-            // pictureBox5
-            // 
-            this.pictureBox5.Location = new System.Drawing.Point(30, 12);
-            this.pictureBox5.Name = "pictureBox5";
-            this.pictureBox5.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox5.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox5.TabIndex = 11;
-            this.pictureBox5.TabStop = false;
-            // 
-            // pictureBox4
-            // 
-            this.pictureBox4.Location = new System.Drawing.Point(30, 19);
-            this.pictureBox4.Name = "pictureBox4";
-            this.pictureBox4.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox4.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox4.TabIndex = 0;
-            this.pictureBox4.TabStop = false;
-            // 
-            // pictureBox3
-            // 
-            this.pictureBox3.Location = new System.Drawing.Point(30, 12);
-            this.pictureBox3.Name = "pictureBox3";
-            this.pictureBox3.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox3.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox3.TabIndex = 11;
-            this.pictureBox3.TabStop = false;
-            // 
-            // pictureBox1
-            // 
-            this.pictureBox1.Location = new System.Drawing.Point(30, 19);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(50, 49);
-            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox1.TabIndex = 0;
-            this.pictureBox1.TabStop = false;
+            this.label23.AutoSize = true;
+            this.label23.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label23.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(214)))), ((int)(((byte)(205)))), ((int)(((byte)(196)))));
+            this.label23.Location = new System.Drawing.Point(23, 56);
+            this.label23.Name = "label23";
+            this.label23.Size = new System.Drawing.Size(362, 63);
+            this.label23.TabIndex = 1;
+            this.label23.Text = "New accounts sign in as Staff. To promote\r\nsomeone, open App Users in the app das" +
+    "hboard\r\nand change their role to Admin.";
             // 
             // Settings
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
-            this.Controls.Add(this.pnlSystemSettings);
-            this.Controls.Add(this.pnlGenSettings);
-            this.Controls.Add(this.pnlRestaurantInfo);
+            this.Controls.Add(this.panel1);
             this.Name = "Settings";
-            this.Size = new System.Drawing.Size(1512, 941);
+            this.Size = new System.Drawing.Size(1440, 990);
             this.Load += new System.EventHandler(this.Settings_Load);
-            this.pnlRestaurantInfo.ResumeLayout(false);
-            this.pnlBackup.ResumeLayout(false);
-            this.pnlBackup.PerformLayout();
-            this.pnlInsideRestInfo.ResumeLayout(false);
-            this.pnlInsideRestInfo.PerformLayout();
-            this.pnlGenSettings.ResumeLayout(false);
-            this.pnlUserManagement.ResumeLayout(false);
-            this.pnlUserManagement.PerformLayout();
-            this.pnlInsideGenSettings.ResumeLayout(false);
-            this.pnlInsideGenSettings.PerformLayout();
-            this.pnlSystemSettings.ResumeLayout(false);
-            this.pnlAboutSystem.ResumeLayout(false);
-            this.pnlAboutSystem.PerformLayout();
-            this.pnlInsideSystemSettings.ResumeLayout(false);
-            this.pnlInsideSystemSettings.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
+            this.panel1.ResumeLayout(false);
+            this.pnlProfile.ResumeLayout(false);
+            this.pnlProfile.PerformLayout();
+            this.pnlAccount.ResumeLayout(false);
+            this.pnlAccount.PerformLayout();
+            this.pnlSecurity.ResumeLayout(false);
+            this.pnlSecurity.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numVatRate)).EndInit();
+            this.guna2Panel4.ResumeLayout(false);
+            this.guna2Panel4.PerformLayout();
+            this.guna2Panel5.ResumeLayout(false);
+            this.guna2Panel5.PerformLayout();
+            this.guna2Panel6.ResumeLayout(false);
+            this.guna2Panel6.PerformLayout();
+            this.guna2Panel7.ResumeLayout(false);
+            this.guna2Panel7.PerformLayout();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlRestaurantInfo;
-        private System.Windows.Forms.Panel pnlBackup;
-        private System.Windows.Forms.Label label10;
-        private System.Windows.Forms.Button btnRestore;
-        private System.Windows.Forms.Button btnBackup;
-        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Panel panel1;
+        private Guna.UI2.WinForms.Guna2Panel pnlSecurity;
+        private Guna.UI2.WinForms.Guna2Panel pnlAccount;
+        private Guna.UI2.WinForms.Guna2Panel pnlProfile;
+        private Guna.UI2.WinForms.Guna2TextBox txtFooter;
+        private Guna.UI2.WinForms.Guna2NumericUpDown numVatRate;
+        private Guna.UI2.WinForms.Guna2TextBox txtContact;
+        private Guna.UI2.WinForms.Guna2TextBox txtAddress;
+        private Guna.UI2.WinForms.Guna2TextBox txtRestoName;
         private System.Windows.Forms.Label label8;
-        private System.Windows.Forms.PictureBox pictureBox3;
-        private System.Windows.Forms.Panel pnlInsideRestInfo;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Button btnSaveRestaurant;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.TextBox txtEmail;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.TextBox txtContactNumber;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.TextBox txtAddress;
-        private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.TextBox txtRestaurantName;
         private System.Windows.Forms.Label label7;
-        private System.Windows.Forms.Panel pnlGenSettings;
-        private System.Windows.Forms.Panel pnlUserManagement;
-        private System.Windows.Forms.Button btnManage;
-        private System.Windows.Forms.Label label17;
-        private System.Windows.Forms.Label label18;
-        private System.Windows.Forms.PictureBox pictureBox5;
-        private System.Windows.Forms.Panel pnlInsideGenSettings;
-        private System.Windows.Forms.TextBox txtServiceCharge;
-        private System.Windows.Forms.TextBox txtTaxRate;
-        private System.Windows.Forms.CheckBox chkReceiptFooter;
-        private System.Windows.Forms.TextBox txtReceiptFooter;
-        private System.Windows.Forms.ComboBox cbCurrency;
-        private System.Windows.Forms.PictureBox pictureBox4;
-        private System.Windows.Forms.Button btnSaveGeneral;
-        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.Label label5;
+        private System.Windows.Forms.Label label4;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label1;
+        private Guna.UI2.WinForms.Guna2Button btnSaveChanges;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.Label lblAccountRole;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel5;
         private System.Windows.Forms.Label label12;
-        private System.Windows.Forms.Label label13;
-        private System.Windows.Forms.Label label14;
+        private System.Windows.Forms.Label lblAccountName;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel4;
+        private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label15;
-        private System.Windows.Forms.Panel pnlSystemSettings;
-        private System.Windows.Forms.Panel pnlAboutSystem;
-        private System.Windows.Forms.Label label26;
-        private System.Windows.Forms.Label label25;
-        private System.Windows.Forms.Label label24;
-        private System.Windows.Forms.Label label20;
-        private System.Windows.Forms.Label label23;
-        private System.Windows.Forms.PictureBox pictureBox7;
-        private System.Windows.Forms.Panel pnlInsideSystemSettings;
-        private System.Windows.Forms.CheckBox chkLowStock;
-        private System.Windows.Forms.CheckBox chkDarkMode;
-        private System.Windows.Forms.Button btnSaveSystem;
-        private System.Windows.Forms.TextBox txtAutoLogout;
-        private System.Windows.Forms.PictureBox pictureBox6;
+        private Guna.UI2.WinForms.Guna2Button btnSettingsLogout;
+        private System.Windows.Forms.Label label14;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel6;
         private System.Windows.Forms.Label label16;
+        private System.Windows.Forms.Label label19;
+        private System.Windows.Forms.Label label18;
+        private System.Windows.Forms.Label label17;
+        private System.Windows.Forms.Label lblCurrentPin;
+        private Guna.UI2.WinForms.Guna2TextBox txtManagerPin;
+        private Guna.UI2.WinForms.Guna2Button btnUpdatePin;
+        private System.Windows.Forms.Label label20;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel7;
+        private System.Windows.Forms.Label label23;
         private System.Windows.Forms.Label label22;
     }
 }

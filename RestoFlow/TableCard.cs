@@ -1,185 +1,188 @@
 ﻿using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Drawing.Drawing2D;
+
 
 namespace RestoFlow
 {
     public partial class TableCard : UserControl
     {
-        private TableModel _currentTable;
+        public int TableId { get; private set; }
+        public string TableNumber { get; private set; }
+        public int Capacity { get; private set; }
+        public string Status { get; private set; }
+
+        public event EventHandler<int> OnRemoveClicked;
+        public event EventHandler<(int tableId, string nextStatus)> OnStatusChangeClicked;
 
         public TableCard()
         {
             InitializeComponent();
+            this.Load += (s, e) => ApplyRoundedCorners(this, 16);
+            this.Resize += (s, e) => ApplyRoundedCorners(this, 16);
+            this.Load += (s, e) => CardHoverHelper.Attach(this);
 
-            this.SizeChanged += TableCard_SizeChanged;
 
-            if (cmbStatusDropdown != null)
-            {
-                cmbStatusDropdown.SelectedIndexChanged += cmbStatusDropdown_SelectedIndexChanged;
-            }
         }
-
-        private void TableCard_SizeChanged(object sender, EventArgs e)
+        private void ApplyRoundedCorners(Control ctrl, int radius)
         {
-            if (this.Width <= 0 || this.Height <= 0) return;
-
-            ApplyRoundingToControl(this, 15);
-            if (pnlStatusColor != null) ApplyRoundingToControl(pnlStatusColor, 4);
-        }
-
-        private void ApplyRoundingToControl(Control control, int radius)
-        {
-            System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath();
+            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
+            GraphicsPath path = new GraphicsPath();
             path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-            control.Region = new Region(path);
+            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+            path.CloseAllFigures();
+            ctrl.Region = new Region(path);
         }
 
-        // TAMA NA ANG DATA MAPPING: Kasama na ang lblTimeTable!
-        public void SetData(TableModel table)
+
+        public void BindData(int id, string number, int capacity, string status, string waiterName, string guestName, string orderNo, bool isEditingFloorPlan)
         {
-            _currentTable = table;
+            TableId = id;
+            TableNumber = number;
+            Capacity = capacity;
+            Status = status.ToLower().Trim();
 
-            lblTableNumber.Text = table.TableNumber;
-            lblSeats.Text = table.Seats.ToString() + " seats";
-            lblStatusText.Text = table.Status;
+            lblTableNumber.Text = $"Table {number}";
+            lblSeats.Text = $"{capacity} seats";
 
-            // TAMA NA KINI: Kung walang oras (dahil pinalitan sa drop down o bagong create lang na table), blanko o "Available" ang nakasulat
-            if (lblTimeTable != null)
+            lblWaiterName.Visible = false;
+            lblGuestName.Visible = false;
+            lblOrderNumber.Visible = false;
+            btnCardAction.Visible = false;
+
+            if (Status == "available")
             {
-                lblTimeTable.Text = string.IsNullOrEmpty(table.Time) ? "time" : table.Time;
+                pnlCard.FillColor = Color.FromArgb(240, 253, 244);
+                pnlCard.BorderColor = Color.FromArgb(187, 247, 208);
+                pnlStatusColor.BackColor = Color.FromArgb(34, 197, 94);
+                lblStatusText.Text = "Available";
+                lblStatusText.ForeColor = Color.FromArgb(21, 128, 61);
+
+                lblWaiterName.Text = "Ready for guests";
+                lblWaiterName.ForeColor = Color.Gray;
+                lblWaiterName.Visible = true;
             }
-
-            if (cmbStatusDropdown != null)
+            else if (Status == "occupied")
             {
-                cmbStatusDropdown.SelectedIndexChanged -= cmbStatusDropdown_SelectedIndexChanged;
+                pnlCard.FillColor = Color.FromArgb(255, 247, 237);
+                pnlCard.BorderColor = Color.FromArgb(254, 215, 170);
+                pnlStatusColor.BackColor = Color.FromArgb(249, 115, 22);
+                lblStatusText.Text = "Occupied";
+                lblStatusText.ForeColor = Color.FromArgb(194, 65, 12);
 
-                cmbStatusDropdown.Items.Clear();
-                cmbStatusDropdown.Items.Add("Available");
-                cmbStatusDropdown.Items.Add("Occupied");
-                cmbStatusDropdown.Items.Add("Reserved");
-                cmbStatusDropdown.Items.Add("Cleaning");
-
-                int index = cmbStatusDropdown.FindStringExact(table.Status);
-                if (index >= 0) cmbStatusDropdown.SelectedIndex = index;
-                else cmbStatusDropdown.SelectedIndex = 0;
-
-                cmbStatusDropdown.SelectedIndexChanged += cmbStatusDropdown_SelectedIndexChanged;
-            }
-
-            UpdateStatusVisuals(table.Status);
-        }
-
-        private void cmbStatusDropdown_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            if (cmbStatusDropdown == null || _currentTable == null) return;
-
-            string selectedStatus = cmbStatusDropdown.SelectedItem.ToString();
-            lblStatusText.Text = selectedStatus;
-            _currentTable.Status = selectedStatus;
-
-            // Kung pinalitan ng user sa "Available" o "Cleaning" ang status mula sa dropdown, opsyonal na linisin ang oras
-            if (selectedStatus == "Available" || selectedStatus == "Cleaning")
-            {
-                _currentTable.Time = "";
-                if (lblTimeTable != null) lblTimeTable.Text = "time";
-            }
-
-            UpdateStatusVisuals(selectedStatus);
-
-            // Cross-form target refresh loop ng counters sa Tables.cs
-            foreach (Form openForm in Application.OpenForms)
-            {
-                if (openForm is Form1 dashboardForm)
+                if (!string.IsNullOrWhiteSpace(waiterName))
                 {
-                    foreach (Control ctrl in dashboardForm.Controls)
-                    {
-                        if (ctrl.Name == "contentPanel")
-                        {
-                            foreach (Control subCtrl in ctrl.Controls)
-                            {
-                                if (subCtrl is Tables mainTablesForm)
-                                {
-                                    mainTablesForm.LoadTableCards();
-                                    return;
-                                }
-                            }
-                        }
-                    }
+                    lblWaiterName.Text = waiterName;
+                    lblWaiterName.ForeColor = Color.DimGray;
+                    lblWaiterName.Visible = true;
+                }
+                if (!string.IsNullOrWhiteSpace(guestName))
+                {
+                    lblGuestName.Text = guestName;
+                    lblGuestName.ForeColor = Color.Black;
+                    lblGuestName.Visible = true;
+                }
+                if (!string.IsNullOrWhiteSpace(orderNo))
+                {
+                    lblOrderNumber.Text = $"Order #{orderNo}";
+                    lblOrderNumber.ForeColor = Color.Gray;
+                    lblOrderNumber.Visible = true;
                 }
             }
-        }
-
-        private void UpdateStatusVisuals(string status)
-        {
-            if (pnlStatusColor == null || lblStatusText == null) return;
-
-            switch (status.Trim())
+            else if (Status == "reserved")
             {
-                case "Available":
-                    pnlStatusColor.BackColor = Color.ForestGreen;
-                    lblStatusText.ForeColor = Color.ForestGreen;
-                    break;
-                case "Occupied":
-                    pnlStatusColor.BackColor = Color.Firebrick;
-                    lblStatusText.ForeColor = Color.Firebrick;
-                    break;
-                case "Reserved":
-                case "Reservation":
-                    pnlStatusColor.BackColor = Color.Orange;
-                    lblStatusText.ForeColor = Color.Orange;
-                    break;
-                case "Cleaning":
-                    pnlStatusColor.BackColor = Color.Gray;
-                    lblStatusText.ForeColor = Color.Gray;
-                    break;
-                default:
-                    pnlStatusColor.BackColor = Color.ForestGreen;
-                    lblStatusText.ForeColor = Color.ForestGreen;
-                    break;
+                pnlCard.FillColor = Color.FromArgb(239, 246, 255);
+                pnlCard.BorderColor = Color.FromArgb(191, 219, 254);
+                pnlStatusColor.BackColor = Color.FromArgb(59, 130, 246);
+                lblStatusText.Text = "Reserved";
+                lblStatusText.ForeColor = Color.FromArgb(29, 78, 216);
+
+                if (!string.IsNullOrWhiteSpace(guestName))
+                {
+                    lblWaiterName.Text = guestName;
+                    lblWaiterName.ForeColor = Color.DimGray;
+                    lblWaiterName.Visible = true;
+                }
             }
+            else
+            {
+                pnlCard.FillColor = Color.FromArgb(248, 250, 252);
+                pnlCard.BorderColor = Color.FromArgb(226, 232, 240);
+                pnlStatusColor.BackColor = Color.FromArgb(100, 116, 139);
+                lblStatusText.Text = "Cleaning";
+                lblStatusText.ForeColor = Color.FromArgb(71, 85, 105);
+
+                lblWaiterName.Text = "Needs table reset";
+                lblWaiterName.ForeColor = Color.Gray;
+                lblWaiterName.Visible = true;
+            }
+
+            if (isEditingFloorPlan)
+            {
+                btnCardAction.Visible = true;
+                btnCardAction.Text = "Remove";
+                btnCardAction.FillColor = Color.FromArgb(254, 242, 242);
+                btnCardAction.ForeColor = Color.Firebrick;
+                btnCardAction.BorderThickness = 1;
+                btnCardAction.BorderColor = Color.FromArgb(254, 202, 202);
+            }
+            else if (Status == "occupied")
+            {
+                btnCardAction.Visible = true;
+                btnCardAction.Text = "Guests left · Clean";
+                btnCardAction.FillColor = Color.White;
+                btnCardAction.ForeColor = Color.Black;
+                btnCardAction.BorderThickness = 1;
+                btnCardAction.BorderColor = Color.Gainsboro;
+            }
+            else if (Status == "cleaning")
+            {
+                btnCardAction.Visible = true;
+                btnCardAction.Text = "Mark available";
+                btnCardAction.FillColor = Color.FromArgb(240, 253, 244);
+                btnCardAction.ForeColor = Color.FromArgb(21, 128, 61);
+                btnCardAction.BorderThickness = 1;
+                btnCardAction.BorderColor = Color.FromArgb(187, 247, 208);
+            }
+            else if (Status == "reserved")
+            {
+                btnCardAction.Visible = true;
+                btnCardAction.Text = "Seat guests";
+                btnCardAction.FillColor = Color.FromArgb(239, 246, 255);
+                btnCardAction.ForeColor = Color.FromArgb(29, 78, 216);
+                btnCardAction.BorderThickness = 1;
+                btnCardAction.BorderColor = Color.FromArgb(191, 219, 254);
+            }
+
+            btnCardAction.Click -= BtnCardAction_Click;
+            btnCardAction.Click += BtnCardAction_Click;
         }
 
-        private void btnDeleteTable_Click(object sender, EventArgs e)
+        private void BtnCardAction_Click(object sender, EventArgs e)
         {
-            if (_currentTable == null) return;
-
-            DialogResult result = MessageBox.Show($"Are you sure you want to delete Table {_currentTable.TableNumber}?", "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (result == DialogResult.Yes)
+            if (btnCardAction.Text == "Remove")
             {
-                Tables.AllTables.Remove(_currentTable);
-
-                if (this.Parent is FlowLayoutPanel flp)
+                if (Status == "occupied")
                 {
-                    flp.Controls.Remove(this);
-                    this.Dispose();
+                    MessageBox.Show("Cannot remove an occupied table.", "Table Occupied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
                 }
-
-                foreach (Form openForm in Application.OpenForms)
-                {
-                    if (openForm is Form1 dashboardForm)
-                    {
-                        foreach (Control ctrl in dashboardForm.Controls)
-                        {
-                            if (ctrl.Name == "contentPanel")
-                            {
-                                foreach (Control subCtrl in ctrl.Controls)
-                                {
-                                    if (subCtrl is Tables mainTablesForm)
-                                    {
-                                        mainTablesForm.LoadTableCards();
-                                        return;
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+                OnRemoveClicked?.Invoke(this, TableId);
+            }
+            else if (btnCardAction.Text == "Guests left · Clean")
+            {
+                OnStatusChangeClicked?.Invoke(this, (TableId, "cleaning"));
+            }
+            else if (btnCardAction.Text == "Mark available")
+            {
+                OnStatusChangeClicked?.Invoke(this, (TableId, "available"));
+            }
+            else if (btnCardAction.Text == "Seat guests")
+            {
+                OnStatusChangeClicked?.Invoke(this, (TableId, "occupied"));
             }
         }
     }

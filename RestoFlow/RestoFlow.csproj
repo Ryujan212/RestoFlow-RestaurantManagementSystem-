@@ -33,9 +33,72 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Reference Include="BouncyCastle.Cryptography, Version=2.0.0.0, Culture=neutral, PublicKeyToken=072edcf4a5328938, processorArchitecture=MSIL">
+      <HintPath>..\packages\BouncyCastle.Cryptography.2.6.2\lib\net461\BouncyCastle.Cryptography.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.1.78.0\lib\net462\Google.Apis.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Auth, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Auth.1.78.0\lib\net462\Google.Apis.Auth.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Core, Version=1.78.0.0, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Core.1.78.0\lib\net462\Google.Apis.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Apis.Oauth2.v2, Version=1.78.0.1869, Culture=neutral, PublicKeyToken=4b01fa6e34db77ab, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Apis.Oauth2.v2.1.78.0.1869\lib\net462\Google.Apis.Oauth2.v2.dll</HintPath>
+    </Reference>
+    <Reference Include="Google.Protobuf, Version=3.35.0.0, Culture=neutral, PublicKeyToken=a7d26565bac4d604, processorArchitecture=MSIL">
+      <HintPath>..\packages\Google.Protobuf.3.35.0\lib\net45\Google.Protobuf.dll</HintPath>
+    </Reference>
+    <Reference Include="Guna.UI2, Version=2.0.5.1, Culture=neutral, PublicKeyToken=8b9d14aa5142e261, processorArchitecture=MSIL">
+      <HintPath>..\packages\Guna.UI2.WinForms.2.0.5.1\lib\net472\Guna.UI2.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Compression.LZ4.1.3.8\lib\net462\K4os.Compression.LZ4.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Compression.LZ4.Streams, Version=1.3.8.0, Culture=neutral, PublicKeyToken=2186fa9121ef231d, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Compression.LZ4.Streams.1.3.8\lib\net462\K4os.Compression.LZ4.Streams.dll</HintPath>
+    </Reference>
+    <Reference Include="K4os.Hash.xxHash, Version=1.0.8.0, Culture=neutral, PublicKeyToken=32cd54395057cec3, processorArchitecture=MSIL">
+      <HintPath>..\packages\K4os.Hash.xxHash.1.0.8\lib\net462\K4os.Hash.xxHash.dll</HintPath>
+    </Reference>
+    <Reference Include="MySql.Data, Version=26.10.0.0, Culture=neutral, PublicKeyToken=c5687fc88969c44d, processorArchitecture=MSIL">
+      <HintPath>..\packages\MySql.Data.26.10.0\lib\net462\MySql.Data.dll</HintPath>
+    </Reference>
+    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
+      <HintPath>..\packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
+    <Reference Include="System.Buffers, Version=4.0.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Buffers.4.6.0\lib\net462\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Configuration" />
+    <Reference Include="System.Configuration.ConfigurationManager, Version=10.0.0.8, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Configuration.ConfigurationManager.10.0.8\lib\net462\System.Configuration.ConfigurationManager.dll</HintPath>
+    </Reference>
     <Reference Include="System.Core" />
+    <Reference Include="System.Design" />
     <Reference Include="System.DirectoryServices" />
+    <Reference Include="System.IO.Pipelines, Version=5.0.0.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.IO.Pipelines.5.0.2\lib\net461\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Management" />
+    <Reference Include="System.Memory, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Memory.4.6.0\lib\net462\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.5.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Numerics.Vectors.4.6.0\lib\net462\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.0\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Transactions" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Windows.Forms.DataVisualization" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -46,14 +109,13 @@
     <Reference Include="System.Net.Http" />
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Xml" />
+    <Reference Include="ZstdSharp, Version=0.8.8.0, Culture=neutral, PublicKeyToken=8d151af33a4ad5cf, processorArchitecture=MSIL">
+      <HintPath>..\packages\ZstdSharp.Port.0.8.8\lib\net462\ZstdSharp.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Accountabilities.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="Accountabilities.Designer.cs">
-      <DependentUpon>Accountabilities.cs</DependentUpon>
-    </Compile>
+    <Compile Include="Base44GridStyler.cs" />
+    <Compile Include="CardHoverHelper.cs" />
     <Compile Include="Category.cs" />
     <Compile Include="Dashboard.cs">
       <SubType>UserControl</SubType>
@@ -61,6 +123,7 @@
     <Compile Include="Dashboard.Designer.cs">
       <DependentUpon>Dashboard.cs</DependentUpon>
     </Compile>
+    <Compile Include="DatabaseHelper.cs" />
     <Compile Include="DBConnection.cs" />
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
@@ -74,17 +137,47 @@
     <Compile Include="frmAddCategory.Designer.cs">
       <DependentUpon>frmAddCategory.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmAddInventoryItem.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmAddInventoryItem.Designer.cs">
+      <DependentUpon>frmAddInventoryItem.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmAddMenu.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmAddMenu.Designer.cs">
       <DependentUpon>frmAddMenu.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmAddStaff.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmAddStaff.Designer.cs">
+      <DependentUpon>frmAddStaff.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmApplyDiscount.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmApplyDiscount.Designer.cs">
+      <DependentUpon>frmApplyDiscount.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmChooseSize.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmChooseSize.Designer.cs">
       <DependentUpon>frmChooseSize.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmCreatePO.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmCreatePO.Designer.cs">
+      <DependentUpon>frmCreatePO.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmLogWaste.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmLogWaste.Designer.cs">
+      <DependentUpon>frmLogWaste.cs</DependentUpon>
     </Compile>
     <Compile Include="frmNewReservation.cs">
       <SubType>Form</SubType>
@@ -98,11 +191,18 @@
     <Compile Include="frmTableAdd.Designer.cs">
       <DependentUpon>frmTableAdd.cs</DependentUpon>
     </Compile>
+    <Compile Include="GlobalHandCursor.cs" />
     <Compile Include="Kitchen.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="Kitchen.Designer.cs">
       <DependentUpon>Kitchen.cs</DependentUpon>
+    </Compile>
+    <Compile Include="LoginPage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="LoginPage.Designer.cs">
+      <DependentUpon>LoginPage.cs</DependentUpon>
     </Compile>
     <Compile Include="Menu.cs">
       <SubType>UserControl</SubType>
@@ -119,11 +219,23 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Reports.cs">
+    <Compile Include="RegisterPage.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="RegisterPage.Designer.cs">
+      <DependentUpon>RegisterPage.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ReservationItemCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="Reports.Designer.cs">
-      <DependentUpon>Reports.cs</DependentUpon>
+    <Compile Include="ReservationItemCard.Designer.cs">
+      <DependentUpon>ReservationItemCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="salesReport.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="salesReport.Designer.cs">
+      <DependentUpon>salesReport.cs</DependentUpon>
     </Compile>
     <Compile Include="Settings.cs">
       <SubType>UserControl</SubType>
@@ -137,19 +249,26 @@
     <Compile Include="Staff.Designer.cs">
       <DependentUpon>Staff.cs</DependentUpon>
     </Compile>
+    <Compile Include="StaffDashboard.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="StaffDashboard.Designer.cs">
+      <DependentUpon>StaffDashboard.cs</DependentUpon>
+    </Compile>
     <Compile Include="TableCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="TableCard.Designer.cs">
       <DependentUpon>TableCard.cs</DependentUpon>
     </Compile>
+    <Compile Include="TableManagement.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="TableManagement.Designer.cs">
+      <DependentUpon>TableManagement.cs</DependentUpon>
+    </Compile>
     <Compile Include="TableModel.cs" />
-    <Compile Include="Tables.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Tables.Designer.cs">
-      <DependentUpon>Tables.cs</DependentUpon>
-    </Compile>
+    <Compile Include="ToastNotification.cs" />
     <Compile Include="ucAdminFoodCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -162,11 +281,29 @@
     <Compile Include="ucCategoryCard.Designer.cs">
       <DependentUpon>ucCategoryCard.cs</DependentUpon>
     </Compile>
+    <Compile Include="ucCategoryProgressBar.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucCategoryProgressBar.Designer.cs">
+      <DependentUpon>ucCategoryProgressBar.cs</DependentUpon>
+    </Compile>
     <Compile Include="ucCompleteOrderCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ucCompleteOrderCard.Designer.cs">
       <DependentUpon>ucCompleteOrderCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ucDashMiniTable.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucDashMiniTable.Designer.cs">
+      <DependentUpon>ucDashMiniTable.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ucDashTopDish.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucDashTopDish.Designer.cs">
+      <DependentUpon>ucDashTopDish.cs</DependentUpon>
     </Compile>
     <Compile Include="ucInventory.cs">
       <SubType>UserControl</SubType>
@@ -180,33 +317,36 @@
     <Compile Include="ucKitchenOrderCard.Designer.cs">
       <DependentUpon>ucKitchenOrderCard.cs</DependentUpon>
     </Compile>
-    <Compile Include="ucMenuCategoryCard.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="ucMenuCategoryCard.Designer.cs">
-      <DependentUpon>ucMenuCategoryCard.cs</DependentUpon>
-    </Compile>
     <Compile Include="ucMenuFoodCard.cs">
       <SubType>UserControl</SubType>
     </Compile>
     <Compile Include="ucMenuFoodCard.Designer.cs">
       <DependentUpon>ucMenuFoodCard.cs</DependentUpon>
     </Compile>
-    <Compile Include="ucPosCategoryCard.cs">
+    <Compile Include="ucPoLineItem.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="ucPosCategoryCard.Designer.cs">
-      <DependentUpon>ucPosCategoryCard.cs</DependentUpon>
+    <Compile Include="ucPoLineItem.Designer.cs">
+      <DependentUpon>ucPoLineItem.cs</DependentUpon>
     </Compile>
-    <Compile Include="ucReservationtableCard.cs">
+    <Compile Include="ucPosCartItem.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="ucReservationtableCard.Designer.cs">
-      <DependentUpon>ucReservationtableCard.cs</DependentUpon>
+    <Compile Include="ucPosCartItem.Designer.cs">
+      <DependentUpon>ucPosCartItem.cs</DependentUpon>
     </Compile>
-    <EmbeddedResource Include="Accountabilities.resx">
-      <DependentUpon>Accountabilities.cs</DependentUpon>
-    </EmbeddedResource>
+    <Compile Include="ucPurchaseOrders.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucPurchaseOrders.Designer.cs">
+      <DependentUpon>ucPurchaseOrders.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ucTransaction.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucTransaction.Designer.cs">
+      <DependentUpon>ucTransaction.cs</DependentUpon>
+    </Compile>
     <EmbeddedResource Include="Dashboard.resx">
       <DependentUpon>Dashboard.cs</DependentUpon>
     </EmbeddedResource>
@@ -216,11 +356,26 @@
     <EmbeddedResource Include="frmAddCategory.resx">
       <DependentUpon>frmAddCategory.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="frmAddInventoryItem.resx">
+      <DependentUpon>frmAddInventoryItem.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmAddMenu.resx">
       <DependentUpon>frmAddMenu.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="frmAddStaff.resx">
+      <DependentUpon>frmAddStaff.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmApplyDiscount.resx">
+      <DependentUpon>frmApplyDiscount.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmChooseSize.resx">
       <DependentUpon>frmChooseSize.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmCreatePO.resx">
+      <DependentUpon>frmCreatePO.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmLogWaste.resx">
+      <DependentUpon>frmLogWaste.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmNewReservation.resx">
       <DependentUpon>frmNewReservation.cs</DependentUpon>
@@ -230,6 +385,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="Kitchen.resx">
       <DependentUpon>Kitchen.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="LoginPage.resx">
+      <DependentUpon>LoginPage.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Menu.resx">
       <DependentUpon>Menu.cs</DependentUpon>
@@ -247,8 +405,14 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <EmbeddedResource Include="Reports.resx">
-      <DependentUpon>Reports.cs</DependentUpon>
+    <EmbeddedResource Include="RegisterPage.resx">
+      <DependentUpon>RegisterPage.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ReservationItemCard.resx">
+      <DependentUpon>ReservationItemCard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="salesReport.resx">
+      <DependentUpon>salesReport.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Settings.resx">
       <DependentUpon>Settings.cs</DependentUpon>
@@ -256,11 +420,14 @@
     <EmbeddedResource Include="Staff.resx">
       <DependentUpon>Staff.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="StaffDashboard.resx">
+      <DependentUpon>StaffDashboard.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="TableCard.resx">
       <DependentUpon>TableCard.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="Tables.resx">
-      <DependentUpon>Tables.cs</DependentUpon>
+    <EmbeddedResource Include="TableManagement.resx">
+      <DependentUpon>TableManagement.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ucAdminFoodCard.resx">
       <DependentUpon>ucAdminFoodCard.cs</DependentUpon>
@@ -268,8 +435,17 @@
     <EmbeddedResource Include="ucCategoryCard.resx">
       <DependentUpon>ucCategoryCard.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="ucCategoryProgressBar.resx">
+      <DependentUpon>ucCategoryProgressBar.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="ucCompleteOrderCard.resx">
       <DependentUpon>ucCompleteOrderCard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ucDashMiniTable.resx">
+      <DependentUpon>ucDashMiniTable.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ucDashTopDish.resx">
+      <DependentUpon>ucDashTopDish.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ucInventory.resx">
       <DependentUpon>ucInventory.cs</DependentUpon>
@@ -277,18 +453,22 @@
     <EmbeddedResource Include="ucKitchenOrderCard.resx">
       <DependentUpon>ucKitchenOrderCard.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ucMenuCategoryCard.resx">
-      <DependentUpon>ucMenuCategoryCard.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="ucMenuFoodCard.resx">
       <DependentUpon>ucMenuFoodCard.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ucPosCategoryCard.resx">
-      <DependentUpon>ucPosCategoryCard.cs</DependentUpon>
+    <EmbeddedResource Include="ucPoLineItem.resx">
+      <DependentUpon>ucPoLineItem.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="ucReservationtableCard.resx">
-      <DependentUpon>ucReservationtableCard.cs</DependentUpon>
+    <EmbeddedResource Include="ucPosCartItem.resx">
+      <DependentUpon>ucPosCartItem.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="ucPurchaseOrders.resx">
+      <DependentUpon>ucPurchaseOrders.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ucTransaction.resx">
+      <DependentUpon>ucTransaction.cs</DependentUpon>
+    </EmbeddedResource>
+    <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -352,6 +532,18 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Resources\edit.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\images %2817%29.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\istockphoto-1081422898-612x612.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\RestoFlowLogo.jpg" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Resources\Google.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

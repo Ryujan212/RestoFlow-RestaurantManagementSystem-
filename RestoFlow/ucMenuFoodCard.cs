@@ -1,55 +1,58 @@
 ﻿using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
+using System.Drawing.Drawing2D;
+
 
 namespace RestoFlow
 {
     public partial class ucMenuFoodCard : UserControl
     {
+        public int MenuItemId { get; private set; }
+        public event EventHandler OnEditClicked;
+        public event EventHandler OnDeleteClicked;
+
         public ucMenuFoodCard()
         {
             InitializeComponent();
-            this.SizeChanged += UcMenuFoodCard_SizeChanged;
-            if (pictureBox1 != null) pictureBox1.SizeChanged += UcMenuFoodCard_SizeChanged;
+            btnEdit.Click += (s, e) => OnEditClicked?.Invoke(this, EventArgs.Empty);
+            btnDelete.Click += (s, e) => OnDeleteClicked?.Invoke(this, EventArgs.Empty);
+            this.Load += (s, e) => ApplyRoundedCorners(this, 16);
+            this.Resize += (s, e) => ApplyRoundedCorners(this, 16);
+            this.Load += (s, e) => CardHoverHelper.Attach(this);
+
+
         }
-
-        private void UcMenuFoodCard_SizeChanged(object sender, EventArgs e)
+        private void ApplyRoundedCorners(Control ctrl, int radius)
         {
-            ApplyRounding();
-        }
-
-        public void SetData(MenuItem item)
-        {
-            label1.Text = item.Name;
-            label4.Text = item.Category;
-            label6.Text = "₱" + item.Price.ToString("F2");
-            label8.Text = item.Stock.ToString();
-            if (item.ItemImage != null)
-            {
-                pictureBox1.Image = item.ItemImage;
-                pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
-            }
-
-            ApplyRounding();
-        }
-
-        private void ApplyRounding()
-        {
-            MakeRounded(this, 15);
-            if (pictureBox1 != null) MakeRounded(pictureBox1, 10);
-        }
-
-        private void MakeRounded(Control control, int radius)
-        {
-            if (control.Width <= 0 || control.Height <= 0) return;
-
-            System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath();
+            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
+            GraphicsPath path = new GraphicsPath();
             path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-            control.Region = new Region(path);
+            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+            path.CloseAllFigures();
+            ctrl.Region = new Region(path);
+        }
+
+
+        public void BindMenuItem(int id, string name, string category, decimal price, int stock, string imagePath, bool isAdmin)
+        {
+            MenuItemId = id;
+            lblFoodName.Text = name;
+            lblCategory.Text = category;
+            lblPrice.Text = $"₱{price:N2}";
+            lblStock.Text = stock.ToString();
+
+            // Kon Staff ang naka-login, view-only lang (itago ang Edit ug Delete)
+            btnEdit.Visible = isAdmin;
+            btnDelete.Visible = isAdmin;
+
+            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            {
+                picFood.Image = Image.FromFile(imagePath);
+            }
         }
     }
 }

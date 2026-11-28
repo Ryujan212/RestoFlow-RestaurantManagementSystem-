@@ -1,122 +1,73 @@
 ﻿using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.IO;
+using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class frmAddCategory : Form
     {
-        private string selectedImagePath = "";
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
 
         public frmAddCategory()
         {
             InitializeComponent();
-
-            // I-subscribe sa Load at SizeChanged para maging rounded ang pop-up form
-            this.Load += FrmAddCategory_Load;
-            this.SizeChanged += FrmAddCategory_SizeChanged;
+            btnCancel.Click += (s, e) => this.Close();
+            btnSaveCategory.Click += btnSaveCategory_Click;
         }
 
-        private void FrmAddCategory_Load(object sender, EventArgs e)
+        private void btnSaveCategory_Click(object sender, EventArgs e)
         {
-            ApplyFormRounding();
-        }
+            string catName = txtCategoryName.Text.Trim(); // Replace with your TextBox name
 
-        private void FrmAddCategory_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyFormRounding();
-        }
-
-        // Method para gawing bilugan ang gilid ng Windows Form para maging frameless custom UI
-        private void ApplyFormRounding()
-        {
-            if (this.Width <= 0 || this.Height <= 0) return;
-
-            int radius = 25; // Kapansin-pansing bilugan tulad ng iyong mockup
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(this.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(this.Width - radius, this.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, this.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            this.Region = new Region(path);
-        }
-
-        // BROWSE BUTTON
-        private void btnBrowseCatMenu_Click(object sender, EventArgs e)
-        {
-            using (OpenFileDialog ofd = new OpenFileDialog())
+            if (string.IsNullOrWhiteSpace(catName))
             {
-                ofd.Title = "Select Category Image";
-                ofd.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+                MessageBox.Show("Please enter a category name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-                if (ofd.ShowDialog() == DialogResult.OK)
+            string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    string folder = Path.Combine(Application.StartupPath, "FoodImages");
-                    if (!Directory.Exists(folder))
-                        Directory.CreateDirectory(folder);
+                    conn.Open();
 
-                    string fileName = Path.GetFileName(ofd.FileName);
-                    string destination = Path.Combine(folder, fileName);
+                    // 1. Check if category already exists
+                    string checkQuery = "SELECT COUNT(*) FROM menu_categories WHERE LOWER(LTRIM(RTRIM(name))) = LOWER(@name)";
+                    using (SqlCommand checkCmd = new SqlCommand(checkQuery, conn))
+                    {
+                        checkCmd.Parameters.AddWithValue("@name", catName);
+                        int count = (int)checkCmd.ExecuteScalar();
 
-                    File.Copy(ofd.FileName, destination, true);
-                    selectedImagePath = Path.Combine("FoodImages", fileName);
+                        if (count > 0)
+                        {
+                            MessageBox.Show($"The category '{catName}' already exists.", "Duplicate Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            return;
+                        }
+                    }
 
-                    PcbAddItem.Image = Image.FromFile(destination);
-                    PcbAddItem.SizeMode = PictureBoxSizeMode.Zoom;
+                    // 2. Insert new category with automatic next sort_order
+                    string insertQuery = @"
+                INSERT INTO menu_categories (name, sort_order) 
+                VALUES (@name, (SELECT ISNULL(MAX(sort_order), 0) + 1 FROM menu_categories))";
+
+                    using (SqlCommand insertCmd = new SqlCommand(insertQuery, conn))
+                    {
+                        insertCmd.Parameters.AddWithValue("@name", catName);
+                        insertCmd.ExecuteNonQuery();
+                    }
                 }
+
+                MessageBox.Show("Category added successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                this.DialogResult = DialogResult.OK;
+                this.Close();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error saving category: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // CREATE BUTTON NG ADD CATEGORY FORM MO
-        private void btnCreateAddItem_Click(object sender, EventArgs e)
-        {
-            // ========== VALIDATION ==========
-            if (string.IsNullOrWhiteSpace(tbNameAddcat.Text) || tbNameAddcat.Text == "e.g Main Course")
-            {
-                MessageBox.Show("Category Name is required!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                tbNameAddcat.Focus();
-                return;
-            }
-
-            if (PcbAddItem.Image == null)
-            {
-                MessageBox.Show("Please select a Category Image!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            // ========== SAVE DATA TO MODEL ==========
-            Category newCategory = new Category
-            {
-                Name = tbNameAddcat.Text.Trim(),
-                Description = tbDescAddCat.Text.Trim(),
-                CategoryImage = PcbAddItem.Image,
-                ImagePath = selectedImagePath
-            };
-
-            RestoFlow.Menu.AllCategories.Add(newCategory);
-
-            MessageBox.Show("Category added successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            this.DialogResult = DialogResult.OK;
-            this.Close();
-        }
-
-        // CANCEL BUTTON NG ADD CATEGORY FORM MO
-        private void btnCancelAddItem_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
-        }
-
-        // KUNG NAG-ADD KA NG CUSTOM 'X' BUTTON SA TAAS, I-LINK ITO SA EVENT:
-        private void btnCloseCustom_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
-        }
     }
 }

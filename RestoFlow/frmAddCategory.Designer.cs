@@ -29,16 +29,10 @@
         private void InitializeComponent()
         {
             this.label1 = new System.Windows.Forms.Label();
-            this.tbDescAddCat = new System.Windows.Forms.TextBox();
-            this.tbNameAddcat = new System.Windows.Forms.TextBox();
-            this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.btnCreateAddItem = new System.Windows.Forms.Button();
-            this.btnCancelAddItem = new System.Windows.Forms.Button();
-            this.btnBrowseCatMenu = new System.Windows.Forms.Button();
-            this.label7 = new System.Windows.Forms.Label();
-            this.PcbAddItem = new System.Windows.Forms.PictureBox();
-            ((System.ComponentModel.ISupportInitialize)(this.PcbAddItem)).BeginInit();
+            this.txtCategoryName = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnCancel = new Guna.UI2.WinForms.Guna2Button();
+            this.btnSaveCategory = new Guna.UI2.WinForms.Guna2Button();
             this.SuspendLayout();
             // 
             // label1
@@ -46,139 +40,104 @@
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.Black;
-            this.label1.Location = new System.Drawing.Point(28, 54);
+            this.label1.Location = new System.Drawing.Point(12, 36);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(302, 37);
+            this.label1.Size = new System.Drawing.Size(225, 37);
             this.label1.TabIndex = 1;
-            this.label1.Text = "Add New Category";
-            // 
-            // tbDescAddCat
-            // 
-            this.tbDescAddCat.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.tbDescAddCat.Location = new System.Drawing.Point(35, 281);
-            this.tbDescAddCat.Name = "tbDescAddCat";
-            this.tbDescAddCat.Size = new System.Drawing.Size(357, 26);
-            this.tbDescAddCat.TabIndex = 23;
-            this.tbDescAddCat.Text = "Optional Description";
-            // 
-            // tbNameAddcat
-            // 
-            this.tbNameAddcat.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.tbNameAddcat.Location = new System.Drawing.Point(35, 201);
-            this.tbNameAddcat.Name = "tbNameAddcat";
-            this.tbNameAddcat.Size = new System.Drawing.Size(357, 26);
-            this.tbNameAddcat.TabIndex = 22;
-            this.tbNameAddcat.Text = "e.g Main Course";
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(31, 249);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(89, 20);
-            this.label4.TabIndex = 21;
-            this.label4.Text = "Description";
+            this.label1.Text = "Add Category";
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(31, 178);
+            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.Location = new System.Drawing.Point(15, 89);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(51, 20);
+            this.label3.Size = new System.Drawing.Size(55, 20);
             this.label3.TabIndex = 20;
             this.label3.Text = "Name";
             // 
-            // btnCreateAddItem
+            // txtCategoryName
             // 
-            this.btnCreateAddItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnCreateAddItem.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCreateAddItem.Location = new System.Drawing.Point(644, 455);
-            this.btnCreateAddItem.Name = "btnCreateAddItem";
-            this.btnCreateAddItem.Size = new System.Drawing.Size(95, 43);
-            this.btnCreateAddItem.TabIndex = 35;
-            this.btnCreateAddItem.Text = "Create";
-            this.btnCreateAddItem.UseVisualStyleBackColor = false;
-            this.btnCreateAddItem.Click += new System.EventHandler(this.btnCreateAddItem_Click);
+            this.txtCategoryName.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtCategoryName.DefaultText = "";
+            this.txtCategoryName.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtCategoryName.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtCategoryName.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtCategoryName.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtCategoryName.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtCategoryName.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtCategoryName.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtCategoryName.Location = new System.Drawing.Point(19, 118);
+            this.txtCategoryName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtCategoryName.Name = "txtCategoryName";
+            this.txtCategoryName.PlaceholderForeColor = System.Drawing.Color.DimGray;
+            this.txtCategoryName.PlaceholderText = "e.g. Beverages, Main Course";
+            this.txtCategoryName.SelectedText = "";
+            this.txtCategoryName.Size = new System.Drawing.Size(379, 33);
+            this.txtCategoryName.TabIndex = 36;
             // 
-            // btnCancelAddItem
+            // btnCancel
             // 
-            this.btnCancelAddItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
-            this.btnCancelAddItem.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCancelAddItem.Location = new System.Drawing.Point(522, 455);
-            this.btnCancelAddItem.Name = "btnCancelAddItem";
-            this.btnCancelAddItem.Size = new System.Drawing.Size(95, 43);
-            this.btnCancelAddItem.TabIndex = 34;
-            this.btnCancelAddItem.Text = "Cancel";
-            this.btnCancelAddItem.UseVisualStyleBackColor = false;
-            this.btnCancelAddItem.Click += new System.EventHandler(this.btnCancelAddItem_Click);
+            this.btnCancel.BackColor = System.Drawing.Color.Transparent;
+            this.btnCancel.BorderRadius = 10;
+            this.btnCancel.BorderThickness = 1;
+            this.btnCancel.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCancel.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCancel.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCancel.ForeColor = System.Drawing.Color.Black;
+            this.btnCancel.Location = new System.Drawing.Point(102, 191);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(135, 45);
+            this.btnCancel.TabIndex = 37;
+            this.btnCancel.Text = "Cancel";
             // 
-            // btnBrowseCatMenu
+            // btnSaveCategory
             // 
-            this.btnBrowseCatMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnBrowseCatMenu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBrowseCatMenu.Location = new System.Drawing.Point(549, 353);
-            this.btnBrowseCatMenu.Name = "btnBrowseCatMenu";
-            this.btnBrowseCatMenu.Size = new System.Drawing.Size(175, 37);
-            this.btnBrowseCatMenu.TabIndex = 38;
-            this.btnBrowseCatMenu.Text = "Browse";
-            this.btnBrowseCatMenu.UseVisualStyleBackColor = false;
-            this.btnBrowseCatMenu.Click += new System.EventHandler(this.btnBrowseCatMenu_Click);
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(579, 146);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(132, 20);
-            this.label7.TabIndex = 36;
-            this.label7.Text = "Category Image *";
-            // 
-            // PcbAddItem
-            // 
-            this.PcbAddItem.BackColor = System.Drawing.Color.White;
-            this.PcbAddItem.Location = new System.Drawing.Point(549, 178);
-            this.PcbAddItem.Name = "PcbAddItem";
-            this.PcbAddItem.Size = new System.Drawing.Size(175, 150);
-            this.PcbAddItem.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.PcbAddItem.TabIndex = 37;
-            this.PcbAddItem.TabStop = false;
+            this.btnSaveCategory.BackColor = System.Drawing.Color.Transparent;
+            this.btnSaveCategory.BorderRadius = 10;
+            this.btnSaveCategory.BorderThickness = 1;
+            this.btnSaveCategory.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveCategory.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveCategory.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSaveCategory.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSaveCategory.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnSaveCategory.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveCategory.ForeColor = System.Drawing.Color.White;
+            this.btnSaveCategory.Location = new System.Drawing.Point(263, 191);
+            this.btnSaveCategory.Name = "btnSaveCategory";
+            this.btnSaveCategory.Size = new System.Drawing.Size(135, 45);
+            this.btnSaveCategory.TabIndex = 38;
+            this.btnSaveCategory.Text = "Add Category";
+            this.btnSaveCategory.Click += new System.EventHandler(this.btnSaveCategory_Click);
             // 
             // frmAddCategory
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
-            this.ClientSize = new System.Drawing.Size(800, 527);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.ClientSize = new System.Drawing.Size(450, 264);
+            this.Controls.Add(this.btnSaveCategory);
+            this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.txtCategoryName);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.btnBrowseCatMenu);
-            this.Controls.Add(this.PcbAddItem);
-            this.Controls.Add(this.label7);
-            this.Controls.Add(this.btnCreateAddItem);
-            this.Controls.Add(this.btnCancelAddItem);
-            this.Controls.Add(this.tbDescAddCat);
-            this.Controls.Add(this.tbNameAddcat);
-            this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmAddCategory";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "frmAddCategory";
-            ((System.ComponentModel.ISupportInitialize)(this.PcbAddItem)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
         }
 
         #endregion
-        public System.Windows.Forms.TextBox tbDescAddCat;
-        public System.Windows.Forms.TextBox tbNameAddcat;
-        private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label1;
-        public System.Windows.Forms.Button btnCreateAddItem;
-        public System.Windows.Forms.Button btnCancelAddItem;
-        public System.Windows.Forms.Button btnBrowseCatMenu;
-        public System.Windows.Forms.PictureBox PcbAddItem;
-        private System.Windows.Forms.Label label7;
+        private Guna.UI2.WinForms.Guna2TextBox txtCategoryName;
+        private Guna.UI2.WinForms.Guna2Button btnCancel;
+        private Guna.UI2.WinForms.Guna2Button btnSaveCategory;
     }
 }

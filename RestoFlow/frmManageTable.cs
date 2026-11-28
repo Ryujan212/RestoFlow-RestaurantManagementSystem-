@@ -10,21 +10,11 @@ using System.Windows.Forms;
 
 namespace RestoFlow
 {
-    public partial class ucMenuCategoryCard : UserControl
+    public partial class frmManageTable : Form
     {
-        public ucMenuCategoryCard()
+        public frmManageTable()
         {
             InitializeComponent();
         }
-
-        private void ucMenuCategoryCard_Load(object sender, EventArgs e)
-        {
-
-        }
-        public void SetData(Category cat)
-        {
-            // temporary ra ni, para mawala ang error
-        }
-
     }
 }

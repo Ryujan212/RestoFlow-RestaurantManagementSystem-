@@ -1,6 +1,7 @@
 ﻿using System;
+using System.Data;
+using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
 
@@ -8,146 +9,183 @@ namespace RestoFlow
 {
     public partial class frmAddMenu : Form
     {
-        public frmAddMenu()
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+        private int _editMenuId = 0;
+        private string _selectedImagePath = "";
+
+        public frmAddMenu(int editMenuId = 0)
         {
             InitializeComponent();
-
-            // I-subscribe sa Load at SizeChanged para maging rounded ang pop-up form
+            _editMenuId = editMenuId;
             this.Load += FrmAddMenu_Load;
-            this.SizeChanged += FrmAddMenu_SizeChanged;
 
-            // Mapipilitang magkalaman ang dropdown sa mismong pag-create ng form
-            LoadCategoriesIntoComboBox();
+            btnCancel.Click += (s, e) => this.Close();
+            btnBrowseImage.Click += btnBrowseImage_Click;
+            btnClearRecipe.Click += (s, e) => { cmbIngredient.SelectedIndex = -1; numIngredientQty.Value = 0; };
+            btnSaveMenu.Click += btnSaveMenu_Click;
         }
 
         private void FrmAddMenu_Load(object sender, EventArgs e)
         {
-            ApplyFormRounding();
-        }
-
-        private void FrmAddMenu_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyFormRounding();
-        }
-
-        // Method para gawing bilugan ang gilid ng Windows Form para maging frameless custom UI
-        private void ApplyFormRounding()
-        {
-            if (this.Width <= 0 || this.Height <= 0) return;
-
-            int radius = 25; // Kapansin-pansing bilugan tulad ng iyong mockup
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(this.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(this.Width - radius, this.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, this.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            this.Region = new Region(path);
-        }
-
-        public void LoadCategoriesIntoComboBox()
-        {
-            if (cbAddMenuItem != null)
+            LoadDropdowns();
+            if (_editMenuId > 0)
             {
-                cbAddMenuItem.Items.Clear();
-                foreach (var cat in RestoFlow.Menu.AllCategories)
-                {
-                    cbAddMenuItem.Items.Add(cat.Name);
-                }
-
-                if (cbAddMenuItem.Items.Count > 0)
-                {
-                    cbAddMenuItem.SelectedIndex = 0;
-                }
-                else
-                {
-                    cbAddMenuItem.Items.Add("No Categories Available");
-                    cbAddMenuItem.SelectedIndex = 0;
-                }
+                label1.Text = "Edit Menu Item";
+                btnSaveMenu.Text = "Update dish";
+                LoadExistingDish(_editMenuId);
             }
         }
 
-        // BROWSE BUTTON
-        private void btnBrowseMenu_Click(object sender, EventArgs e)
+        private void LoadDropdowns()
         {
-            using (OpenFileDialog ofd = new OpenFileDialog())
+            try
             {
-                ofd.Title = "Select Item Image";
-                ofd.Filter = "Image Files|*.jpg;*.jpeg;*.png;*.bmp";
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
 
+                    // Categories
+                    SqlDataAdapter daCat = new SqlDataAdapter("SELECT id, name FROM menu_categories ORDER BY name ASC", conn);
+                    DataTable dtCat = new DataTable();
+                    daCat.Fill(dtCat);
+                    cmbCategory.DisplayMember = "name";
+                    cmbCategory.ValueMember = "id";
+                    cmbCategory.DataSource = dtCat;
+                    cmbCategory.SelectedIndex = -1;
+
+                    // Ingredients for Recipe
+                    SqlDataAdapter daIng = new SqlDataAdapter("SELECT id, name + ' (' + unit + ')' AS display_name FROM ingredients ORDER BY name ASC", conn);
+                    DataTable dtIng = new DataTable();
+                    daIng.Fill(dtIng);
+                    cmbIngredient.DisplayMember = "display_name";
+                    cmbIngredient.ValueMember = "id";
+                    cmbIngredient.DataSource = dtIng;
+                    cmbIngredient.SelectedIndex = -1;
+                }
+            }
+            catch { }
+        }
+
+        private void LoadExistingDish(int id)
+        {
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string sql = "SELECT name, category_id, price, stock, description, image_url FROM menu_items WHERE id = @id";
+                    using (SqlCommand cmd = new SqlCommand(sql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", id);
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                txtFoodName.Text = r["name"].ToString();
+                                if (r["category_id"] != DBNull.Value) cmbCategory.SelectedValue = Convert.ToInt32(r["category_id"]);
+                                txtPrice.Value = Convert.ToDecimal(r["price"]);
+                                numStock.Value = Convert.ToDecimal(r["stock"]);
+                                txtDescription.Text = r["description"] != DBNull.Value ? r["description"].ToString() : "";
+                                _selectedImagePath = r["image_url"] != DBNull.Value ? r["image_url"].ToString() : "";
+
+                                if (!string.IsNullOrEmpty(_selectedImagePath) && File.Exists(_selectedImagePath))
+                                {
+                                    picPreview.Image = Image.FromFile(_selectedImagePath);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        private void btnBrowseImage_Click(object sender, EventArgs e)
+        {
+            using (OpenFileDialog ofd = new OpenFileDialog { Filter = "Image Files|*.jpg;*.jpeg;*.png;*.webp" })
+            {
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
-                    string folder = Path.Combine(Application.StartupPath, "FoodImages");
-                    if (!Directory.Exists(folder))
-                        Directory.CreateDirectory(folder);
-
-                    string fileName = Path.GetFileName(ofd.FileName);
-                    string destination = Path.Combine(folder, fileName);
-
-                    File.Copy(ofd.FileName, destination, true);
-
-                    PcbAddItem.Image = Image.FromFile(destination);
-                    PcbAddItem.SizeMode = PictureBoxSizeMode.Zoom;
+                    _selectedImagePath = ofd.FileName;
+                    picPreview.Image = Image.FromFile(_selectedImagePath);
                 }
             }
         }
 
-        // CREATE BUTTON NG ADD MENU FORM MO
-        private void btnCreateAddMenu_Click(object sender, EventArgs e)
+        private void btnSaveMenu_Click(object sender, EventArgs e)
         {
-            // ========== VALIDATION ==========
-            if (string.IsNullOrWhiteSpace(tbNameAddItem.Text))
+            string name = txtFoodName.Text.Trim();
+            if (string.IsNullOrEmpty(name) || cmbCategory.SelectedValue == null)
             {
-                MessageBox.Show("Item Name is required!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                tbNameAddItem.Focus();
+                MessageBox.Show("Please enter the dish name and select a category.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (cbAddMenuItem.SelectedItem == null || cbAddMenuItem.SelectedItem.ToString() == "No Categories Available")
+            try
             {
-                MessageBox.Show("Please select a valid Category first!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    int savedMenuId = _editMenuId;
+
+                    if (_editMenuId == 0)
+                    {
+                        string insertSql = @"
+                            INSERT INTO menu_items (name, category_id, price, stock, description, image_url)
+                            VALUES (@name, @catId, @price, @stock, @desc, @img);
+                            SELECT SCOPE_IDENTITY();";
+                        using (SqlCommand cmd = new SqlCommand(insertSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@name", name);
+                            cmd.Parameters.AddWithValue("@catId", Convert.ToInt32(cmbCategory.SelectedValue));
+                            cmd.Parameters.AddWithValue("@price", txtPrice.Value);
+                            cmd.Parameters.AddWithValue("@stock", (int)numStock.Value);
+                            cmd.Parameters.AddWithValue("@desc", txtDescription.Text.Trim());
+                            cmd.Parameters.AddWithValue("@img", _selectedImagePath);
+                            savedMenuId = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                    }
+                    else
+                    {
+                        string updateSql = @"
+                            UPDATE menu_items 
+                            SET name = @name, category_id = @catId, price = @price, stock = @stock, description = @desc, image_url = @img
+                            WHERE id = @id";
+                        using (SqlCommand cmd = new SqlCommand(updateSql, conn))
+                        {
+                            cmd.Parameters.AddWithValue("@name", name);
+                            cmd.Parameters.AddWithValue("@catId", Convert.ToInt32(cmbCategory.SelectedValue));
+                            cmd.Parameters.AddWithValue("@price", txtPrice.Value);
+                            cmd.Parameters.AddWithValue("@stock", (int)numStock.Value);
+                            cmd.Parameters.AddWithValue("@desc", txtDescription.Text.Trim());
+                            cmd.Parameters.AddWithValue("@img", _selectedImagePath);
+                            cmd.Parameters.AddWithValue("@id", _editMenuId);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+
+                    // Save Recipe link kon naay gipili sa cmbIngredient
+                    if (cmbIngredient.SelectedValue != null && numIngredientQty.Value > 0)
+                    {
+                        new SqlCommand($"DELETE FROM recipes WHERE menu_item_id = {savedMenuId}", conn).ExecuteNonQuery();
+                        string recSql = "INSERT INTO recipes (menu_item_id, ingredient_id, qty_per_order) VALUES (@mid, @ingId, @qty)";
+                        using (SqlCommand cmdRec = new SqlCommand(recSql, conn))
+                        {
+                            cmdRec.Parameters.AddWithValue("@mid", savedMenuId);
+                            cmdRec.Parameters.AddWithValue("@ingId", Convert.ToInt32(cmbIngredient.SelectedValue));
+                            cmdRec.Parameters.AddWithValue("@qty", numIngredientQty.Value);
+                            cmdRec.ExecuteNonQuery();
+                        }
+                    }
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
-
-            if (PcbAddItem.Image == null)
+            catch (Exception ex)
             {
-                MessageBox.Show("Please select an Item Image!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                MessageBox.Show("Error saving dish: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
-            // ========== SAVE DATA TO MODEL ==========
-            MenuItem newItem = new MenuItem
-            {
-                Name = tbNameAddItem.Text.Trim(),
-                Category = cbAddMenuItem.SelectedItem.ToString(),
-                Price = numPriceAddItem.Value,
-                Stock = (int)numStockAddItem.Value,
-                Description = tbDescAddItem.Text.Trim(),
-                ItemImage = PcbAddItem.Image,
-                IsUnavailable = cbaddAvailable.Checked
-            };
-
-            RestoFlow.Menu.AllMenuItems.Add(newItem);
-
-            MessageBox.Show("Menu Item added successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            this.DialogResult = DialogResult.OK;
-            this.Close();
-        }
-
-        // CANCEL BUTTON NG ADD MENU FORM MO
-        private void btnCancelAddMenu_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
-        }
-
-        // KUNG NAG-ADD KA NG CUSTOM 'X' BUTTON SA TAAS, I-LINK ITO SA EVENT:
-        private void btnCloseCustom_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
         }
     }
 }

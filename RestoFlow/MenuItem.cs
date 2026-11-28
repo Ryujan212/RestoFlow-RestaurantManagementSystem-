@@ -1,21 +1,32 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Drawing;
+﻿using System.Drawing;
 
 namespace RestoFlow
 {
     public class MenuItem
     {
-        public string Id { get; set; } = Guid.NewGuid().ToString();
+        public int Id { get; set; }
+        public int CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public string Name { get; set; }
-        public string Category { get; set; }
+        public string Description { get; set; }
         public decimal Price { get; set; }
         public int Stock { get; set; }
-        public string Description { get; set; }
-        public Image ItemImage { get; set; } // Tugma na sa variable mo
-        public bool IsUnavailable { get; set; }
+        public string ImageUrl { get; set; }
+        public bool Available { get; set; } = true;
+
+        // Compatibility properties para sa imong daan nga frmAddMenu, ucMenuFoodCard, ug ucAdminFoodCard
+        public string Category
+        {
+            get => CategoryName;
+            set => CategoryName = value;
+        }
+
+        public Image ItemImage { get; set; }
+
+        public bool IsUnavailable
+        {
+            get => !Available;
+            set => Available = !value;
+        }
     }
 }

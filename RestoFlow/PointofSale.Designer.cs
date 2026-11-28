@@ -28,780 +28,744 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
-            this.pnlPosSearchSection = new System.Windows.Forms.Panel();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.flpCategoriesSection = new System.Windows.Forms.FlowLayoutPanel();
-            this.panel2 = new System.Windows.Forms.Panel();
-            this.label2 = new System.Windows.Forms.Label();
-            this.pictureBox1 = new System.Windows.Forms.PictureBox();
-            this.panel3 = new System.Windows.Forms.Panel();
+            this.panel1 = new System.Windows.Forms.Panel();
+            this.txtSearchItems = new Guna.UI2.WinForms.Guna2TextBox();
+            this.guna2Panel2 = new Guna.UI2.WinForms.Guna2Panel();
+            this.numAmountReceived = new Guna.UI2.WinForms.Guna2NumericUpDown();
+            this.txtRefNumber = new Guna.UI2.WinForms.Guna2TextBox();
+            this.lblInsufficient = new System.Windows.Forms.Label();
+            this.lblChange = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.pictureBox2 = new System.Windows.Forms.PictureBox();
-            this.panel4 = new System.Windows.Forms.Panel();
-            this.label4 = new System.Windows.Forms.Label();
-            this.pictureBox3 = new System.Windows.Forms.PictureBox();
-            this.panel5 = new System.Windows.Forms.Panel();
-            this.label5 = new System.Windows.Forms.Label();
-            this.pictureBox4 = new System.Windows.Forms.PictureBox();
-            this.panel6 = new System.Windows.Forms.Panel();
-            this.label6 = new System.Windows.Forms.Label();
-            this.pictureBox5 = new System.Windows.Forms.PictureBox();
-            this.flpPosMenuSection = new System.Windows.Forms.FlowLayoutPanel();
-            this.panel7 = new System.Windows.Forms.Panel();
-            this.lblFoodStock = new System.Windows.Forms.Label();
-            this.lblFoodPrice = new System.Windows.Forms.Label();
-            this.lblFoodName = new System.Windows.Forms.Label();
-            this.pcbFoodImage = new System.Windows.Forms.PictureBox();
-            this.panel8 = new System.Windows.Forms.Panel();
-            this.label7 = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
-            this.label9 = new System.Windows.Forms.Label();
-            this.pictureBox6 = new System.Windows.Forms.PictureBox();
-            this.panel9 = new System.Windows.Forms.Panel();
-            this.label10 = new System.Windows.Forms.Label();
-            this.label11 = new System.Windows.Forms.Label();
-            this.label12 = new System.Windows.Forms.Label();
-            this.pictureBox7 = new System.Windows.Forms.PictureBox();
-            this.pnlCartSection = new System.Windows.Forms.Panel();
-            this.lblTotalPrice = new System.Windows.Forms.Label();
-            this.label15 = new System.Windows.Forms.Label();
-            this.flpPosCartItem = new System.Windows.Forms.FlowLayoutPanel();
-            this.cbPosTableCart = new System.Windows.Forms.ComboBox();
+            this.lblDiscountBadge = new System.Windows.Forms.Label();
             this.label14 = new System.Windows.Forms.Label();
             this.label13 = new System.Windows.Forms.Label();
-            this.pnlPaymentSection = new System.Windows.Forms.Panel();
-            this.btnPayprint = new System.Windows.Forms.Button();
-            this.btnCheckout = new System.Windows.Forms.Button();
-            this.lbVat = new System.Windows.Forms.Label();
-            this.lbSubTotal = new System.Windows.Forms.Label();
-            this.lblTotalPayment = new System.Windows.Forms.Label();
-            this.label21 = new System.Windows.Forms.Label();
-            this.lbGrandTotal = new System.Windows.Forms.Label();
-            this.label20 = new System.Windows.Forms.Label();
-            this.label19 = new System.Windows.Forms.Label();
-            this.cbposCashier = new System.Windows.Forms.ComboBox();
-            this.label18 = new System.Windows.Forms.Label();
-            this.cbposWaiter = new System.Windows.Forms.ComboBox();
-            this.label17 = new System.Windows.Forms.Label();
-            this.label16 = new System.Windows.Forms.Label();
-            this.pnlPosSearchSection.SuspendLayout();
-            this.flpCategoriesSection.SuspendLayout();
-            this.panel2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
-            this.panel3.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).BeginInit();
-            this.panel4.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).BeginInit();
-            this.panel5.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).BeginInit();
-            this.panel6.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).BeginInit();
-            this.flpPosMenuSection.SuspendLayout();
-            this.panel7.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pcbFoodImage)).BeginInit();
-            this.panel8.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).BeginInit();
-            this.panel9.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).BeginInit();
-            this.pnlCartSection.SuspendLayout();
-            this.pnlPaymentSection.SuspendLayout();
+            this.cmbAssignWaiter = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.cmbSelectTable = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.btnCheckout = new Guna.UI2.WinForms.Guna2Button();
+            this.btnClear = new Guna.UI2.WinForms.Guna2Button();
+            this.btnHold = new Guna.UI2.WinForms.Guna2Button();
+            this.btnGCash = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCard = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCash = new Guna.UI2.WinForms.Guna2Button();
+            this.guna2Panel3 = new Guna.UI2.WinForms.Guna2Panel();
+            this.lblGrandTotal = new System.Windows.Forms.Label();
+            this.label11 = new System.Windows.Forms.Label();
+            this.lblVat = new System.Windows.Forms.Label();
+            this.lblSubtotal = new System.Windows.Forms.Label();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label7 = new System.Windows.Forms.Label();
+            this.btnAddDiscount = new Guna.UI2.WinForms.Guna2Button();
+            this.txtCustomerName = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnTakeout = new Guna.UI2.WinForms.Guna2Button();
+            this.btnDineIn = new Guna.UI2.WinForms.Guna2Button();
+            this.cmbCashier = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.lblCashierName = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.lblOrderNumber = new System.Windows.Forms.Label();
+            this.flpPosCartItem = new System.Windows.Forms.FlowLayoutPanel();
+            this.label2 = new System.Windows.Forms.Label();
+            this.flpPosMenuGrid = new System.Windows.Forms.FlowLayoutPanel();
+            this.flpPosCategories = new System.Windows.Forms.FlowLayoutPanel();
+            this.ucAdminFoodCard1 = new RestoFlow.ucAdminFoodCard();
+            this.ucAdminFoodCard2 = new RestoFlow.ucAdminFoodCard();
+            this.ucAdminFoodCard3 = new RestoFlow.ucAdminFoodCard();
+            this.ucAdminFoodCard4 = new RestoFlow.ucAdminFoodCard();
+            this.ucAdminFoodCard5 = new RestoFlow.ucAdminFoodCard();
+            this.panel1.SuspendLayout();
+            this.guna2Panel2.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numAmountReceived)).BeginInit();
+            this.guna2Panel3.SuspendLayout();
+            this.flpPosCartItem.SuspendLayout();
+            this.flpPosMenuGrid.SuspendLayout();
             this.SuspendLayout();
             // 
-            // label1
+            // panel1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(14, 12);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(60, 20);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Search";
+            this.panel1.Controls.Add(this.txtSearchItems);
+            this.panel1.Controls.Add(this.guna2Panel2);
+            this.panel1.Controls.Add(this.flpPosMenuGrid);
+            this.panel1.Controls.Add(this.flpPosCategories);
+            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.panel1.Location = new System.Drawing.Point(0, 0);
+            this.panel1.Name = "panel1";
+            this.panel1.Size = new System.Drawing.Size(1440, 1232);
+            this.panel1.TabIndex = 0;
             // 
-            // pnlPosSearchSection
+            // txtSearchItems
             // 
-            this.pnlPosSearchSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlPosSearchSection.Controls.Add(this.textBox1);
-            this.pnlPosSearchSection.Controls.Add(this.label1);
-            this.pnlPosSearchSection.Location = new System.Drawing.Point(13, 33);
-            this.pnlPosSearchSection.Name = "pnlPosSearchSection";
-            this.pnlPosSearchSection.Size = new System.Drawing.Size(773, 100);
-            this.pnlPosSearchSection.TabIndex = 1;
+            this.txtSearchItems.BorderRadius = 10;
+            this.txtSearchItems.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSearchItems.DefaultText = "";
+            this.txtSearchItems.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtSearchItems.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtSearchItems.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtSearchItems.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtSearchItems.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtSearchItems.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtSearchItems.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtSearchItems.Location = new System.Drawing.Point(21, 28);
+            this.txtSearchItems.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSearchItems.Name = "txtSearchItems";
+            this.txtSearchItems.PlaceholderForeColor = System.Drawing.Color.DimGray;
+            this.txtSearchItems.PlaceholderText = "🔍Search items...";
+            this.txtSearchItems.SelectedText = "";
+            this.txtSearchItems.Size = new System.Drawing.Size(977, 46);
+            this.txtSearchItems.TabIndex = 12;
             // 
-            // textBox1
+            // guna2Panel2
             // 
-            this.textBox1.Location = new System.Drawing.Point(18, 48);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(719, 26);
-            this.textBox1.TabIndex = 1;
+            this.guna2Panel2.BackColor = System.Drawing.Color.Transparent;
+            this.guna2Panel2.BorderRadius = 16;
+            this.guna2Panel2.BorderThickness = 1;
+            this.guna2Panel2.Controls.Add(this.numAmountReceived);
+            this.guna2Panel2.Controls.Add(this.txtRefNumber);
+            this.guna2Panel2.Controls.Add(this.lblInsufficient);
+            this.guna2Panel2.Controls.Add(this.lblChange);
+            this.guna2Panel2.Controls.Add(this.label3);
+            this.guna2Panel2.Controls.Add(this.lblDiscountBadge);
+            this.guna2Panel2.Controls.Add(this.label14);
+            this.guna2Panel2.Controls.Add(this.label13);
+            this.guna2Panel2.Controls.Add(this.cmbAssignWaiter);
+            this.guna2Panel2.Controls.Add(this.cmbSelectTable);
+            this.guna2Panel2.Controls.Add(this.btnCheckout);
+            this.guna2Panel2.Controls.Add(this.btnClear);
+            this.guna2Panel2.Controls.Add(this.btnHold);
+            this.guna2Panel2.Controls.Add(this.btnGCash);
+            this.guna2Panel2.Controls.Add(this.btnCard);
+            this.guna2Panel2.Controls.Add(this.btnCash);
+            this.guna2Panel2.Controls.Add(this.guna2Panel3);
+            this.guna2Panel2.Controls.Add(this.lblVat);
+            this.guna2Panel2.Controls.Add(this.lblSubtotal);
+            this.guna2Panel2.Controls.Add(this.label8);
+            this.guna2Panel2.Controls.Add(this.label7);
+            this.guna2Panel2.Controls.Add(this.btnAddDiscount);
+            this.guna2Panel2.Controls.Add(this.txtCustomerName);
+            this.guna2Panel2.Controls.Add(this.btnTakeout);
+            this.guna2Panel2.Controls.Add(this.btnDineIn);
+            this.guna2Panel2.Controls.Add(this.cmbCashier);
+            this.guna2Panel2.Controls.Add(this.lblCashierName);
+            this.guna2Panel2.Controls.Add(this.label1);
+            this.guna2Panel2.Controls.Add(this.lblOrderNumber);
+            this.guna2Panel2.Controls.Add(this.flpPosCartItem);
+            this.guna2Panel2.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
+            this.guna2Panel2.Location = new System.Drawing.Point(1015, 20);
+            this.guna2Panel2.Name = "guna2Panel2";
+            this.guna2Panel2.Size = new System.Drawing.Size(410, 1196);
+            this.guna2Panel2.TabIndex = 11;
             // 
-            // flpCategoriesSection
+            // numAmountReceived
             // 
-            this.flpCategoriesSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.flpCategoriesSection.Controls.Add(this.panel2);
-            this.flpCategoriesSection.Controls.Add(this.panel3);
-            this.flpCategoriesSection.Controls.Add(this.panel4);
-            this.flpCategoriesSection.Controls.Add(this.panel5);
-            this.flpCategoriesSection.Controls.Add(this.panel6);
-            this.flpCategoriesSection.Location = new System.Drawing.Point(17, 146);
-            this.flpCategoriesSection.Name = "flpCategoriesSection";
-            this.flpCategoriesSection.Padding = new System.Windows.Forms.Padding(10);
-            this.flpCategoriesSection.Size = new System.Drawing.Size(762, 128);
-            this.flpCategoriesSection.TabIndex = 2;
+            this.numAmountReceived.BackColor = System.Drawing.Color.Transparent;
+            this.numAmountReceived.BorderRadius = 10;
+            this.numAmountReceived.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.numAmountReceived.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.numAmountReceived.Location = new System.Drawing.Point(22, 923);
+            this.numAmountReceived.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.numAmountReceived.Maximum = new decimal(new int[] {
+            100000,
+            0,
+            0,
+            0});
+            this.numAmountReceived.Name = "numAmountReceived";
+            this.numAmountReceived.Size = new System.Drawing.Size(374, 31);
+            this.numAmountReceived.TabIndex = 34;
+            this.numAmountReceived.Tag = "";
+            this.numAmountReceived.UpDownButtonFillColor = System.Drawing.Color.Gray;
             // 
-            // panel2
+            // txtRefNumber
             // 
-            this.panel2.BackColor = System.Drawing.Color.White;
-            this.panel2.Controls.Add(this.label2);
-            this.panel2.Controls.Add(this.pictureBox1);
-            this.panel2.Location = new System.Drawing.Point(13, 13);
-            this.panel2.Name = "panel2";
-            this.panel2.Size = new System.Drawing.Size(179, 57);
-            this.panel2.TabIndex = 0;
+            this.txtRefNumber.BorderRadius = 10;
+            this.txtRefNumber.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtRefNumber.DefaultText = "";
+            this.txtRefNumber.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtRefNumber.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtRefNumber.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtRefNumber.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtRefNumber.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtRefNumber.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtRefNumber.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtRefNumber.Location = new System.Drawing.Point(23, 923);
+            this.txtRefNumber.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtRefNumber.Name = "txtRefNumber";
+            this.txtRefNumber.PlaceholderText = "";
+            this.txtRefNumber.SelectedText = "";
+            this.txtRefNumber.Size = new System.Drawing.Size(373, 31);
+            this.txtRefNumber.TabIndex = 33;
+            this.txtRefNumber.Visible = false;
             // 
-            // label2
+            // lblInsufficient
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(55, 16);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(51, 20);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "label2";
+            this.lblInsufficient.AutoSize = true;
+            this.lblInsufficient.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblInsufficient.ForeColor = System.Drawing.Color.Red;
+            this.lblInsufficient.Location = new System.Drawing.Point(31, 1041);
+            this.lblInsufficient.Name = "lblInsufficient";
+            this.lblInsufficient.Size = new System.Drawing.Size(303, 21);
+            this.lblInsufficient.TabIndex = 32;
+            this.lblInsufficient.Text = "Cash received is not enough for this order.";
+            this.lblInsufficient.Visible = false;
             // 
-            // pictureBox1
+            // lblChange
             // 
-            this.pictureBox1.Location = new System.Drawing.Point(8, 8);
-            this.pictureBox1.Name = "pictureBox1";
-            this.pictureBox1.Size = new System.Drawing.Size(41, 38);
-            this.pictureBox1.TabIndex = 0;
-            this.pictureBox1.TabStop = false;
-            // 
-            // panel3
-            // 
-            this.panel3.BackColor = System.Drawing.Color.White;
-            this.panel3.Controls.Add(this.label3);
-            this.panel3.Controls.Add(this.pictureBox2);
-            this.panel3.Location = new System.Drawing.Point(198, 13);
-            this.panel3.Name = "panel3";
-            this.panel3.Size = new System.Drawing.Size(179, 57);
-            this.panel3.TabIndex = 2;
+            this.lblChange.AutoSize = true;
+            this.lblChange.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblChange.ForeColor = System.Drawing.Color.Black;
+            this.lblChange.Location = new System.Drawing.Point(299, 1012);
+            this.lblChange.Name = "lblChange";
+            this.lblChange.Size = new System.Drawing.Size(58, 21);
+            this.lblChange.TabIndex = 31;
+            this.lblChange.Text = "₱00.00";
             // 
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(55, 16);
+            this.label3.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label3.ForeColor = System.Drawing.Color.Black;
+            this.label3.Location = new System.Drawing.Point(31, 1012);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(51, 20);
-            this.label3.TabIndex = 1;
-            this.label3.Text = "label3";
+            this.label3.Size = new System.Drawing.Size(63, 21);
+            this.label3.TabIndex = 30;
+            this.label3.Text = "Change";
             // 
-            // pictureBox2
+            // lblDiscountBadge
             // 
-            this.pictureBox2.Location = new System.Drawing.Point(8, 8);
-            this.pictureBox2.Name = "pictureBox2";
-            this.pictureBox2.Size = new System.Drawing.Size(41, 38);
-            this.pictureBox2.TabIndex = 0;
-            this.pictureBox2.TabStop = false;
-            // 
-            // panel4
-            // 
-            this.panel4.BackColor = System.Drawing.Color.White;
-            this.panel4.Controls.Add(this.label4);
-            this.panel4.Controls.Add(this.pictureBox3);
-            this.panel4.Location = new System.Drawing.Point(383, 13);
-            this.panel4.Name = "panel4";
-            this.panel4.Size = new System.Drawing.Size(179, 57);
-            this.panel4.TabIndex = 2;
-            // 
-            // label4
-            // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(55, 16);
-            this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(51, 20);
-            this.label4.TabIndex = 1;
-            this.label4.Text = "label4";
-            // 
-            // pictureBox3
-            // 
-            this.pictureBox3.Location = new System.Drawing.Point(8, 8);
-            this.pictureBox3.Name = "pictureBox3";
-            this.pictureBox3.Size = new System.Drawing.Size(41, 38);
-            this.pictureBox3.TabIndex = 0;
-            this.pictureBox3.TabStop = false;
-            // 
-            // panel5
-            // 
-            this.panel5.BackColor = System.Drawing.Color.White;
-            this.panel5.Controls.Add(this.label5);
-            this.panel5.Controls.Add(this.pictureBox4);
-            this.panel5.Location = new System.Drawing.Point(568, 13);
-            this.panel5.Name = "panel5";
-            this.panel5.Size = new System.Drawing.Size(179, 57);
-            this.panel5.TabIndex = 2;
-            // 
-            // label5
-            // 
-            this.label5.AutoSize = true;
-            this.label5.BackColor = System.Drawing.Color.Transparent;
-            this.label5.Location = new System.Drawing.Point(55, 16);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(51, 20);
-            this.label5.TabIndex = 1;
-            this.label5.Text = "label5";
-            // 
-            // pictureBox4
-            // 
-            this.pictureBox4.Location = new System.Drawing.Point(8, 8);
-            this.pictureBox4.Name = "pictureBox4";
-            this.pictureBox4.Size = new System.Drawing.Size(41, 38);
-            this.pictureBox4.TabIndex = 0;
-            this.pictureBox4.TabStop = false;
-            // 
-            // panel6
-            // 
-            this.panel6.BackColor = System.Drawing.Color.White;
-            this.panel6.Controls.Add(this.label6);
-            this.panel6.Controls.Add(this.pictureBox5);
-            this.panel6.Location = new System.Drawing.Point(13, 76);
-            this.panel6.Name = "panel6";
-            this.panel6.Size = new System.Drawing.Size(179, 57);
-            this.panel6.TabIndex = 3;
-            // 
-            // label6
-            // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(55, 16);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(51, 20);
-            this.label6.TabIndex = 1;
-            this.label6.Text = "label6";
-            // 
-            // pictureBox5
-            // 
-            this.pictureBox5.Location = new System.Drawing.Point(8, 8);
-            this.pictureBox5.Name = "pictureBox5";
-            this.pictureBox5.Size = new System.Drawing.Size(41, 38);
-            this.pictureBox5.TabIndex = 0;
-            this.pictureBox5.TabStop = false;
-            // 
-            // flpPosMenuSection
-            // 
-            this.flpPosMenuSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.flpPosMenuSection.Controls.Add(this.panel7);
-            this.flpPosMenuSection.Controls.Add(this.panel8);
-            this.flpPosMenuSection.Controls.Add(this.panel9);
-            this.flpPosMenuSection.Location = new System.Drawing.Point(13, 294);
-            this.flpPosMenuSection.Name = "flpPosMenuSection";
-            this.flpPosMenuSection.Padding = new System.Windows.Forms.Padding(10);
-            this.flpPosMenuSection.Size = new System.Drawing.Size(773, 612);
-            this.flpPosMenuSection.TabIndex = 3;
-            this.flpPosMenuSection.Paint += new System.Windows.Forms.PaintEventHandler(this.flpMenuItemSection_Paint);
-            // 
-            // panel7
-            // 
-            this.panel7.BackColor = System.Drawing.Color.White;
-            this.panel7.Controls.Add(this.lblFoodStock);
-            this.panel7.Controls.Add(this.lblFoodPrice);
-            this.panel7.Controls.Add(this.lblFoodName);
-            this.panel7.Controls.Add(this.pcbFoodImage);
-            this.panel7.Location = new System.Drawing.Point(13, 13);
-            this.panel7.Name = "panel7";
-            this.panel7.Size = new System.Drawing.Size(244, 226);
-            this.panel7.TabIndex = 4;
-            // 
-            // lblFoodStock
-            // 
-            this.lblFoodStock.AutoSize = true;
-            this.lblFoodStock.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFoodStock.Location = new System.Drawing.Point(113, 190);
-            this.lblFoodStock.Name = "lblFoodStock";
-            this.lblFoodStock.Size = new System.Drawing.Size(65, 20);
-            this.lblFoodStock.TabIndex = 5;
-            this.lblFoodStock.Text = "Stock: 29";
-            this.lblFoodStock.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // lblFoodPrice
-            // 
-            this.lblFoodPrice.AutoSize = true;
-            this.lblFoodPrice.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFoodPrice.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
-            this.lblFoodPrice.Location = new System.Drawing.Point(3, 190);
-            this.lblFoodPrice.Name = "lblFoodPrice";
-            this.lblFoodPrice.Size = new System.Drawing.Size(60, 20);
-            this.lblFoodPrice.TabIndex = 4;
-            this.lblFoodPrice.Text = "₱120.00";
-            // 
-            // lblFoodName
-            // 
-            this.lblFoodName.Font = new System.Drawing.Font("Arial Narrow", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblFoodName.Location = new System.Drawing.Point(3, 148);
-            this.lblFoodName.Name = "lblFoodName";
-            this.lblFoodName.Size = new System.Drawing.Size(150, 22);
-            this.lblFoodName.TabIndex = 3;
-            this.lblFoodName.Text = "Cheese Burger XL";
-            // 
-            // pcbFoodImage
-            // 
-            this.pcbFoodImage.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pcbFoodImage.Location = new System.Drawing.Point(0, 0);
-            this.pcbFoodImage.Name = "pcbFoodImage";
-            this.pcbFoodImage.Size = new System.Drawing.Size(244, 136);
-            this.pcbFoodImage.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pcbFoodImage.TabIndex = 1;
-            this.pcbFoodImage.TabStop = false;
-            // 
-            // panel8
-            // 
-            this.panel8.BackColor = System.Drawing.Color.White;
-            this.panel8.Controls.Add(this.label7);
-            this.panel8.Controls.Add(this.label8);
-            this.panel8.Controls.Add(this.label9);
-            this.panel8.Controls.Add(this.pictureBox6);
-            this.panel8.Location = new System.Drawing.Point(263, 13);
-            this.panel8.Name = "panel8";
-            this.panel8.Size = new System.Drawing.Size(244, 226);
-            this.panel8.TabIndex = 6;
-            // 
-            // label7
-            // 
-            this.label7.AutoSize = true;
-            this.label7.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label7.Location = new System.Drawing.Point(113, 190);
-            this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(65, 20);
-            this.label7.TabIndex = 5;
-            this.label7.Text = "Stock: 29";
-            this.label7.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // label8
-            // 
-            this.label8.AutoSize = true;
-            this.label8.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
-            this.label8.Location = new System.Drawing.Point(3, 190);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(60, 20);
-            this.label8.TabIndex = 4;
-            this.label8.Text = "₱120.00";
-            // 
-            // label9
-            // 
-            this.label9.Font = new System.Drawing.Font("Arial Narrow", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label9.Location = new System.Drawing.Point(3, 148);
-            this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(150, 22);
-            this.label9.TabIndex = 3;
-            this.label9.Text = "Cheese Burger XL";
-            // 
-            // pictureBox6
-            // 
-            this.pictureBox6.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pictureBox6.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox6.Name = "pictureBox6";
-            this.pictureBox6.Size = new System.Drawing.Size(244, 136);
-            this.pictureBox6.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox6.TabIndex = 1;
-            this.pictureBox6.TabStop = false;
-            // 
-            // panel9
-            // 
-            this.panel9.BackColor = System.Drawing.Color.White;
-            this.panel9.Controls.Add(this.label10);
-            this.panel9.Controls.Add(this.label11);
-            this.panel9.Controls.Add(this.label12);
-            this.panel9.Controls.Add(this.pictureBox7);
-            this.panel9.Location = new System.Drawing.Point(513, 13);
-            this.panel9.Name = "panel9";
-            this.panel9.Size = new System.Drawing.Size(244, 226);
-            this.panel9.TabIndex = 6;
-            // 
-            // label10
-            // 
-            this.label10.AutoSize = true;
-            this.label10.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label10.Location = new System.Drawing.Point(113, 190);
-            this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(65, 20);
-            this.label10.TabIndex = 5;
-            this.label10.Text = "Stock: 29";
-            this.label10.TextAlign = System.Drawing.ContentAlignment.TopRight;
-            // 
-            // label11
-            // 
-            this.label11.AutoSize = true;
-            this.label11.Font = new System.Drawing.Font("Arial Narrow", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label11.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(0)))), ((int)(((byte)(192)))));
-            this.label11.Location = new System.Drawing.Point(3, 190);
-            this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(60, 20);
-            this.label11.TabIndex = 4;
-            this.label11.Text = "₱120.00";
-            // 
-            // label12
-            // 
-            this.label12.Font = new System.Drawing.Font("Arial Narrow", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label12.Location = new System.Drawing.Point(3, 148);
-            this.label12.Name = "label12";
-            this.label12.Size = new System.Drawing.Size(150, 22);
-            this.label12.TabIndex = 3;
-            this.label12.Text = "Cheese Burger XL";
-            // 
-            // pictureBox7
-            // 
-            this.pictureBox7.Dock = System.Windows.Forms.DockStyle.Top;
-            this.pictureBox7.Location = new System.Drawing.Point(0, 0);
-            this.pictureBox7.Name = "pictureBox7";
-            this.pictureBox7.Size = new System.Drawing.Size(244, 136);
-            this.pictureBox7.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.pictureBox7.TabIndex = 1;
-            this.pictureBox7.TabStop = false;
-            // 
-            // pnlCartSection
-            // 
-            this.pnlCartSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlCartSection.Controls.Add(this.lblTotalPrice);
-            this.pnlCartSection.Controls.Add(this.label15);
-            this.pnlCartSection.Controls.Add(this.flpPosCartItem);
-            this.pnlCartSection.Controls.Add(this.cbPosTableCart);
-            this.pnlCartSection.Controls.Add(this.label14);
-            this.pnlCartSection.Controls.Add(this.label13);
-            this.pnlCartSection.Location = new System.Drawing.Point(796, 33);
-            this.pnlCartSection.Name = "pnlCartSection";
-            this.pnlCartSection.Size = new System.Drawing.Size(357, 873);
-            this.pnlCartSection.TabIndex = 4;
-            // 
-            // lblTotalPrice
-            // 
-            this.lblTotalPrice.AutoSize = true;
-            this.lblTotalPrice.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTotalPrice.ForeColor = System.Drawing.Color.Blue;
-            this.lblTotalPrice.Location = new System.Drawing.Point(251, 811);
-            this.lblTotalPrice.Name = "lblTotalPrice";
-            this.lblTotalPrice.Size = new System.Drawing.Size(94, 32);
-            this.lblTotalPrice.TabIndex = 8;
-            this.lblTotalPrice.Text = "₱0.00";
-            // 
-            // label15
-            // 
-            this.label15.AutoSize = true;
-            this.label15.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label15.Location = new System.Drawing.Point(17, 811);
-            this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(73, 29);
-            this.label15.TabIndex = 7;
-            this.label15.Text = "Total";
-            // 
-            // flpPosCartItem
-            // 
-            this.flpPosCartItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
-            this.flpPosCartItem.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.flpPosCartItem.Location = new System.Drawing.Point(16, 197);
-            this.flpPosCartItem.Name = "flpPosCartItem";
-            this.flpPosCartItem.Size = new System.Drawing.Size(329, 584);
-            this.flpPosCartItem.TabIndex = 5;
-            // 
-            // cbPosTableCart
-            // 
-            this.cbPosTableCart.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbPosTableCart.FormattingEnabled = true;
-            this.cbPosTableCart.Location = new System.Drawing.Point(16, 148);
-            this.cbPosTableCart.Name = "cbPosTableCart";
-            this.cbPosTableCart.Size = new System.Drawing.Size(329, 28);
-            this.cbPosTableCart.TabIndex = 4;
+            this.lblDiscountBadge.AutoSize = true;
+            this.lblDiscountBadge.BackColor = System.Drawing.Color.White;
+            this.lblDiscountBadge.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblDiscountBadge.ForeColor = System.Drawing.Color.DimGray;
+            this.lblDiscountBadge.Location = new System.Drawing.Point(303, 711);
+            this.lblDiscountBadge.Name = "lblDiscountBadge";
+            this.lblDiscountBadge.Size = new System.Drawing.Size(52, 21);
+            this.lblDiscountBadge.TabIndex = 29;
+            this.lblDiscountBadge.Text = "None";
             // 
             // label14
             // 
             this.label14.AutoSize = true;
-            this.label14.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label14.Location = new System.Drawing.Point(15, 113);
+            this.label14.Location = new System.Drawing.Point(17, 221);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(153, 22);
-            this.label14.TabIndex = 2;
-            this.label14.Text = "Table/Order Type";
+            this.label14.Size = new System.Drawing.Size(103, 20);
+            this.label14.TabIndex = 28;
+            this.label14.Text = "Assign waiter";
             // 
             // label13
             // 
             this.label13.AutoSize = true;
-            this.label13.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label13.Location = new System.Drawing.Point(12, 37);
+            this.label13.Location = new System.Drawing.Point(17, 182);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(78, 37);
-            this.label13.TabIndex = 1;
-            this.label13.Text = "Cart";
+            this.label13.Size = new System.Drawing.Size(93, 20);
+            this.label13.TabIndex = 27;
+            this.label13.Text = "Select table";
             // 
-            // pnlPaymentSection
+            // cmbAssignWaiter
             // 
-            this.pnlPaymentSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.pnlPaymentSection.Controls.Add(this.btnPayprint);
-            this.pnlPaymentSection.Controls.Add(this.btnCheckout);
-            this.pnlPaymentSection.Controls.Add(this.lbVat);
-            this.pnlPaymentSection.Controls.Add(this.lbSubTotal);
-            this.pnlPaymentSection.Controls.Add(this.lblTotalPayment);
-            this.pnlPaymentSection.Controls.Add(this.label21);
-            this.pnlPaymentSection.Controls.Add(this.lbGrandTotal);
-            this.pnlPaymentSection.Controls.Add(this.label20);
-            this.pnlPaymentSection.Controls.Add(this.label19);
-            this.pnlPaymentSection.Controls.Add(this.cbposCashier);
-            this.pnlPaymentSection.Controls.Add(this.label18);
-            this.pnlPaymentSection.Controls.Add(this.cbposWaiter);
-            this.pnlPaymentSection.Controls.Add(this.label17);
-            this.pnlPaymentSection.Controls.Add(this.label16);
-            this.pnlPaymentSection.Location = new System.Drawing.Point(1165, 33);
-            this.pnlPaymentSection.Name = "pnlPaymentSection";
-            this.pnlPaymentSection.Size = new System.Drawing.Size(333, 873);
-            this.pnlPaymentSection.TabIndex = 5;
+            this.cmbAssignWaiter.BackColor = System.Drawing.Color.Transparent;
+            this.cmbAssignWaiter.BorderRadius = 10;
+            this.cmbAssignWaiter.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cmbAssignWaiter.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbAssignWaiter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbAssignWaiter.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbAssignWaiter.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbAssignWaiter.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbAssignWaiter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbAssignWaiter.ItemHeight = 30;
+            this.cmbAssignWaiter.Location = new System.Drawing.Point(135, 217);
+            this.cmbAssignWaiter.Name = "cmbAssignWaiter";
+            this.cmbAssignWaiter.Size = new System.Drawing.Size(259, 36);
+            this.cmbAssignWaiter.TabIndex = 26;
             // 
-            // btnPayprint
+            // cmbSelectTable
             // 
-            this.btnPayprint.BackColor = System.Drawing.Color.Cyan;
-            this.btnPayprint.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPayprint.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnPayprint.Location = new System.Drawing.Point(43, 681);
-            this.btnPayprint.Name = "btnPayprint";
-            this.btnPayprint.Size = new System.Drawing.Size(258, 88);
-            this.btnPayprint.TabIndex = 32;
-            this.btnPayprint.Text = "Print Receipt";
-            this.btnPayprint.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnPayprint.UseVisualStyleBackColor = false;
+            this.cmbSelectTable.BackColor = System.Drawing.Color.Transparent;
+            this.cmbSelectTable.BorderRadius = 10;
+            this.cmbSelectTable.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cmbSelectTable.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbSelectTable.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbSelectTable.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbSelectTable.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbSelectTable.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbSelectTable.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbSelectTable.ItemHeight = 30;
+            this.cmbSelectTable.Location = new System.Drawing.Point(135, 172);
+            this.cmbSelectTable.Name = "cmbSelectTable";
+            this.cmbSelectTable.Size = new System.Drawing.Size(259, 36);
+            this.cmbSelectTable.TabIndex = 25;
             // 
             // btnCheckout
             // 
-            this.btnCheckout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
-            this.btnCheckout.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCheckout.ForeColor = System.Drawing.Color.Black;
-            this.btnCheckout.ImageAlign = System.Drawing.ContentAlignment.MiddleRight;
-            this.btnCheckout.Location = new System.Drawing.Point(43, 565);
+            this.btnCheckout.BorderRadius = 10;
+            this.btnCheckout.BorderThickness = 1;
+            this.btnCheckout.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCheckout.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCheckout.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCheckout.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCheckout.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCheckout.FillColor = System.Drawing.Color.SeaGreen;
+            this.btnCheckout.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCheckout.ForeColor = System.Drawing.Color.White;
+            this.btnCheckout.Location = new System.Drawing.Point(21, 1137);
             this.btnCheckout.Name = "btnCheckout";
-            this.btnCheckout.Size = new System.Drawing.Size(258, 88);
-            this.btnCheckout.TabIndex = 31;
-            this.btnCheckout.Text = "Check Out";
-            this.btnCheckout.TextImageRelation = System.Windows.Forms.TextImageRelation.ImageBeforeText;
-            this.btnCheckout.UseVisualStyleBackColor = false;
+            this.btnCheckout.Size = new System.Drawing.Size(374, 45);
+            this.btnCheckout.TabIndex = 24;
+            this.btnCheckout.Text = "Check out";
+            this.btnCheckout.Click += new System.EventHandler(this.btnCheckout_Click);
             // 
-            // lbVat
+            // btnClear
             // 
-            this.lbVat.AutoSize = true;
-            this.lbVat.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbVat.Location = new System.Drawing.Point(200, 353);
-            this.lbVat.Name = "lbVat";
-            this.lbVat.Size = new System.Drawing.Size(24, 25);
-            this.lbVat.TabIndex = 30;
-            this.lbVat.Text = "0";
+            this.btnClear.BorderRadius = 10;
+            this.btnClear.BorderThickness = 1;
+            this.btnClear.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnClear.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnClear.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnClear.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnClear.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnClear.FillColor = System.Drawing.Color.White;
+            this.btnClear.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnClear.ForeColor = System.Drawing.Color.IndianRed;
+            this.btnClear.Location = new System.Drawing.Point(216, 1077);
+            this.btnClear.Name = "btnClear";
+            this.btnClear.Size = new System.Drawing.Size(178, 45);
+            this.btnClear.TabIndex = 23;
+            this.btnClear.Text = "Clear";
             // 
-            // lbSubTotal
+            // btnHold
             // 
-            this.lbSubTotal.AutoSize = true;
-            this.lbSubTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbSubTotal.Location = new System.Drawing.Point(200, 306);
-            this.lbSubTotal.Name = "lbSubTotal";
-            this.lbSubTotal.Size = new System.Drawing.Size(24, 25);
-            this.lbSubTotal.TabIndex = 29;
-            this.lbSubTotal.Text = "0";
+            this.btnHold.BorderRadius = 10;
+            this.btnHold.BorderThickness = 1;
+            this.btnHold.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnHold.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnHold.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnHold.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnHold.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnHold.FillColor = System.Drawing.Color.White;
+            this.btnHold.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnHold.ForeColor = System.Drawing.Color.DimGray;
+            this.btnHold.Location = new System.Drawing.Point(20, 1077);
+            this.btnHold.Name = "btnHold";
+            this.btnHold.Size = new System.Drawing.Size(178, 45);
+            this.btnHold.TabIndex = 22;
+            this.btnHold.Text = "Hold order";
+            this.btnHold.Click += new System.EventHandler(this.btnHold_Click);
             // 
-            // lblTotalPayment
+            // btnGCash
             // 
-            this.lblTotalPayment.AutoSize = true;
-            this.lblTotalPayment.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTotalPayment.ForeColor = System.Drawing.Color.Green;
-            this.lblTotalPayment.Location = new System.Drawing.Point(120, 485);
-            this.lblTotalPayment.Name = "lblTotalPayment";
-            this.lblTotalPayment.Size = new System.Drawing.Size(74, 26);
-            this.lblTotalPayment.TabIndex = 28;
-            this.lblTotalPayment.Text = "₱0.00";
+            this.btnGCash.BorderRadius = 10;
+            this.btnGCash.BorderThickness = 1;
+            this.btnGCash.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(24)))), ((int)(((byte)(27)))));
+            this.btnGCash.CheckedState.ForeColor = System.Drawing.Color.White;
+            this.btnGCash.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnGCash.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnGCash.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnGCash.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnGCash.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnGCash.FillColor = System.Drawing.Color.White;
+            this.btnGCash.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnGCash.ForeColor = System.Drawing.Color.DimGray;
+            this.btnGCash.Location = new System.Drawing.Point(277, 869);
+            this.btnGCash.Name = "btnGCash";
+            this.btnGCash.Size = new System.Drawing.Size(117, 33);
+            this.btnGCash.TabIndex = 19;
+            this.btnGCash.Text = "Gcash";
+            this.btnGCash.Click += new System.EventHandler(this.btnGCash_Click);
             // 
-            // label21
+            // btnCard
             // 
-            this.label21.AutoSize = true;
-            this.label21.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label21.Location = new System.Drawing.Point(60, 440);
-            this.label21.Name = "label21";
-            this.label21.Size = new System.Drawing.Size(194, 25);
-            this.label21.TabIndex = 27;
-            this.label21.Text = "Payment Amount (₱)";
+            this.btnCard.BorderRadius = 10;
+            this.btnCard.BorderThickness = 1;
+            this.btnCard.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(24)))), ((int)(((byte)(27)))));
+            this.btnCard.CheckedState.ForeColor = System.Drawing.Color.White;
+            this.btnCard.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCard.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCard.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCard.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCard.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCard.FillColor = System.Drawing.Color.White;
+            this.btnCard.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCard.ForeColor = System.Drawing.Color.DimGray;
+            this.btnCard.Location = new System.Drawing.Point(146, 869);
+            this.btnCard.Name = "btnCard";
+            this.btnCard.Size = new System.Drawing.Size(117, 33);
+            this.btnCard.TabIndex = 18;
+            this.btnCard.Text = "Card";
+            this.btnCard.Click += new System.EventHandler(this.btnCard_Click);
             // 
-            // lbGrandTotal
+            // btnCash
             // 
-            this.lbGrandTotal.AutoSize = true;
-            this.lbGrandTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lbGrandTotal.Location = new System.Drawing.Point(73, 395);
-            this.lbGrandTotal.Name = "lbGrandTotal";
-            this.lbGrandTotal.Size = new System.Drawing.Size(151, 25);
-            this.lbGrandTotal.TabIndex = 26;
-            this.lbGrandTotal.Text = "Grand Total: 0";
+            this.btnCash.BorderRadius = 10;
+            this.btnCash.BorderThickness = 1;
+            this.btnCash.Checked = true;
+            this.btnCash.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(24)))), ((int)(((byte)(24)))), ((int)(((byte)(27)))));
+            this.btnCash.CheckedState.ForeColor = System.Drawing.Color.White;
+            this.btnCash.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCash.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCash.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCash.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCash.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCash.FillColor = System.Drawing.Color.White;
+            this.btnCash.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCash.ForeColor = System.Drawing.Color.DimGray;
+            this.btnCash.Location = new System.Drawing.Point(20, 873);
+            this.btnCash.Name = "btnCash";
+            this.btnCash.Size = new System.Drawing.Size(117, 33);
+            this.btnCash.TabIndex = 12;
+            this.btnCash.Text = "Cash";
             // 
-            // label20
+            // guna2Panel3
             // 
-            this.label20.AutoSize = true;
-            this.label20.Location = new System.Drawing.Point(74, 353);
-            this.label20.Name = "label20";
-            this.label20.Size = new System.Drawing.Size(94, 20);
-            this.label20.TabIndex = 25;
-            this.label20.Text = "VAT (12%) :";
+            this.guna2Panel3.BorderRadius = 10;
+            this.guna2Panel3.BorderThickness = 1;
+            this.guna2Panel3.Controls.Add(this.lblGrandTotal);
+            this.guna2Panel3.Controls.Add(this.label11);
+            this.guna2Panel3.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.guna2Panel3.Location = new System.Drawing.Point(15, 817);
+            this.guna2Panel3.Name = "guna2Panel3";
+            this.guna2Panel3.Size = new System.Drawing.Size(379, 44);
+            this.guna2Panel3.TabIndex = 17;
             // 
-            // label19
+            // lblGrandTotal
             // 
-            this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(74, 310);
-            this.label19.Name = "label19";
-            this.label19.Size = new System.Drawing.Size(96, 20);
-            this.label19.TabIndex = 24;
-            this.label19.Text = "Subtotal ₱ : ";
+            this.lblGrandTotal.AutoSize = true;
+            this.lblGrandTotal.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblGrandTotal.Location = new System.Drawing.Point(283, 8);
+            this.lblGrandTotal.Name = "lblGrandTotal";
+            this.lblGrandTotal.Size = new System.Drawing.Size(78, 28);
+            this.lblGrandTotal.TabIndex = 12;
+            this.lblGrandTotal.Text = "₱00.00";
             // 
-            // cbposCashier
+            // label11
             // 
-            this.cbposCashier.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbposCashier.FormattingEnabled = true;
-            this.cbposCashier.Location = new System.Drawing.Point(22, 239);
-            this.cbposCashier.Name = "cbposCashier";
-            this.cbposCashier.Size = new System.Drawing.Size(279, 28);
-            this.cbposCashier.TabIndex = 21;
+            this.label11.AutoSize = true;
+            this.label11.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label11.ForeColor = System.Drawing.Color.White;
+            this.label11.Location = new System.Drawing.Point(26, 12);
+            this.label11.Name = "label11";
+            this.label11.Size = new System.Drawing.Size(96, 21);
+            this.label11.TabIndex = 0;
+            this.label11.Text = "Grand total";
             // 
-            // label18
+            // lblVat
             // 
-            this.label18.AutoSize = true;
-            this.label18.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label18.Location = new System.Drawing.Point(18, 207);
-            this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(63, 20);
-            this.label18.TabIndex = 20;
-            this.label18.Text = "Cashier";
+            this.lblVat.AutoSize = true;
+            this.lblVat.Location = new System.Drawing.Point(299, 784);
+            this.lblVat.Name = "lblVat";
+            this.lblVat.Size = new System.Drawing.Size(60, 20);
+            this.lblVat.TabIndex = 16;
+            this.lblVat.Text = "₱00.00";
             // 
-            // cbposWaiter
+            // lblSubtotal
             // 
-            this.cbposWaiter.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cbposWaiter.FormattingEnabled = true;
-            this.cbposWaiter.Location = new System.Drawing.Point(22, 156);
-            this.cbposWaiter.Name = "cbposWaiter";
-            this.cbposWaiter.Size = new System.Drawing.Size(279, 28);
-            this.cbposWaiter.TabIndex = 18;
+            this.lblSubtotal.AutoSize = true;
+            this.lblSubtotal.Location = new System.Drawing.Point(299, 751);
+            this.lblSubtotal.Name = "lblSubtotal";
+            this.lblSubtotal.Size = new System.Drawing.Size(60, 20);
+            this.lblSubtotal.TabIndex = 15;
+            this.lblSubtotal.Text = "₱00.00";
             // 
-            // label17
+            // label8
             // 
-            this.label17.AutoSize = true;
-            this.label17.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label17.Location = new System.Drawing.Point(18, 118);
-            this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(55, 20);
-            this.label17.TabIndex = 17;
-            this.label17.Text = "Waiter";
+            this.label8.AutoSize = true;
+            this.label8.Location = new System.Drawing.Point(41, 784);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(82, 20);
+            this.label8.TabIndex = 14;
+            this.label8.Text = "VAT(12%)";
             // 
-            // label16
+            // label7
             // 
-            this.label16.AutoSize = true;
-            this.label16.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label16.Location = new System.Drawing.Point(15, 37);
-            this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(142, 37);
-            this.label16.TabIndex = 9;
-            this.label16.Text = "Payment";
+            this.label7.AutoSize = true;
+            this.label7.Location = new System.Drawing.Point(41, 751);
+            this.label7.Name = "label7";
+            this.label7.Size = new System.Drawing.Size(69, 20);
+            this.label7.TabIndex = 13;
+            this.label7.Text = "Subtotal";
+            // 
+            // btnAddDiscount
+            // 
+            this.btnAddDiscount.BorderRadius = 10;
+            this.btnAddDiscount.BorderThickness = 1;
+            this.btnAddDiscount.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnAddDiscount.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnAddDiscount.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnAddDiscount.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnAddDiscount.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnAddDiscount.FillColor = System.Drawing.Color.White;
+            this.btnAddDiscount.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnAddDiscount.ForeColor = System.Drawing.Color.Black;
+            this.btnAddDiscount.Location = new System.Drawing.Point(15, 703);
+            this.btnAddDiscount.Name = "btnAddDiscount";
+            this.btnAddDiscount.Size = new System.Drawing.Size(379, 36);
+            this.btnAddDiscount.TabIndex = 12;
+            this.btnAddDiscount.Text = "🏷 Add discount                    ";
+            this.btnAddDiscount.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
+            this.btnAddDiscount.Click += new System.EventHandler(this.btnAddDiscount_Click);
+            // 
+            // txtCustomerName
+            // 
+            this.txtCustomerName.BorderRadius = 10;
+            this.txtCustomerName.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtCustomerName.DefaultText = "";
+            this.txtCustomerName.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtCustomerName.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtCustomerName.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtCustomerName.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtCustomerName.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtCustomerName.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtCustomerName.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtCustomerName.Location = new System.Drawing.Point(15, 653);
+            this.txtCustomerName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtCustomerName.Name = "txtCustomerName";
+            this.txtCustomerName.PlaceholderForeColor = System.Drawing.Color.DimGray;
+            this.txtCustomerName.PlaceholderText = "Customer Name (Optional)";
+            this.txtCustomerName.SelectedText = "";
+            this.txtCustomerName.Size = new System.Drawing.Size(379, 36);
+            this.txtCustomerName.TabIndex = 11;
+            // 
+            // btnTakeout
+            // 
+            this.btnTakeout.BorderRadius = 10;
+            this.btnTakeout.BorderThickness = 1;
+            this.btnTakeout.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnTakeout.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnTakeout.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnTakeout.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnTakeout.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnTakeout.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.btnTakeout.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnTakeout.ForeColor = System.Drawing.Color.DimGray;
+            this.btnTakeout.Location = new System.Drawing.Point(216, 116);
+            this.btnTakeout.Name = "btnTakeout";
+            this.btnTakeout.Size = new System.Drawing.Size(178, 40);
+            this.btnTakeout.TabIndex = 10;
+            this.btnTakeout.Text = "Take-out";
+            this.btnTakeout.Click += new System.EventHandler(this.btnTakeout_Click);
+            // 
+            // btnDineIn
+            // 
+            this.btnDineIn.BorderRadius = 10;
+            this.btnDineIn.BorderThickness = 1;
+            this.btnDineIn.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnDineIn.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnDineIn.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnDineIn.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnDineIn.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnDineIn.FillColor = System.Drawing.Color.WhiteSmoke;
+            this.btnDineIn.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnDineIn.ForeColor = System.Drawing.Color.DimGray;
+            this.btnDineIn.Location = new System.Drawing.Point(20, 116);
+            this.btnDineIn.Name = "btnDineIn";
+            this.btnDineIn.Size = new System.Drawing.Size(178, 40);
+            this.btnDineIn.TabIndex = 9;
+            this.btnDineIn.Text = "Dine-in";
+            this.btnDineIn.Click += new System.EventHandler(this.btnDineIn_Click);
+            // 
+            // cmbCashier
+            // 
+            this.cmbCashier.BackColor = System.Drawing.Color.Transparent;
+            this.cmbCashier.BorderRadius = 10;
+            this.cmbCashier.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.cmbCashier.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbCashier.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbCashier.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbCashier.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbCashier.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbCashier.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbCashier.ItemHeight = 30;
+            this.cmbCashier.Location = new System.Drawing.Point(135, 64);
+            this.cmbCashier.Name = "cmbCashier";
+            this.cmbCashier.Size = new System.Drawing.Size(233, 36);
+            this.cmbCashier.TabIndex = 8;
+            // 
+            // lblCashierName
+            // 
+            this.lblCashierName.AutoSize = true;
+            this.lblCashierName.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCashierName.Location = new System.Drawing.Point(29, 74);
+            this.lblCashierName.Name = "lblCashierName";
+            this.lblCashierName.Size = new System.Drawing.Size(69, 25);
+            this.lblCashierName.TabIndex = 7;
+            this.lblCashierName.Text = "Cashier";
+            // 
+            // label1
+            // 
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(14, 11);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(127, 25);
+            this.label1.TabIndex = 6;
+            this.label1.Text = "Current order";
+            // 
+            // lblOrderNumber
+            // 
+            this.lblOrderNumber.AutoSize = true;
+            this.lblOrderNumber.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblOrderNumber.Location = new System.Drawing.Point(19, 43);
+            this.lblOrderNumber.Name = "lblOrderNumber";
+            this.lblOrderNumber.Size = new System.Drawing.Size(63, 25);
+            this.lblOrderNumber.TabIndex = 2;
+            this.lblOrderNumber.Text = "#1000";
+            // 
+            // flpPosCartItem
+            // 
+            this.flpPosCartItem.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.flpPosCartItem.Controls.Add(this.label2);
+            this.flpPosCartItem.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.flpPosCartItem.Location = new System.Drawing.Point(15, 269);
+            this.flpPosCartItem.Name = "flpPosCartItem";
+            this.flpPosCartItem.Size = new System.Drawing.Size(379, 371);
+            this.flpPosCartItem.TabIndex = 5;
+            this.flpPosCartItem.Paint += new System.Windows.Forms.PaintEventHandler(this.flpPosCartItem_Paint);
+            // 
+            // label2
+            // 
+            this.label2.AutoSize = true;
+            this.label2.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.ForeColor = System.Drawing.Color.Gray;
+            this.label2.Location = new System.Drawing.Point(3, 0);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(202, 21);
+            this.label2.TabIndex = 0;
+            this.label2.Text = "Tap a dish to start the order.";
+            // 
+            // flpPosMenuGrid
+            // 
+            this.flpPosMenuGrid.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
+            this.flpPosMenuGrid.Controls.Add(this.ucAdminFoodCard1);
+            this.flpPosMenuGrid.Controls.Add(this.ucAdminFoodCard2);
+            this.flpPosMenuGrid.Controls.Add(this.ucAdminFoodCard3);
+            this.flpPosMenuGrid.Controls.Add(this.ucAdminFoodCard4);
+            this.flpPosMenuGrid.Controls.Add(this.ucAdminFoodCard5);
+            this.flpPosMenuGrid.Location = new System.Drawing.Point(21, 289);
+            this.flpPosMenuGrid.Name = "flpPosMenuGrid";
+            this.flpPosMenuGrid.Padding = new System.Windows.Forms.Padding(2);
+            this.flpPosMenuGrid.Size = new System.Drawing.Size(977, 927);
+            this.flpPosMenuGrid.TabIndex = 7;
+            // 
+            // flpPosCategories
+            // 
+            this.flpPosCategories.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
+            this.flpPosCategories.Location = new System.Drawing.Point(21, 105);
+            this.flpPosCategories.Name = "flpPosCategories";
+            this.flpPosCategories.Padding = new System.Windows.Forms.Padding(10);
+            this.flpPosCategories.Size = new System.Drawing.Size(977, 156);
+            this.flpPosCategories.TabIndex = 6;
+            // 
+            // ucAdminFoodCard1
+            // 
+            this.ucAdminFoodCard1.BackColor = System.Drawing.Color.White;
+            this.ucAdminFoodCard1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucAdminFoodCard1.Location = new System.Drawing.Point(5, 5);
+            this.ucAdminFoodCard1.Name = "ucAdminFoodCard1";
+            this.ucAdminFoodCard1.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard1.TabIndex = 0;
+            this.ucAdminFoodCard1.Tag = "HoverAttached";
+            // 
+            // ucAdminFoodCard2
+            // 
+            this.ucAdminFoodCard2.BackColor = System.Drawing.Color.White;
+            this.ucAdminFoodCard2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucAdminFoodCard2.Location = new System.Drawing.Point(277, 5);
+            this.ucAdminFoodCard2.Name = "ucAdminFoodCard2";
+            this.ucAdminFoodCard2.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard2.TabIndex = 1;
+            this.ucAdminFoodCard2.Tag = "HoverAttached";
+            // 
+            // ucAdminFoodCard3
+            // 
+            this.ucAdminFoodCard3.BackColor = System.Drawing.Color.White;
+            this.ucAdminFoodCard3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucAdminFoodCard3.Location = new System.Drawing.Point(549, 5);
+            this.ucAdminFoodCard3.Name = "ucAdminFoodCard3";
+            this.ucAdminFoodCard3.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard3.TabIndex = 2;
+            this.ucAdminFoodCard3.Tag = "HoverAttached";
+            // 
+            // ucAdminFoodCard4
+            // 
+            this.ucAdminFoodCard4.BackColor = System.Drawing.Color.White;
+            this.ucAdminFoodCard4.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucAdminFoodCard4.Location = new System.Drawing.Point(5, 269);
+            this.ucAdminFoodCard4.Name = "ucAdminFoodCard4";
+            this.ucAdminFoodCard4.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard4.TabIndex = 3;
+            this.ucAdminFoodCard4.Tag = "HoverAttached";
+            // 
+            // ucAdminFoodCard5
+            // 
+            this.ucAdminFoodCard5.BackColor = System.Drawing.Color.White;
+            this.ucAdminFoodCard5.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.ucAdminFoodCard5.Location = new System.Drawing.Point(277, 269);
+            this.ucAdminFoodCard5.Name = "ucAdminFoodCard5";
+            this.ucAdminFoodCard5.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard5.TabIndex = 4;
+            this.ucAdminFoodCard5.Tag = "HoverAttached";
             // 
             // PointofSale
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
-            this.Controls.Add(this.pnlPaymentSection);
-            this.Controls.Add(this.pnlCartSection);
-            this.Controls.Add(this.flpPosMenuSection);
-            this.Controls.Add(this.flpCategoriesSection);
-            this.Controls.Add(this.pnlPosSearchSection);
+            this.Controls.Add(this.panel1);
             this.Name = "PointofSale";
-            this.Size = new System.Drawing.Size(1512, 941);
+            this.Size = new System.Drawing.Size(1440, 1232);
             this.Load += new System.EventHandler(this.PointofSale_Load);
-            this.pnlPosSearchSection.ResumeLayout(false);
-            this.pnlPosSearchSection.PerformLayout();
-            this.flpCategoriesSection.ResumeLayout(false);
-            this.panel2.ResumeLayout(false);
-            this.panel2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
-            this.panel3.ResumeLayout(false);
-            this.panel3.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox2)).EndInit();
-            this.panel4.ResumeLayout(false);
-            this.panel4.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox3)).EndInit();
-            this.panel5.ResumeLayout(false);
-            this.panel5.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox4)).EndInit();
-            this.panel6.ResumeLayout(false);
-            this.panel6.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox5)).EndInit();
-            this.flpPosMenuSection.ResumeLayout(false);
-            this.panel7.ResumeLayout(false);
-            this.panel7.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pcbFoodImage)).EndInit();
-            this.panel8.ResumeLayout(false);
-            this.panel8.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox6)).EndInit();
-            this.panel9.ResumeLayout(false);
-            this.panel9.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.pictureBox7)).EndInit();
-            this.pnlCartSection.ResumeLayout(false);
-            this.pnlCartSection.PerformLayout();
-            this.pnlPaymentSection.ResumeLayout(false);
-            this.pnlPaymentSection.PerformLayout();
+            this.panel1.ResumeLayout(false);
+            this.guna2Panel2.ResumeLayout(false);
+            this.guna2Panel2.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numAmountReceived)).EndInit();
+            this.guna2Panel3.ResumeLayout(false);
+            this.guna2Panel3.PerformLayout();
+            this.flpPosCartItem.ResumeLayout(false);
+            this.flpPosCartItem.PerformLayout();
+            this.flpPosMenuGrid.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Panel pnlPosSearchSection;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.FlowLayoutPanel flpCategoriesSection;
-        private System.Windows.Forms.Panel panel2;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.PictureBox pictureBox1;
-        private System.Windows.Forms.Panel panel3;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.PictureBox pictureBox2;
-        private System.Windows.Forms.Panel panel4;
-        private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.PictureBox pictureBox3;
-        private System.Windows.Forms.Panel panel5;
-        private System.Windows.Forms.Label label5;
-        private System.Windows.Forms.PictureBox pictureBox4;
-        private System.Windows.Forms.Panel panel6;
-        private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.PictureBox pictureBox5;
-        private System.Windows.Forms.FlowLayoutPanel flpPosMenuSection;
-        private System.Windows.Forms.Panel panel7;
-        public System.Windows.Forms.Label lblFoodStock;
-        public System.Windows.Forms.Label lblFoodPrice;
-        public System.Windows.Forms.Label lblFoodName;
-        public System.Windows.Forms.PictureBox pcbFoodImage;
-        private System.Windows.Forms.Panel panel8;
-        public System.Windows.Forms.Label label7;
-        public System.Windows.Forms.Label label8;
-        public System.Windows.Forms.Label label9;
-        public System.Windows.Forms.PictureBox pictureBox6;
-        private System.Windows.Forms.Panel panel9;
-        public System.Windows.Forms.Label label10;
-        public System.Windows.Forms.Label label11;
-        public System.Windows.Forms.Label label12;
-        public System.Windows.Forms.PictureBox pictureBox7;
-        private System.Windows.Forms.Panel pnlCartSection;
-        private System.Windows.Forms.Panel pnlPaymentSection;
-        public System.Windows.Forms.Label lblTotalPrice;
-        private System.Windows.Forms.Label label15;
+        private System.Windows.Forms.Panel panel1;
         public System.Windows.Forms.FlowLayoutPanel flpPosCartItem;
-        public System.Windows.Forms.ComboBox cbPosTableCart;
+        private System.Windows.Forms.Label lblOrderNumber;
+        private System.Windows.Forms.FlowLayoutPanel flpPosMenuGrid;
+        private System.Windows.Forms.FlowLayoutPanel flpPosCategories;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel2;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbCashier;
+        private System.Windows.Forms.Label lblCashierName;
+        private System.Windows.Forms.Label label1;
+        private Guna.UI2.WinForms.Guna2Button btnTakeout;
+        private Guna.UI2.WinForms.Guna2Button btnDineIn;
+        private Guna.UI2.WinForms.Guna2Button btnAddDiscount;
+        private Guna.UI2.WinForms.Guna2TextBox txtCustomerName;
+        private Guna.UI2.WinForms.Guna2Panel guna2Panel3;
+        private System.Windows.Forms.Label lblGrandTotal;
+        private System.Windows.Forms.Label label11;
+        private System.Windows.Forms.Label lblVat;
+        private System.Windows.Forms.Label lblSubtotal;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label7;
+        private Guna.UI2.WinForms.Guna2Button btnGCash;
+        private Guna.UI2.WinForms.Guna2Button btnCard;
+        private Guna.UI2.WinForms.Guna2Button btnCash;
+        private Guna.UI2.WinForms.Guna2Button btnCheckout;
+        private Guna.UI2.WinForms.Guna2Button btnClear;
+        private Guna.UI2.WinForms.Guna2Button btnHold;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label label13;
-        public System.Windows.Forms.ComboBox cbposCashier;
-        private System.Windows.Forms.Label label18;
-        public System.Windows.Forms.ComboBox cbposWaiter;
-        private System.Windows.Forms.Label label17;
-        private System.Windows.Forms.Label label16;
-        public System.Windows.Forms.Button btnPayprint;
-        public System.Windows.Forms.Button btnCheckout;
-        public System.Windows.Forms.Label lbVat;
-        public System.Windows.Forms.Label lbSubTotal;
-        public System.Windows.Forms.Label lblTotalPayment;
-        private System.Windows.Forms.Label label21;
-        public System.Windows.Forms.Label lbGrandTotal;
-        private System.Windows.Forms.Label label20;
-        private System.Windows.Forms.Label label19;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbAssignWaiter;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbSelectTable;
+        private Guna.UI2.WinForms.Guna2TextBox txtSearchItems;
+        private System.Windows.Forms.Label lblDiscountBadge;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lblChange;
+        private System.Windows.Forms.Label label3;
+        private System.Windows.Forms.Label lblInsufficient;
+        private Guna.UI2.WinForms.Guna2TextBox txtRefNumber;
+        private Guna.UI2.WinForms.Guna2NumericUpDown numAmountReceived;
+        private ucAdminFoodCard ucAdminFoodCard1;
+        private ucAdminFoodCard ucAdminFoodCard2;
+        private ucAdminFoodCard ucAdminFoodCard3;
+        private ucAdminFoodCard ucAdminFoodCard4;
+        private ucAdminFoodCard ucAdminFoodCard5;
     }
 }

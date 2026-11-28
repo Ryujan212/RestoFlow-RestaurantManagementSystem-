@@ -42,7 +42,7 @@
             // lblTableGuestName
             // 
             this.lblTableGuestName.AutoSize = true;
-            this.lblTableGuestName.Location = new System.Drawing.Point(65, 131);
+            this.lblTableGuestName.Location = new System.Drawing.Point(65, 102);
             this.lblTableGuestName.Name = "lblTableGuestName";
             this.lblTableGuestName.Size = new System.Drawing.Size(49, 20);
             this.lblTableGuestName.TabIndex = 30;
@@ -51,7 +51,7 @@
             // lblTimeTable
             // 
             this.lblTimeTable.AutoSize = true;
-            this.lblTimeTable.Location = new System.Drawing.Point(116, 97);
+            this.lblTimeTable.Location = new System.Drawing.Point(116, 128);
             this.lblTimeTable.Name = "lblTimeTable";
             this.lblTimeTable.Size = new System.Drawing.Size(39, 20);
             this.lblTimeTable.TabIndex = 29;
@@ -77,7 +77,7 @@
             // lblStatusText
             // 
             this.lblStatusText.AutoSize = true;
-            this.lblStatusText.Location = new System.Drawing.Point(22, 97);
+            this.lblStatusText.Location = new System.Drawing.Point(14, 128);
             this.lblStatusText.Name = "lblStatusText";
             this.lblStatusText.Size = new System.Drawing.Size(72, 20);
             this.lblStatusText.TabIndex = 26;

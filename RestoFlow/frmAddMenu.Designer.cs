@@ -29,25 +29,30 @@
         private void InitializeComponent()
         {
             this.label1 = new System.Windows.Forms.Label();
-            this.cbaddAvailable = new System.Windows.Forms.CheckBox();
             this.label6 = new System.Windows.Forms.Label();
-            this.tbDescAddItem = new System.Windows.Forms.TextBox();
-            this.cbAddMenuItem = new System.Windows.Forms.ComboBox();
-            this.numStockAddItem = new System.Windows.Forms.NumericUpDown();
-            this.numPriceAddItem = new System.Windows.Forms.NumericUpDown();
             this.label5 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
-            this.tbNameAddItem = new System.Windows.Forms.TextBox();
             this.label2 = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
-            this.btnBrowseMenu = new System.Windows.Forms.Button();
-            this.btnCreateAddMenu = new System.Windows.Forms.Button();
-            this.btnCancelAddMenu = new System.Windows.Forms.Button();
-            this.PcbAddItem = new System.Windows.Forms.PictureBox();
-            ((System.ComponentModel.ISupportInitialize)(this.numStockAddItem)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numPriceAddItem)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.PcbAddItem)).BeginInit();
+            this.picPreview = new System.Windows.Forms.PictureBox();
+            this.txtFoodName = new Guna.UI2.WinForms.Guna2TextBox();
+            this.cmbCategory = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.txtPrice = new Guna.UI2.WinForms.Guna2NumericUpDown();
+            this.numStock = new Guna.UI2.WinForms.Guna2NumericUpDown();
+            this.txtDescription = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnBrowseImage = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCancel = new Guna.UI2.WinForms.Guna2Button();
+            this.btnSaveMenu = new Guna.UI2.WinForms.Guna2Button();
+            this.label8 = new System.Windows.Forms.Label();
+            this.label9 = new System.Windows.Forms.Label();
+            this.cmbIngredient = new Guna.UI2.WinForms.Guna2ComboBox();
+            this.numIngredientQty = new Guna.UI2.WinForms.Guna2NumericUpDown();
+            this.btnClearRecipe = new Guna.UI2.WinForms.Guna2Button();
+            ((System.ComponentModel.ISupportInitialize)(this.picPreview)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtPrice)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numStock)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numIngredientQty)).BeginInit();
             this.SuspendLayout();
             // 
             // label1
@@ -55,76 +60,25 @@
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label1.ForeColor = System.Drawing.Color.Black;
-            this.label1.Location = new System.Drawing.Point(24, 53);
+            this.label1.Location = new System.Drawing.Point(24, 24);
             this.label1.Name = "label1";
             this.label1.Size = new System.Drawing.Size(248, 37);
             this.label1.TabIndex = 2;
             this.label1.Text = "Add New Menu";
             // 
-            // cbaddAvailable
-            // 
-            this.cbaddAvailable.Location = new System.Drawing.Point(393, 401);
-            this.cbaddAvailable.Name = "cbaddAvailable";
-            this.cbaddAvailable.Size = new System.Drawing.Size(117, 24);
-            this.cbaddAvailable.TabIndex = 28;
-            this.cbaddAvailable.Text = "Unavailable";
-            this.cbaddAvailable.UseVisualStyleBackColor = true;
-            // 
             // label6
             // 
             this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(20, 327);
+            this.label6.Location = new System.Drawing.Point(267, 236);
             this.label6.Name = "label6";
             this.label6.Size = new System.Drawing.Size(95, 20);
             this.label6.TabIndex = 27;
             this.label6.Text = "Description*";
             // 
-            // tbDescAddItem
-            // 
-            this.tbDescAddItem.Location = new System.Drawing.Point(24, 350);
-            this.tbDescAddItem.Name = "tbDescAddItem";
-            this.tbDescAddItem.Size = new System.Drawing.Size(486, 26);
-            this.tbDescAddItem.TabIndex = 26;
-            this.tbDescAddItem.Text = "Optional Description";
-            // 
-            // cbAddMenuItem
-            // 
-            this.cbAddMenuItem.FormattingEnabled = true;
-            this.cbAddMenuItem.Location = new System.Drawing.Point(24, 274);
-            this.cbAddMenuItem.Name = "cbAddMenuItem";
-            this.cbAddMenuItem.Size = new System.Drawing.Size(198, 28);
-            this.cbAddMenuItem.TabIndex = 25;
-            this.cbAddMenuItem.Text = "Select Category";
-            // 
-            // numStockAddItem
-            // 
-            this.numStockAddItem.Location = new System.Drawing.Point(318, 276);
-            this.numStockAddItem.Maximum = new decimal(new int[] {
-            9999999,
-            0,
-            0,
-            0});
-            this.numStockAddItem.Name = "numStockAddItem";
-            this.numStockAddItem.Size = new System.Drawing.Size(192, 26);
-            this.numStockAddItem.TabIndex = 24;
-            // 
-            // numPriceAddItem
-            // 
-            this.numPriceAddItem.Location = new System.Drawing.Point(318, 185);
-            this.numPriceAddItem.Maximum = new decimal(new int[] {
-            9999999,
-            0,
-            0,
-            0});
-            this.numPriceAddItem.Name = "numPriceAddItem";
-            this.numPriceAddItem.Size = new System.Drawing.Size(192, 26);
-            this.numPriceAddItem.TabIndex = 23;
-            this.numPriceAddItem.ThousandsSeparator = true;
-            // 
             // label5
             // 
             this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(314, 242);
+            this.label5.Location = new System.Drawing.Point(27, 236);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(60, 20);
             this.label5.TabIndex = 22;
@@ -133,7 +87,7 @@
             // label4
             // 
             this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(20, 242);
+            this.label4.Location = new System.Drawing.Point(20, 152);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(83, 20);
             this.label4.TabIndex = 21;
@@ -142,113 +96,276 @@
             // label3
             // 
             this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(314, 162);
+            this.label3.Location = new System.Drawing.Point(267, 152);
             this.label3.Name = "label3";
             this.label3.Size = new System.Drawing.Size(79, 20);
             this.label3.TabIndex = 20;
             this.label3.Text = "Price (₱) *";
             // 
-            // tbNameAddItem
-            // 
-            this.tbNameAddItem.Location = new System.Drawing.Point(24, 185);
-            this.tbNameAddItem.Name = "tbNameAddItem";
-            this.tbNameAddItem.Size = new System.Drawing.Size(248, 26);
-            this.tbNameAddItem.TabIndex = 19;
-            // 
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(20, 162);
+            this.label2.Location = new System.Drawing.Point(20, 83);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(61, 20);
+            this.label2.Size = new System.Drawing.Size(95, 20);
             this.label2.TabIndex = 18;
-            this.label2.Text = "Name *";
+            this.label2.Text = "Dish name *";
             // 
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(618, 162);
+            this.label7.Location = new System.Drawing.Point(536, 41);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(100, 20);
+            this.label7.Size = new System.Drawing.Size(92, 20);
             this.label7.TabIndex = 29;
-            this.label7.Text = "Item Image *";
+            this.label7.Text = "Dish photo*";
             // 
-            // btnBrowseMenu
+            // picPreview
             // 
-            this.btnBrowseMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnBrowseMenu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBrowseMenu.Location = new System.Drawing.Point(581, 372);
-            this.btnBrowseMenu.Name = "btnBrowseMenu";
-            this.btnBrowseMenu.Size = new System.Drawing.Size(175, 37);
-            this.btnBrowseMenu.TabIndex = 31;
-            this.btnBrowseMenu.Text = "Browse";
-            this.btnBrowseMenu.UseVisualStyleBackColor = false;
-            this.btnBrowseMenu.Click += new System.EventHandler(this.btnBrowseMenu_Click);
+            this.picPreview.BackColor = System.Drawing.Color.White;
+            this.picPreview.Location = new System.Drawing.Point(526, 83);
+            this.picPreview.Name = "picPreview";
+            this.picPreview.Size = new System.Drawing.Size(206, 184);
+            this.picPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
+            this.picPreview.TabIndex = 30;
+            this.picPreview.TabStop = false;
             // 
-            // btnCreateAddMenu
+            // txtFoodName
             // 
-            this.btnCreateAddMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
-            this.btnCreateAddMenu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCreateAddMenu.Location = new System.Drawing.Point(643, 453);
-            this.btnCreateAddMenu.Name = "btnCreateAddMenu";
-            this.btnCreateAddMenu.Size = new System.Drawing.Size(113, 51);
-            this.btnCreateAddMenu.TabIndex = 33;
-            this.btnCreateAddMenu.Text = "Create";
-            this.btnCreateAddMenu.UseVisualStyleBackColor = false;
-            this.btnCreateAddMenu.Click += new System.EventHandler(this.btnCreateAddMenu_Click);
+            this.txtFoodName.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtFoodName.DefaultText = "";
+            this.txtFoodName.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtFoodName.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtFoodName.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtFoodName.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtFoodName.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtFoodName.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtFoodName.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtFoodName.Location = new System.Drawing.Point(24, 108);
+            this.txtFoodName.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtFoodName.Name = "txtFoodName";
+            this.txtFoodName.PlaceholderForeColor = System.Drawing.Color.DimGray;
+            this.txtFoodName.PlaceholderText = "e.g. Cheese Burger";
+            this.txtFoodName.SelectedText = "";
+            this.txtFoodName.Size = new System.Drawing.Size(466, 30);
+            this.txtFoodName.TabIndex = 31;
             // 
-            // btnCancelAddMenu
+            // cmbCategory
             // 
-            this.btnCancelAddMenu.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
-            this.btnCancelAddMenu.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCancelAddMenu.Location = new System.Drawing.Point(521, 453);
-            this.btnCancelAddMenu.Name = "btnCancelAddMenu";
-            this.btnCancelAddMenu.Size = new System.Drawing.Size(113, 51);
-            this.btnCancelAddMenu.TabIndex = 32;
-            this.btnCancelAddMenu.Text = "Cancel";
-            this.btnCancelAddMenu.UseVisualStyleBackColor = false;
-            this.btnCancelAddMenu.Click += new System.EventHandler(this.btnCancelAddMenu_Click);
+            this.cmbCategory.BackColor = System.Drawing.Color.Transparent;
+            this.cmbCategory.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbCategory.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbCategory.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbCategory.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbCategory.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbCategory.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbCategory.ItemHeight = 30;
+            this.cmbCategory.Location = new System.Drawing.Point(24, 180);
+            this.cmbCategory.Name = "cmbCategory";
+            this.cmbCategory.Size = new System.Drawing.Size(211, 36);
+            this.cmbCategory.TabIndex = 32;
             // 
-            // PcbAddItem
+            // txtPrice
             // 
-            this.PcbAddItem.BackColor = System.Drawing.Color.White;
-            this.PcbAddItem.Location = new System.Drawing.Point(581, 197);
-            this.PcbAddItem.Name = "PcbAddItem";
-            this.PcbAddItem.Size = new System.Drawing.Size(175, 150);
-            this.PcbAddItem.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
-            this.PcbAddItem.TabIndex = 30;
-            this.PcbAddItem.TabStop = false;
+            this.txtPrice.BackColor = System.Drawing.Color.Transparent;
+            this.txtPrice.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtPrice.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtPrice.Location = new System.Drawing.Point(271, 180);
+            this.txtPrice.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtPrice.Name = "txtPrice";
+            this.txtPrice.Size = new System.Drawing.Size(219, 36);
+            this.txtPrice.TabIndex = 33;
+            this.txtPrice.UpDownButtonFillColor = System.Drawing.Color.Gray;
+            // 
+            // numStock
+            // 
+            this.numStock.BackColor = System.Drawing.Color.Transparent;
+            this.numStock.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.numStock.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.numStock.Location = new System.Drawing.Point(24, 261);
+            this.numStock.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.numStock.Name = "numStock";
+            this.numStock.Size = new System.Drawing.Size(204, 36);
+            this.numStock.TabIndex = 34;
+            this.numStock.UpDownButtonFillColor = System.Drawing.Color.Gray;
+            this.numStock.Value = new decimal(new int[] {
+            20,
+            0,
+            0,
+            0});
+            // 
+            // txtDescription
+            // 
+            this.txtDescription.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtDescription.DefaultText = "";
+            this.txtDescription.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtDescription.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtDescription.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtDescription.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtDescription.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtDescription.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtDescription.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtDescription.Location = new System.Drawing.Point(271, 267);
+            this.txtDescription.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtDescription.Name = "txtDescription";
+            this.txtDescription.PlaceholderText = "";
+            this.txtDescription.SelectedText = "";
+            this.txtDescription.Size = new System.Drawing.Size(219, 30);
+            this.txtDescription.TabIndex = 35;
+            // 
+            // btnBrowseImage
+            // 
+            this.btnBrowseImage.BackColor = System.Drawing.Color.Transparent;
+            this.btnBrowseImage.BorderRadius = 10;
+            this.btnBrowseImage.BorderThickness = 1;
+            this.btnBrowseImage.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnBrowseImage.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnBrowseImage.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnBrowseImage.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnBrowseImage.FillColor = System.Drawing.Color.White;
+            this.btnBrowseImage.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnBrowseImage.ForeColor = System.Drawing.Color.Black;
+            this.btnBrowseImage.Location = new System.Drawing.Point(540, 284);
+            this.btnBrowseImage.Name = "btnBrowseImage";
+            this.btnBrowseImage.Size = new System.Drawing.Size(180, 45);
+            this.btnBrowseImage.TabIndex = 36;
+            this.btnBrowseImage.Text = "↥ Upload photo";
+            // 
+            // btnCancel
+            // 
+            this.btnCancel.BackColor = System.Drawing.Color.Transparent;
+            this.btnCancel.BorderRadius = 10;
+            this.btnCancel.BorderThickness = 1;
+            this.btnCancel.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCancel.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCancel.FillColor = System.Drawing.Color.White;
+            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnCancel.ForeColor = System.Drawing.Color.Black;
+            this.btnCancel.Location = new System.Drawing.Point(491, 381);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(113, 45);
+            this.btnCancel.TabIndex = 37;
+            this.btnCancel.Text = "Cancel";
+            // 
+            // btnSaveMenu
+            // 
+            this.btnSaveMenu.BackColor = System.Drawing.Color.Transparent;
+            this.btnSaveMenu.BorderRadius = 10;
+            this.btnSaveMenu.BorderThickness = 1;
+            this.btnSaveMenu.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveMenu.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveMenu.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSaveMenu.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSaveMenu.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnSaveMenu.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnSaveMenu.ForeColor = System.Drawing.Color.White;
+            this.btnSaveMenu.Location = new System.Drawing.Point(620, 381);
+            this.btnSaveMenu.Name = "btnSaveMenu";
+            this.btnSaveMenu.Size = new System.Drawing.Size(127, 45);
+            this.btnSaveMenu.TabIndex = 38;
+            this.btnSaveMenu.Text = "Save dish";
+            // 
+            // label8
+            // 
+            this.label8.AutoSize = true;
+            this.label8.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label8.Location = new System.Drawing.Point(27, 308);
+            this.label8.Name = "label8";
+            this.label8.Size = new System.Drawing.Size(148, 21);
+            this.label8.TabIndex = 39;
+            this.label8.Text = "Recipe / Ingredients";
+            // 
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label9.ForeColor = System.Drawing.Color.DimGray;
+            this.label9.Location = new System.Drawing.Point(27, 344);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(290, 21);
+            this.label9.TabIndex = 40;
+            this.label9.Text = "Auto-deducted from inventory per order";
+            // 
+            // cmbIngredient
+            // 
+            this.cmbIngredient.BackColor = System.Drawing.Color.Transparent;
+            this.cmbIngredient.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            this.cmbIngredient.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbIngredient.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbIngredient.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.cmbIngredient.Font = new System.Drawing.Font("Segoe UI", 10F);
+            this.cmbIngredient.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
+            this.cmbIngredient.ItemHeight = 30;
+            this.cmbIngredient.Location = new System.Drawing.Point(24, 373);
+            this.cmbIngredient.Name = "cmbIngredient";
+            this.cmbIngredient.Size = new System.Drawing.Size(175, 36);
+            this.cmbIngredient.TabIndex = 41;
+            // 
+            // numIngredientQty
+            // 
+            this.numIngredientQty.BackColor = System.Drawing.Color.Transparent;
+            this.numIngredientQty.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.numIngredientQty.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.numIngredientQty.Location = new System.Drawing.Point(210, 373);
+            this.numIngredientQty.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.numIngredientQty.Name = "numIngredientQty";
+            this.numIngredientQty.Size = new System.Drawing.Size(67, 37);
+            this.numIngredientQty.TabIndex = 42;
+            // 
+            // btnClearRecipe
+            // 
+            this.btnClearRecipe.BackColor = System.Drawing.Color.Transparent;
+            this.btnClearRecipe.BorderRadius = 10;
+            this.btnClearRecipe.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnClearRecipe.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnClearRecipe.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnClearRecipe.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnClearRecipe.FillColor = System.Drawing.Color.White;
+            this.btnClearRecipe.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnClearRecipe.ForeColor = System.Drawing.Color.Red;
+            this.btnClearRecipe.Location = new System.Drawing.Point(290, 373);
+            this.btnClearRecipe.Name = "btnClearRecipe";
+            this.btnClearRecipe.Size = new System.Drawing.Size(43, 37);
+            this.btnClearRecipe.TabIndex = 43;
+            this.btnClearRecipe.Text = "🗑";
             // 
             // frmAddMenu
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
-            this.ClientSize = new System.Drawing.Size(800, 527);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.ClientSize = new System.Drawing.Size(780, 458);
+            this.Controls.Add(this.btnClearRecipe);
+            this.Controls.Add(this.numIngredientQty);
+            this.Controls.Add(this.cmbIngredient);
+            this.Controls.Add(this.label9);
+            this.Controls.Add(this.label8);
+            this.Controls.Add(this.btnSaveMenu);
+            this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.btnBrowseImage);
+            this.Controls.Add(this.txtDescription);
+            this.Controls.Add(this.numStock);
+            this.Controls.Add(this.txtPrice);
+            this.Controls.Add(this.cmbCategory);
+            this.Controls.Add(this.txtFoodName);
             this.Controls.Add(this.label1);
-            this.Controls.Add(this.btnCreateAddMenu);
-            this.Controls.Add(this.btnCancelAddMenu);
-            this.Controls.Add(this.btnBrowseMenu);
-            this.Controls.Add(this.PcbAddItem);
+            this.Controls.Add(this.picPreview);
             this.Controls.Add(this.label7);
-            this.Controls.Add(this.cbaddAvailable);
             this.Controls.Add(this.label6);
-            this.Controls.Add(this.tbDescAddItem);
-            this.Controls.Add(this.cbAddMenuItem);
-            this.Controls.Add(this.numStockAddItem);
-            this.Controls.Add(this.numPriceAddItem);
             this.Controls.Add(this.label5);
             this.Controls.Add(this.label4);
             this.Controls.Add(this.label3);
-            this.Controls.Add(this.tbNameAddItem);
             this.Controls.Add(this.label2);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmAddMenu";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "frmAddMenu";
-            ((System.ComponentModel.ISupportInitialize)(this.numStockAddItem)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numPriceAddItem)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.PcbAddItem)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.picPreview)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.txtPrice)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numStock)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numIngredientQty)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -256,21 +373,25 @@
 
         #endregion
         private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.CheckBox cbaddAvailable;
         private System.Windows.Forms.Label label6;
-        public System.Windows.Forms.TextBox tbDescAddItem;
-        public System.Windows.Forms.ComboBox cbAddMenuItem;
-        public System.Windows.Forms.NumericUpDown numStockAddItem;
-        public System.Windows.Forms.NumericUpDown numPriceAddItem;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.Label label4;
         private System.Windows.Forms.Label label3;
-        public System.Windows.Forms.TextBox tbNameAddItem;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.Label label7;
-        public System.Windows.Forms.PictureBox PcbAddItem;
-        public System.Windows.Forms.Button btnBrowseMenu;
-        public System.Windows.Forms.Button btnCreateAddMenu;
-        public System.Windows.Forms.Button btnCancelAddMenu;
+        public System.Windows.Forms.PictureBox picPreview;
+        private Guna.UI2.WinForms.Guna2TextBox txtFoodName;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbCategory;
+        private Guna.UI2.WinForms.Guna2NumericUpDown txtPrice;
+        private Guna.UI2.WinForms.Guna2NumericUpDown numStock;
+        private Guna.UI2.WinForms.Guna2TextBox txtDescription;
+        private Guna.UI2.WinForms.Guna2Button btnBrowseImage;
+        private Guna.UI2.WinForms.Guna2Button btnCancel;
+        private Guna.UI2.WinForms.Guna2Button btnSaveMenu;
+        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label label9;
+        private Guna.UI2.WinForms.Guna2ComboBox cmbIngredient;
+        private Guna.UI2.WinForms.Guna2NumericUpDown numIngredientQty;
+        private Guna.UI2.WinForms.Guna2Button btnClearRecipe;
     }
 }

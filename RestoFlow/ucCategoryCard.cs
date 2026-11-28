@@ -6,37 +6,26 @@ namespace RestoFlow
 {
     public partial class ucCategoryCard : UserControl
     {
+        public Category CurrentCategory { get; private set; }
         public ucCategoryCard()
         {
             InitializeComponent();
-            this.SizeChanged += UcCategoryCard_SizeChanged;
-            if (pcbCatIcon != null) pcbCatIcon.SizeChanged += UcCategoryCard_SizeChanged;
+            this.Load += (s, e) => CardHoverHelper.Attach(this);
+
+
+
         }
 
-        private void UcCategoryCard_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyRounding();
-        }
+
 
         public void SetData(Category cat)
         {
+            CurrentCategory = cat;
             lblCatName.Text = cat.Name;
-            if (lbdescp != null) lbdescp.Text = cat.Description;
-
-            if (cat.CategoryImage != null)
-            {
-                pcbCatIcon.Image = cat.CategoryImage;
-                pcbCatIcon.SizeMode = PictureBoxSizeMode.Zoom;
-            }
-
-            ApplyRounding();
         }
 
-        private void ApplyRounding()
-        {
-            MakeRounded(this, 15);
-            if (pcbCatIcon != null) MakeRounded(pcbCatIcon, 10);
-        }
+
+ 
 
         private void MakeRounded(Control control, int radius)
         {

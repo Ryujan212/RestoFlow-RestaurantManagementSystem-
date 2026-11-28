@@ -1,79 +1,287 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Windows.Forms.DataVisualization.Charting;
 
 namespace RestoFlow
 {
     public partial class Dashboard : UserControl
     {
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+
         public Dashboard()
         {
             InitializeComponent();
             this.Load += Dashboard_Load;
+            this.VisibleChanged += (s, e) =>
+            {
+                if (this.Visible) LoadDashboardData();
+            };
         }
 
         private void Dashboard_Load(object sender, EventArgs e)
         {
-            MakeRounded(pTodaysRevenue, 20);
-            MakeRounded(pTotalOrders, 20);
-            MakeRounded(pGuestsServed,20);
-            MakeRounded(pAvgOrders,20);
-            MakeRounded(pGrossSales,20);
-            MakeRounded(pPopularDishes,20);
+            CardHoverHelper.AttachKpiCard(pnlTodaySales, Color.FromArgb(251, 146, 60));     // Soft Orange
+            CardHoverHelper.AttachKpiCard(pnlOrder, Color.FromArgb(52, 211, 153));          // Soft Mint Green
+            CardHoverHelper.AttachKpiCard(pnlTablesOccupied, Color.FromArgb(96, 165, 250)); // Soft Sky Blue
+            CardHoverHelper.AttachKpiCard(pnlLowStockItems, Color.FromArgb(251, 113, 133)); // Soft Rose
 
-            // 20 = corner radius (change this number)
+            LoadDashboardData();
         }
 
-        private void MakeRounded(Control control, int radius)
+        public void LoadDashboardData()
         {
-            if (control.Width <= 0 || control.Height <= 0) return;
-
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            control.Region = new Region(path);
-
-            // Optional: draw border
-            control.Paint += (s, e) =>
+            try
             {
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                using (Pen pen = new Pen(Color.Gray, 1.5f))
+                using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    e.Graphics.DrawPath(pen, path);
+                    conn.Open();
+
+                    string salesSql = @"
+                        SELECT 
+                            ISNULL(SUM(total_amount), 0) AS today_sales,
+                            COUNT(1) AS today_orders
+                        FROM orders
+                        WHERE CAST(created_at AS DATE) = CAST(GETDATE() AS DATE)
+                          AND status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')";
+
+                    decimal todaySales = 0m;
+                    int todayOrders = 0;
+
+                    using (SqlCommand cmd = new SqlCommand(salesSql, conn))
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        if (r.Read())
+                        {
+                            todaySales = Convert.ToDecimal(r["today_sales"]);
+                            todayOrders = Convert.ToInt32(r["today_orders"]);
+                        }
+                    }
+
+                    AnimateNumber(lblTodaysSales, todaySales, isCurrency: true);
+                    AnimateNumber(lblOrdersToday, todayOrders, isCurrency: false);
+
+                    string tblSql = @"
+                        SELECT 
+                            COUNT(1) AS total_tbl,
+                            SUM(CASE WHEN LOWER(status) = 'occupied' THEN 1 ELSE 0 END) AS occ_tbl
+                        FROM dining_tables";
+                    using (SqlCommand cmdTbl = new SqlCommand(tblSql, conn))
+                    using (SqlDataReader r = cmdTbl.ExecuteReader())
+                    {
+                        if (r.Read())
+                        {
+                            int totalTbl = r["total_tbl"] != DBNull.Value ? Convert.ToInt32(r["total_tbl"]) : 0;
+                            int occTbl = r["occ_tbl"] != DBNull.Value ? Convert.ToInt32(r["occ_tbl"]) : 0;
+                            lblTablesOccupied.Text = $"{occTbl}/{totalTbl}";
+                        }
+                    }
+
+                    // Count both low-stock ingredients AND low-stock/sold-out menu items
+                    int lowIng = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM ingredients WHERE stock_qty <= reorder_level", conn).ExecuteScalar());
+                    int lowMenu = 0;
+                    string menuStockCol = Convert.ToString(new SqlCommand(@"
+                        SELECT TOP 1 name FROM sys.columns 
+                        WHERE object_id = OBJECT_ID('dbo.menu_items') 
+                          AND name IN ('stock', 'stock_qty', 'quantity', 'available_stock')", conn).ExecuteScalar());
+
+                    if (!string.IsNullOrEmpty(menuStockCol))
+                    {
+                        lowMenu = Convert.ToInt32(new SqlCommand($"SELECT COUNT(1) FROM menu_items WHERE ISNULL([{menuStockCol}], 0) <= 5", conn).ExecuteScalar());
+                    }
+
+                    AnimateNumber(lblLowStockItems, lowIng + lowMenu, isCurrency: false);
+
+                    LoadSalesOverviewChart(conn);
+                    LoadTopSellingDishes(conn);
+                    LoadRecentOrders(conn);
+                    LoadDashboardTables(conn);
                 }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading dashboard: " + ex.Message, "Dashboard Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadSalesOverviewChart(SqlConnection conn)
+        {
+            chartSalesOverview.Series.Clear();
+            chartSalesOverview.Legends.Clear();
+
+            Series series = new Series("Sales")
+            {
+                ChartType = SeriesChartType.Column,
+                Color = Color.FromArgb(249, 115, 22),
+                BorderWidth = 0
             };
+            chartSalesOverview.Series.Add(series);
+            chartSalesOverview.ChartAreas.First().AxisX.MajorGrid.Enabled = false;
+            chartSalesOverview.ChartAreas.First().AxisY.MajorGrid.LineColor = Color.WhiteSmoke;
+
+            var labels = new List<string>();
+            var values = new List<decimal>();
+
+            string query = @"
+                SELECT CAST(created_at AS DATE) AS sale_date, SUM(total_amount) AS daily_total
+                FROM orders
+                WHERE created_at >= DATEADD(DAY, -7, CAST(GETDATE() AS DATE))
+                  AND status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
+                GROUP BY CAST(created_at AS DATE)
+                ORDER BY sale_date ASC";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    DateTime dt = Convert.ToDateTime(r["sale_date"]);
+                    labels.Add(dt.ToString("ddd"));
+                    values.Add(Convert.ToDecimal(r["daily_total"]));
+                }
+            }
+
+            Base44GridStyler.AnimateBarChart(chartSalesOverview, labels, values);
         }
 
-        private void pictureBox1_Click(object sender, EventArgs e)
+        private void LoadTopSellingDishes(SqlConnection conn)
         {
+            flpTopDishes.Controls.Clear();
 
+            string query = @"
+                SELECT TOP 5 
+                    m.name AS dish_name, 
+                    SUM(oi.quantity) AS total_sold, 
+                    SUM(oi.quantity * oi.unit_price) AS total_rev
+                FROM order_items oi
+                JOIN orders o ON oi.order_id = o.id
+                JOIN menu_items m ON oi.menu_item_id = m.id
+                WHERE o.status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
+                GROUP BY m.name
+                ORDER BY total_sold DESC";
+
+            int rank = 1;
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    ucDashTopDish item = new ucDashTopDish();
+                    item.SetTopDish(
+                        rank,
+                        r["dish_name"].ToString(),
+                        Convert.ToInt32(r["total_sold"]),
+                        Convert.ToDecimal(r["total_rev"])
+                    );
+                    item.Width = flpTopDishes.Width - 20;
+                    item.Margin = new Padding(0, 0, 0, 6);
+
+                    flpTopDishes.Controls.Add(item);
+                    rank++;
+                }
+            }
         }
 
-        private void label1_Click(object sender, EventArgs e)
+        private void LoadRecentOrders(SqlConnection conn)
         {
+            Base44GridStyler.Apply(guna2DataGridView1);
 
+            if (guna2DataGridView1.Columns.Count == 0)
+            {
+                guna2DataGridView1.Columns.Add("colOrder", "ORDER");
+                guna2DataGridView1.Columns.Add("colTable", "TABLE");
+                guna2DataGridView1.Columns.Add("colItems", "ITEMS");
+                guna2DataGridView1.Columns.Add("colTotal", "TOTAL");
+                guna2DataGridView1.Columns.Add("colStatus", "STATUS");
+            }
+
+            guna2DataGridView1.Rows.Clear();
+
+            string query = @"
+                SELECT TOP 6 
+                    o.id,
+                    CASE 
+                        WHEN t.number IS NULL THEN 'Takeout'
+                        WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
+                        ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
+                    END AS tbl_name,
+                    (SELECT COUNT(1) FROM order_items oi WHERE oi.order_id = o.id) AS item_cnt,
+                    o.total_amount,
+                    UPPER(LEFT(o.status, 1)) + LOWER(SUBSTRING(o.status, 2, LEN(o.status))) AS status
+                FROM orders o
+                LEFT JOIN dining_tables t ON o.table_id = t.id
+                ORDER BY o.id DESC";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    guna2DataGridView1.Rows.Add(
+                        "#" + r["id"],
+                        r["tbl_name"].ToString(),
+                        $"{r["item_cnt"]} items",
+                        $"₱{Convert.ToDecimal(r["total_amount"]):N2}",
+                        r["status"].ToString()
+                    );
+                }
+            }
         }
 
-        private void chart1_Click(object sender, EventArgs e)
+        private void LoadDashboardTables(SqlConnection conn)
         {
+            flpDashTableStatus.Controls.Clear();
+            int count = 0;
 
+            string query = @"
+                SELECT 
+                    REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS clean_num,
+                    seats,
+                    status
+                FROM dining_tables 
+                ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC";
+
+            using (SqlCommand cmd = new SqlCommand(query, conn))
+            using (SqlDataReader r = cmd.ExecuteReader())
+            {
+                while (r.Read())
+                {
+                    count++;
+                    ucDashMiniTable tile = new ucDashMiniTable();
+                    tile.SetMiniTable(r["clean_num"].ToString(), Convert.ToInt32(r["seats"]), r["status"].ToString());
+                    tile.Margin = new Padding(4);
+                    flpDashTableStatus.Controls.Add(tile);
+                }
+            }
+            lblDashTotalTables.Text = $"{count} {(count == 1 ? "table" : "tables")}";
         }
-
-        private void panel1_Paint(object sender, PaintEventArgs e)
+        private void AnimateNumber(Label lbl, decimal targetValue, bool isCurrency)
         {
-
+            if (targetValue == 0)
+            {
+                lbl.Text = isCurrency ? "₱0.00" : "0";
+                return;
+            }
+            int steps = 25;
+            int currentStep = 0;
+            Timer animTimer = new Timer { Interval = 16 };
+            animTimer.Tick += (s, e) =>
+            {
+                currentStep++;
+                double progress = 1.0 - Math.Pow(1.0 - ((double)currentStep / steps), 3);
+                decimal currentVal = targetValue * (decimal)progress;
+                if (currentStep >= steps)
+                {
+                    currentVal = targetValue;
+                    animTimer.Stop();
+                    animTimer.Dispose();
+                }
+                lbl.Text = isCurrency ? $"₱{currentVal:N2}" : Math.Round(currentVal).ToString("N0");
+            };
+            animTimer.Start();
         }
     }
 }

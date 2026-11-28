@@ -1,94 +1,130 @@
 ﻿using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.IO;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class ucAdminFoodCard : UserControl
     {
-        private MenuItem _currentItem;
+        public int MenuItemId { get; private set; }
+        public string ItemName { get; private set; }
+        public decimal Price { get; private set; }
+        public int Stock { get; private set; }
+        public int OriginalStock { get; private set; }
+
+        public event EventHandler OnFoodClicked;
 
         public ucAdminFoodCard()
         {
             InitializeComponent();
-            this.SizeChanged += UcAdminFoodCard_SizeChanged;
+            this.Load += (s, e) => CardHoverHelper.Attach(this);
 
-            // I-register ang click event para sa mismong Card background base
-            this.Click += ucAdminFoodCard_Click;
-        }
-
-        private void UcAdminFoodCard_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyRounding();
-        }
-
-        public void SetData(MenuItem item)
-        {
-            _currentItem = item;
-
-            lblFoodName.Text = item.Name;
-            lblFoodPrice.Text = "₱" + item.Price.ToString("F2");
-            lblFoodStock.Text = "Stock: " + item.Stock.ToString();
-
-            if (item.ItemImage != null)
+            this.Cursor = Cursors.Hand;
+            this.Click += TriggerClick;
+            pcbFoodImage.Click += TriggerClick;
+            lblFoodName.Click += TriggerClick;
+            lblFoodPrice.Click += TriggerClick;
+            lblFoodStock.Click += TriggerClick;
+            this.Load += (s, e) => ApplyRoundedCorners(this, 16);
+            this.Resize += (s, e) =>
             {
-                pcbFoodImage.Image = item.ItemImage;
-                pcbFoodImage.SizeMode = PictureBoxSizeMode.Zoom;
-            }
-
-            // SEGURADONG CLICKABLE: Ikabit ang parehong click event sa LAHAT ng labels at picture sa ibabaw ng card mo
-            lblFoodName.Click += ucAdminFoodCard_Click;
-            lblFoodPrice.Click += ucAdminFoodCard_Click;
-            lblFoodStock.Click += ucAdminFoodCard_Click;
-            if (pcbFoodImage != null) pcbFoodImage.Click += ucAdminFoodCard_Click;
-
-            ApplyRounding();
+                ApplyRoundedCorners(this, 16);
+                ArrangeTextOnly();
+            };
         }
 
-        // TAMA NA KINI: Direkta na ang pagka-rounded gamit ang kaugalingong method sa sulod sa card!
-        private void ApplyRounding()
+        private void ArrangeTextOnly()
         {
-            if (this.Width <= 0 || this.Height <= 0) return;
+            if (lblFoodName == null || lblFoodPrice == null || lblFoodStock == null) return;
 
-            // 1. Himuong rounded ang tibuok TableCard border
-            LocalMakeRounded(this, 15);
+            int pad = 12;
+            int w = this.ClientSize.Width;
 
-            // 2. Himuong rounded pud ang pcbFoodImage sa sulod
-            if (pcbFoodImage != null)
-            {
-                LocalMakeRounded(pcbFoodImage, 10);
-            }
+            // Clear any Designer MaximumSize height limit and use AutoSize so p/y/g never clip
+            lblFoodName.MaximumSize = new Size(w - (pad * 2), 0);
+            lblFoodName.MinimumSize = Size.Empty;
+            lblFoodName.AutoSize = true;
+            lblFoodName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblFoodName.ForeColor = Color.FromArgb(30, 28, 26);
+            lblFoodName.Left = pad;
+            lblFoodName.Top = pcbFoodImage.Bottom + 6;
+            lblFoodName.BringToFront();
+
+            // Price
+            lblFoodPrice.MaximumSize = Size.Empty;
+            lblFoodPrice.AutoSize = true;
+            lblFoodPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblFoodPrice.ForeColor = Color.FromArgb(194, 65, 12);
+            lblFoodPrice.Left = pad;
+            lblFoodPrice.Top = this.ClientSize.Height - lblFoodPrice.Height - 10;
+
+            // Stock
+            lblFoodStock.MaximumSize = Size.Empty;
+            lblFoodStock.AutoSize = true;
+            lblFoodStock.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblFoodStock.Left = w - pad - lblFoodStock.Width;
+            lblFoodStock.Top = this.ClientSize.Height - lblFoodStock.Height - 11;
         }
 
-        // AKONG GIDUGANG NGA LOCAL METHOD PARA MAWALA ANG ERROR CS0122:
-        private void LocalMakeRounded(Control control, int radius)
+        private void ApplyRoundedCorners(Control ctrl, int radius)
         {
-            if (control.Width <= 0 || control.Height <= 0) return;
-
+            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
             GraphicsPath path = new GraphicsPath();
             path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            control.Region = new Region(path);
+            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+            path.CloseAllFigures();
+            ctrl.Region = new Region(path);
         }
 
-        // EVENT HANDLER: Kung asa mo-open si frmChooseSize inig pislit sa card!
-        private void ucAdminFoodCard_Click(object sender, EventArgs e)
+        private void TriggerClick(object sender, EventArgs e)
         {
-            if (_currentItem == null) return;
-
-            // Buksan ang frmChooseSize bilang isang modal pop-up window sa gitna ng screen
-            using (frmChooseSize frm = new frmChooseSize())
+            if (Stock <= 0)
             {
-                if (frm.ShowDialog() == DialogResult.OK)
-                {
-                    // TODO: Dito mo ilalagay ang logic kung paano i-add sa POS Cart panel mo kapag nag-OK ang size selection
-                }
+                MessageBox.Show($"{ItemName} is currently sold out!", "Out of Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
             }
+            OnFoodClicked?.Invoke(this, EventArgs.Empty);
+        }
+
+        public void BindPosFood(int id, string name, decimal price, int stock, string imagePath)
+        {
+            MenuItemId = id;
+            ItemName = name;
+            Price = price;
+            OriginalStock = stock;
+            Stock = stock;
+
+            lblFoodName.Text = name;
+            lblFoodPrice.Text = $"₱{price:N2}";
+            UpdateLiveStock(stock);
+            ArrangeTextOnly();
+
+            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            {
+                pcbFoodImage.Image = Image.FromFile(imagePath);
+            }
+        }
+
+        public void UpdateLiveStock(int remaining)
+        {
+            Stock = remaining;
+            if (remaining <= 0)
+            {
+                lblFoodStock.Text = "Sold out";
+                lblFoodStock.ForeColor = Color.Firebrick;
+                this.BackColor = Color.WhiteSmoke;
+            }
+            else
+            {
+                lblFoodStock.Text = $"Stock {remaining}";
+                lblFoodStock.ForeColor = Color.FromArgb(107, 114, 128);
+                this.BackColor = Color.White;
+            }
+            ArrangeTextOnly();
         }
     }
 }

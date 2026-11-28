@@ -1,142 +1,207 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
 using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Windows.Forms;
+using Guna.UI2.WinForms;
 
 namespace RestoFlow
 {
     public partial class Menu : UserControl
     {
-        public static List<MenuItem> AllMenuItems = new List<MenuItem>();
-        public static List<Category> AllCategories = new List<Category>();
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+        private int _selectedCategoryId = 0;
+        private bool _isAdmin = true;
 
-        public Menu()
+        public Menu(bool isAdmin = true)
         {
             InitializeComponent();
-        }
+            _isAdmin = isAdmin;
 
-        private void MakeRounded(Control control, int radius)
-        {
-            if (control.Width <= 0 || control.Height <= 0) return;
+            // Kon Staff ang naka-login, view-only lang ang Menu (itago ang Add/Category buttons)
+            btnAddCategory.Visible = _isAdmin;
+            btnAddMenu.Visible = _isAdmin;
 
-            System.Drawing.Drawing2D.GraphicsPath path = new System.Drawing.Drawing2D.GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(control.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(control.Width - radius, control.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, control.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
+            this.Load += Menu_Load;
+            txtSearchMenu.TextChanged += (s, e) => LoadMenuItems();
 
-            control.Region = new Region(path);
-
-            control.Paint += (s, e) =>
+            btnAddCategory.Click += (s, e) =>
             {
-                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-                using (Pen pen = new Pen(Color.Gray, 1.5f))
+                using (frmAddCategory catModal = new frmAddCategory())
                 {
-                    e.Graphics.DrawPath(pen, path);
+                    if (catModal.ShowDialog() == DialogResult.OK)
+                    {
+                        LoadCategories();
+                    }
+                }
+            };
+
+            btnAddMenu.Click += (s, e) =>
+            {
+                using (frmAddMenu menuModal = new frmAddMenu())
+                {
+                    if (menuModal.ShowDialog() == DialogResult.OK)
+                    {
+                        LoadMenuItems();
+                    }
                 }
             };
         }
 
         private void Menu_Load(object sender, EventArgs e)
         {
-            MakeRounded(pnlMenuSection, 20);
-            MakeRounded(flpMenuCatSection, 20);
-            MakeRounded(flpMenuItemSection, 20);
-
-            LoadCategoryCards();
-            LoadMenuCards();
-            UpdateCategoryComboBox();
+            LoadCategories();
+            LoadMenuItems();
         }
 
-        public void UpdateCategoryComboBox()
-        {
-            if (cbMenuCat != null)
-            {
-                cbMenuCat.Items.Clear();
-                cbMenuCat.Items.Add("All Categories");
-                foreach (var cat in AllCategories)
-                {
-                    cbMenuCat.Items.Add(cat.Name);
-                }
-                if (cbMenuCat.Items.Count > 0) cbMenuCat.SelectedIndex = 0;
-            }
-        }
-
-        private void btnAddCategory_Click(object sender, EventArgs e)
-        {
-            using (frmAddCategory frm = new frmAddCategory())
-            {
-                if (frm.ShowDialog() == DialogResult.OK)
-                {
-                    LoadCategoryCards();
-                    UpdateCategoryComboBox();
-                }
-            }
-        }
-
-        public void LoadCategoryCards()
+        public void LoadCategories()
         {
             flpMenuCatSection.Controls.Clear();
+            flpMenuCatSection.Controls.Add(CreateCategoryTab(0, "All"));
 
-            foreach (var cat in AllCategories)
+            try
             {
-                ucCategoryCard card = new ucCategoryCard();
-                card.SetData(cat);
-                flpMenuCatSection.Controls.Add(card);
-            }
-        }
-
-        // STATIC METHOD: Para sa pag-load ng categories sa Point of Sale tab panel
-        public static void LoadCategoriesToExternalPanel(FlowLayoutPanel externalPanel)
-        {
-            if (externalPanel == null) return;
-            externalPanel.Controls.Clear();
-
-            foreach (var cat in AllCategories)
-            {
-                ucPosCategoryCard posCard = new ucPosCategoryCard();
-                posCard.SetData(cat);
-                externalPanel.Controls.Add(posCard);
-            }
-        }
-
-        private void btnAddMenu_Click(object sender, EventArgs e)
-        {
-            using (frmAddMenu frm = new frmAddMenu())
-            {
-                if (frm.ShowDialog() == DialogResult.OK)
+                using (SqlConnection conn = new SqlConnection(connString))
                 {
-                    LoadMenuCards();
+                    conn.Open();
+                    string query = "SELECT id, name FROM menu_categories ORDER BY sort_order ASC, name ASC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    using (SqlDataReader r = cmd.ExecuteReader())
+                    {
+                        while (r.Read())
+                        {
+                            flpMenuCatSection.Controls.Add(CreateCategoryTab(
+                                Convert.ToInt32(r["id"]),
+                                r["name"].ToString()
+                            ));
+                        }
+                    }
                 }
             }
-        }
-
-        // ADMIN SIDE DISPLAY: ucMenuFoodCard ang pupunta rito base sa pagwawasto mo
-        public void LoadMenuCards()
-        {
-            flpMenuItemSection.Controls.Clear();
-
-            foreach (var item in AllMenuItems)
+            catch (Exception ex)
             {
-                ucMenuFoodCard menuCard = new ucMenuFoodCard();
-                menuCard.SetData(item);
-                flpMenuItemSection.Controls.Add(menuCard);
+                MessageBox.Show("Error loading categories: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
-        // POS SIDE DISPLAY: ucAdminFoodCard naman ang ipapadala sa Point of Sale tab section mo
-        public static void LoadMenuToExternalPanel(FlowLayoutPanel externalPanel)
+        private Guna2Button CreateCategoryTab(int catId, string name)
         {
-            if (externalPanel == null) return;
-            externalPanel.Controls.Clear();
-
-            foreach (var item in AllMenuItems)
+            Guna2Button btn = new Guna2Button
             {
-                ucAdminFoodCard adminCard = new ucAdminFoodCard();
-                adminCard.SetData(item);
-                externalPanel.Controls.Add(adminCard);
+                Text = name,
+                AutoSize = true,
+                Height = 34,
+                BorderRadius = 17,
+                Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+                ButtonMode = Guna.UI2.WinForms.Enums.ButtonMode.RadioButton,
+                Checked = (_selectedCategoryId == catId),
+                FillColor = Color.White,
+                ForeColor = Color.DimGray,
+                BorderThickness = 1,
+                BorderColor = Color.Gainsboro,
+                Margin = new Padding(0, 4, 8, 4),
+                Cursor = Cursors.Hand
+            };
+
+            btn.CheckedState.FillColor = Color.FromArgb(249, 115, 22);
+            btn.CheckedState.ForeColor = Color.White;
+            btn.CheckedState.BorderColor = Color.FromArgb(249, 115, 22);
+
+            btn.Click += (s, e) =>
+            {
+                _selectedCategoryId = catId;
+                LoadMenuItems();
+            };
+
+            return btn;
+        }
+
+        public void LoadMenuItems()
+        {
+            flpMenuItemSection.Controls.Clear();
+            string search = txtSearchMenu.Text.Trim();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string query = @"
+                        SELECT 
+                            m.id, 
+                            m.name, 
+                            m.price, 
+                            ISNULL(m.stock, 0) AS stock, 
+                            ISNULL(m.image_url, '') AS image_url,
+                            ISNULL(c.name, 'Uncategorized') AS category_name
+                        FROM menu_items m
+                        LEFT JOIN menu_categories c ON m.category_id = c.id
+                        WHERE (@catId = 0 OR m.category_id = @catId)
+                          AND (@search = '' OR m.name LIKE '%' + @search + '%')
+                        ORDER BY m.name ASC";
+
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@catId", _selectedCategoryId);
+                        cmd.Parameters.AddWithValue("@search", search);
+
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                int itemId = Convert.ToInt32(r["id"]);
+                                string itemName = r["name"].ToString();
+                                string catName = r["category_name"].ToString();
+                                decimal price = Convert.ToDecimal(r["price"]);
+                                int stock = Convert.ToInt32(r["stock"]);
+                                string imgUrl = r["image_url"].ToString();
+
+                                ucMenuFoodCard card = new ucMenuFoodCard();
+                                card.BindMenuItem(itemId, itemName, catName, price, stock, imgUrl, _isAdmin);
+                                card.Margin = new Padding(8);
+
+                                card.OnDeleteClicked += (s, e) => DeleteMenuItem(itemId, itemName);
+                                card.OnEditClicked += (s, e) =>
+                                {
+                                    using (frmAddMenu editModal = new frmAddMenu(itemId))
+                                    {
+                                        if (editModal.ShowDialog() == DialogResult.OK) LoadMenuItems();
+                                    }
+                                };
+
+                                flpMenuItemSection.Controls.Add(card);
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading menu items: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void DeleteMenuItem(int id, string itemName)
+        {
+            if (MessageBox.Show($"Are you sure you want to delete '{itemName}'?", "Delete Dish", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+            {
+                try
+                {
+                    using (SqlConnection conn = new SqlConnection(connString))
+                    {
+                        conn.Open();
+                        using (SqlCommand cmd = new SqlCommand("DELETE FROM menu_items WHERE id = @id", conn))
+                        {
+                            cmd.Parameters.AddWithValue("@id", id);
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                    LoadMenuItems();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Cannot delete item (it may be linked to past orders): " + ex.Message, "Delete Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
         }
     }

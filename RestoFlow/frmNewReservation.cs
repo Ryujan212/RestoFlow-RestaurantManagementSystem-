@@ -1,116 +1,90 @@
 ﻿using System;
-using System.Drawing;
-using System.Drawing.Drawing2D;
+using System.Data;
+using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class frmNewReservation : Form
     {
+        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+
         public frmNewReservation()
         {
             InitializeComponent();
-
             this.Load += FrmNewReservation_Load;
-            this.SizeChanged += FrmNewReservation_SizeChanged;
 
-            LoadCreatedTablesIntoComboBox();
+            btnCancel.Click += (s, e) => this.Close();
+            guna2Button1.Click += btnSaveReservation_Click;
         }
 
         private void FrmNewReservation_Load(object sender, EventArgs e)
         {
-            ApplyFormRounding();
-        }
-
-        private void FrmNewReservation_SizeChanged(object sender, EventArgs e)
-        {
-            ApplyFormRounding();
-        }
-
-        private void ApplyFormRounding()
-        {
-            if (this.Width <= 0 || this.Height <= 0) return;
-
-            int radius = 25;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(this.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(this.Width - radius, this.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, this.Height - radius, radius, radius, 90, 90);
-            path.CloseFigure();
-
-            this.Region = new Region(path);
-        }
-
-        private void LoadCreatedTablesIntoComboBox()
-        {
-            if (cmbTable != null)
+            try
             {
-                cmbTable.Items.Clear();
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    string sql = "SELECT id, 'Table ' + number + ' (' + CAST(seats AS VARCHAR) + ' seats)' AS label FROM dining_tables WHERE status = 'available' ORDER BY CAST(number AS INT) ASC";
+                    SqlDataAdapter da = new SqlDataAdapter(sql, conn);
+                    DataTable dt = new DataTable();
+                    da.Fill(dt);
 
-                foreach (var table in RestoFlow.Tables.AllTables)
-                {
-                    cmbTable.Items.Add(table.TableNumber);
-                }
-
-                if (cmbTable.Items.Count > 0)
-                {
-                    cmbTable.SelectedIndex = 0;
-                }
-                else
-                {
-                    cmbTable.Items.Add("No Tables Created Yet");
-                    cmbTable.SelectedIndex = 0;
+                    cmbTable.DisplayMember = "label";
+                    cmbTable.ValueMember = "id";
+                    cmbTable.DataSource = dt;
                 }
             }
+            catch { }
         }
 
-        // CREATE RESERVATION BUTTON CLICK
-        private void btnCreateReservation_Click(object sender, EventArgs e)
+        private void btnSaveReservation_Click(object sender, EventArgs e)
         {
-            // ========== VALIDATION ==========
-            if (string.IsNullOrWhiteSpace(txtGuestName.Text))
+            if (string.IsNullOrWhiteSpace(txtGuestName.Text) || cmbTable.SelectedValue == null)
             {
-                MessageBox.Show("Please enter the Guest Name!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtGuestName.Focus();
+                MessageBox.Show("Please enter the guest name and select an available table.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            if (cmbTable.SelectedItem == null || cmbTable.SelectedItem.ToString() == "No Tables Created Yet")
+            try
             {
-                MessageBox.Show("Please select a valid Table Number first!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                using (SqlConnection conn = new SqlConnection(connString))
+                {
+                    conn.Open();
+                    int tableId = Convert.ToInt32(cmbTable.SelectedValue);
+                    string guest = txtGuestName.Text.Trim();
+                    string time = string.IsNullOrWhiteSpace(txtReservationTime.Text) ? "7:00 PM" : txtReservationTime.Text.Trim();
+
+                    // 1. Insert Reservation
+                    string resSql = @"INSERT INTO reservations (table_id, guest_name, contact_number, party_size, reservation_time, status, reservation_date)
+                                      VALUES (@tid, @guest, @contact, @party, @time, 'Confirmed', CAST(GETDATE() AS DATE))";
+                    using (SqlCommand cmd = new SqlCommand(resSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@tid", tableId);
+                        cmd.Parameters.AddWithValue("@guest", guest);
+                        cmd.Parameters.AddWithValue("@contact", txtContactNumber.Text.Trim());
+                        cmd.Parameters.AddWithValue("@party", (int)numPartySize.Value);
+                        cmd.Parameters.AddWithValue("@time", time);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    // 2. Mark Table as Reserved
+                    string updSql = "UPDATE dining_tables SET status = 'reserved', guest_name = @guest WHERE id = @tid";
+                    using (SqlCommand cmdUpd = new SqlCommand(updSql, conn))
+                    {
+                        cmdUpd.Parameters.AddWithValue("@guest", guest);
+                        cmdUpd.Parameters.AddWithValue("@tid", tableId);
+                        cmdUpd.ExecuteNonQuery();
+                    }
+                }
+
+                this.DialogResult = DialogResult.OK;
+                this.Close();
             }
-
-            if (numPartySize.Value <= 0)
+            catch (Exception ex)
             {
-                MessageBox.Show("Please enter a valid party size/seats!", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                numPartySize.Focus();
-                return;
+                MessageBox.Show("Error saving reservation: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
-            // ========== SAVE DATA PATUNGO SA MODEL ==========
-            TableModel newTable = new TableModel
-            {
-                TableNumber = cmbTable.SelectedItem.ToString(),
-                Seats = (int)numPartySize.Value,
-                Status = "Reserved",
-                // TAMA NA KINI: Kung ano ang tinype mo sa time, isasama dito sa pag-save!
-                Time = txtReservationTime.Text.Trim()
-            };
-
-            RestoFlow.Tables.AllTables.Add(newTable);
-
-            MessageBox.Show("Reservation created successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            this.DialogResult = DialogResult.OK;
-            this.Close();
-        }
-
-        private void btnCancelReservation_Click(object sender, EventArgs e)
-        {
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
         }
     }
 }
