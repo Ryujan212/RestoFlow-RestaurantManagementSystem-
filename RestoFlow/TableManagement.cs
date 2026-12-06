@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
@@ -48,7 +49,6 @@ namespace RestoFlow
             int availW = flpTableContainer.ClientSize.Width;
             if (availW <= 200) return 150;
 
-            // Leave room for vertical scrollbar (20px) + 5 cards with 8px left/right margins (10 * 8 = 80px)
             int cardW = (availW - 22 - 80) / 5;
             return Math.Max(130, cardW);
         }
@@ -96,10 +96,24 @@ namespace RestoFlow
                 {
                     conn.Open();
 
-                    string maxQuery = "SELECT ISNULL(MAX(TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT)), 0) + 1 FROM dbo.dining_tables";
-                    using (SqlCommand maxCmd = new SqlCommand(maxQuery, conn))
+                    // Real-life restaurant logic: find the lowest available table number starting from 1 (fills gaps like Table 3 if deleted)
+                    HashSet<int> usedNumbers = new HashSet<int>();
+                    string numQuery = "SELECT TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) FROM dbo.dining_tables";
+                    using (SqlCommand numCmd = new SqlCommand(numQuery, conn))
+                    using (SqlDataReader r = numCmd.ExecuteReader())
                     {
-                        nextTableNum = Convert.ToInt32(maxCmd.ExecuteScalar());
+                        while (r.Read())
+                        {
+                            if (r[0] != DBNull.Value)
+                            {
+                                usedNumbers.Add(Convert.ToInt32(r[0]));
+                            }
+                        }
+                    }
+
+                    while (usedNumbers.Contains(nextTableNum))
+                    {
+                        nextTableNum++;
                     }
 
                     string insertQuery = @"
@@ -115,6 +129,7 @@ namespace RestoFlow
                 }
 
                 LoadTables();
+                ModalBackdropHelper.ShowToast($"Table {nextTableNum} added to the floor plan.");
             }
             catch (Exception ex)
             {
@@ -144,7 +159,6 @@ namespace RestoFlow
         private void SyncTimeBasedReservations(SqlConnection conn)
         {
             string syncSql = @"
-                -- 1. Auto-mark table as 'reserved' ONLY when reservation time is within 45 minutes from now
                 UPDATE t
                 SET t.status = 'reserved',
                     t.guest_name = r.guest_name
@@ -156,7 +170,6 @@ namespace RestoFlow
                   AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) <= 45
                   AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) >= -30;
 
-                -- 2. Auto-release 'reserved' table back to 'available' if guest is >30 mins late (No-Show)
                 UPDATE t
                 SET t.status = 'available',
                     t.guest_name = NULL
@@ -220,11 +233,9 @@ namespace RestoFlow
                             card.Width = cardW;
                             card.Margin = new Padding(8);
                             card.BindData(id, num, seats, st, waiter, guest, orderNo, _isEditingFloorPlan);
-
                             card.OnRemoveClicked += (s, tblId) => RemoveTable(tblId, num);
                             card.OnStatusChangeClicked += (s, args) => UpdateTableStatus(args.tableId, args.nextStatus);
                             card.OnCardClicked += (s, e) => OpenManageTableModal(id, num, seats, st, guest);
-
                             flpTableContainer.Controls.Add(card);
                         }
                     }
@@ -276,6 +287,7 @@ namespace RestoFlow
                         }
                     }
                     LoadTables();
+                    ModalBackdropHelper.ShowToast($"Table {tableNumber} removed from floor plan.");
                 }
                 catch (Exception ex)
                 {
@@ -355,6 +367,7 @@ AND LOWER(status) = 'confirmed'";
                 }
                 LoadTables();
                 LoadReservations();
+                ModalBackdropHelper.ShowToast($"Reservation for {guestName} removed.");
             }
             catch (Exception ex)
             {

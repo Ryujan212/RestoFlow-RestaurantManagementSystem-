@@ -86,7 +86,7 @@
             this.Controls.Add(this.lblFoodName);
             this.Controls.Add(this.pcbFoodImage);
             this.Name = "ucAdminFoodCard";
-            this.Size = new System.Drawing.Size(266, 258);
+            this.Size = new System.Drawing.Size(266, 315);
             ((System.ComponentModel.ISupportInitialize)(this.pcbFoodImage)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

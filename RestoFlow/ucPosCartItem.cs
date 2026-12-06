@@ -68,23 +68,23 @@ namespace RestoFlow
                 btnRemoveItem.Left = w - btnRemoveItem.Width - rightPad;
             }
 
-            // 2. Place price subtotal cleanly to the LEFT of the trash button
+            // 2. Wide subtotal label (84px) so ₱4,950.00 / ₱99,999.00 NEVER clips the .00
             int priceRightEdge = btnRemoveItem != null ? btnRemoveItem.Left - 4 : (w - rightPad);
             if (lblCartSubtota != null)
             {
                 lblCartSubtota.AutoSize = false;
-                lblCartSubtota.Width = 68;
+                lblCartSubtota.Width = 84;
                 lblCartSubtota.TextAlign = ContentAlignment.MiddleRight;
                 lblCartSubtota.Left = priceRightEdge - lblCartSubtota.Width;
             }
 
-            // 3. Place +, qty, - buttons to the left of the price subtotal
+            // 3. Place +, qty (34px wide for 100+ digits), and - buttons to the left of subtotal
             int subtotalLeft = lblCartSubtota != null ? lblCartSubtota.Left : priceRightEdge;
             if (btnPlus != null && lblCartQty != null && btnMinus != null)
             {
-                btnPlus.Left = subtotalLeft - btnPlus.Width - 6;
+                btnPlus.Left = subtotalLeft - btnPlus.Width - 4;
                 lblCartQty.AutoSize = false;
-                lblCartQty.Width = 22;
+                lblCartQty.Width = 34;
                 lblCartQty.TextAlign = ContentAlignment.MiddleCenter;
                 lblCartQty.Left = btnPlus.Left - lblCartQty.Width - 1;
                 btnMinus.Left = lblCartQty.Left - btnMinus.Width - 1;
@@ -103,13 +103,16 @@ namespace RestoFlow
         private void ApplyRoundedCorners(Control ctrl, int radius)
         {
             if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-            path.CloseAllFigures();
-            ctrl.Region = new Region(path);
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddArc(0, 0, radius, radius, 180, 90);
+                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+                path.CloseAllFigures();
+                ctrl.Region?.Dispose();
+                ctrl.Region = new Region(path);
+            }
         }
 
         public void SetCartItem(int id, string name, decimal unitPrice, int qty, int maxStock)

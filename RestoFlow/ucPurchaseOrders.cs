@@ -20,13 +20,17 @@ namespace RestoFlow
 
         private void UcPurchaseOrders_Load(object sender, EventArgs e)
         {
+            CardHoverHelper.AttachKpiCard(pnlInventoryValue, Color.FromArgb(251, 146, 60)); // Soft Orange
+            CardHoverHelper.AttachKpiCard(pnlItemsInStock, Color.FromArgb(52, 211, 153));   // Soft Mint Green
+            CardHoverHelper.AttachKpiCard(pnlLowStock, Color.FromArgb(251, 113, 133));      // Soft Rose
+            CardHoverHelper.AttachKpiCard(pnlWasteMonth, Color.FromArgb(96, 165, 250));     // Soft Sky Blue
+
             CardHoverHelper.AttachKpiCard(pnlOpenOrders, Color.FromArgb(251, 146, 60));     // Soft Orange
             CardHoverHelper.AttachKpiCard(pnlCommittedSpend, Color.FromArgb(96, 165, 250)); // Soft Sky Blue
             CardHoverHelper.AttachKpiCard(pnlReceivedMonth, Color.FromArgb(52, 211, 153));  // Soft Mint Green
 
             if (this.DesignMode) return;
             SetInventoryTabState(true);
-
 
             pnlSuppliersSection.Visible = false;
             btnToggleSuppliers.Text = "🚚 Suppliers";
@@ -155,28 +159,28 @@ namespace RestoFlow
                 };
                 btnSave.Click += (s, e) =>
                 {
-                    if (string.IsNullOrWhiteSpace(txtName.Text))
+                if (string.IsNullOrWhiteSpace(txtName.Text))
+                {
+                    MessageBox.Show("Please enter the supplier name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                try
+                {
+                    using (SqlConnection conn = new SqlConnection(connectionString))
                     {
-                        MessageBox.Show("Please enter the supplier name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                    try
-                    {
-                        using (SqlConnection conn = new SqlConnection(connectionString))
+                        conn.Open();
+                        if (isEdit)
                         {
-                            conn.Open();
-                            if (isEdit)
-                            {
-                                string sql = @"UPDATE suppliers 
+                            string sql = @"UPDATE suppliers 
                                                SET name = @name, contact_person = @contact, phone = @phone, address = @address, supplied_items = @supplied
                                                WHERE id = @id";
-                                using (SqlCommand cmd = new SqlCommand(sql, conn))
-                                {
-                                    cmd.Parameters.AddWithValue("@id", editSupplierId);
-                                    cmd.Parameters.AddWithValue("@name", txtName.Text.Trim());
-                                    cmd.Parameters.AddWithValue("@contact", string.IsNullOrWhiteSpace(txtContact.Text) ? (object)DBNull.Value : txtContact.Text.Trim());
-                                    cmd.Parameters.AddWithValue("@phone", string.IsNullOrWhiteSpace(txtPhone.Text) ? (object)DBNull.Value : txtPhone.Text.Trim());
-                                    cmd.Parameters.AddWithValue("@address", string.IsNullOrWhiteSpace(txtAddress.Text) ? (object)DBNull.Value : txtAddress.Text.Trim());
+                            using (SqlCommand cmd = new SqlCommand(sql, conn))
+                            {
+                                cmd.Parameters.AddWithValue("@id", editSupplierId);
+                                cmd.Parameters.AddWithValue("@name", txtName.Text.Trim());
+                                cmd.Parameters.AddWithValue("@contact", string.IsNullOrWhiteSpace(txtContact.Text) ? (object)DBNull.Value : txtContact.Text.Trim());
+                                cmd.Parameters.AddWithValue("@phone", string.IsNullOrWhiteSpace(txtPhone.Text) ? (object)DBNull.Value : txtPhone.Text.Trim());
+                                cmd.Parameters.AddWithValue("@address", string.IsNullOrWhiteSpace(txtAddress.Text) ? (object)DBNull.Value : txtAddress.Text.Trim());
                                     cmd.Parameters.AddWithValue("@supplied", string.IsNullOrWhiteSpace(txtSupplied.Text) ? (object)DBNull.Value : txtSupplied.Text.Trim());
                                     cmd.ExecuteNonQuery();
                                 }
@@ -185,8 +189,8 @@ namespace RestoFlow
                             else
                             {
                                 string sql = @"INSERT INTO suppliers (name, contact_person, phone, address, supplied_items)
-                                               VALUES (@name, @contact, @phone, @address, @supplied);
-                                               SELECT SCOPE_IDENTITY();";
+VALUES (@name, @contact, @phone, @address, @supplied);
+SELECT SCOPE_IDENTITY();";
                                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                                 {
                                     cmd.Parameters.AddWithValue("@name", txtName.Text.Trim());
@@ -697,7 +701,6 @@ FROM purchase_order_items poi JOIN ingredients i ON poi.ingredient_id = i.id WHE
         private void SetInventoryTabState(bool isPurchaseOrdersActive)
         {
             Color orange = Color.FromArgb(249, 115, 22);
-
             if (btnTabStockOnHand != null)
             {
                 btnTabStockOnHand.BorderRadius = 18;
@@ -708,7 +711,6 @@ FROM purchase_order_items poi JOIN ingredients i ON poi.ingredient_id = i.id WHE
                 btnTabStockOnHand.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
                 btnTabStockOnHand.Cursor = Cursors.Hand;
             }
-
             if (btnTabPurchaseOrders != null)
             {
                 btnTabPurchaseOrders.BorderRadius = 18;
@@ -720,7 +722,6 @@ FROM purchase_order_items poi JOIN ingredients i ON poi.ingredient_id = i.id WHE
                 btnTabPurchaseOrders.Cursor = Cursors.Hand;
             }
         }
-
         private void btnTabStockOnHand_Click(object sender, EventArgs e)
         {
             if (this.FindForm() is Form1 mainForm)

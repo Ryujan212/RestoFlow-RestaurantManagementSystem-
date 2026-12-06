@@ -34,6 +34,7 @@
             this.btnAddMenu = new Guna.UI2.WinForms.Guna2Button();
             this.btnAddCategory = new Guna.UI2.WinForms.Guna2Button();
             this.txtSearchMenu = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnManageCategory = new Guna.UI2.WinForms.Guna2Button();
             this.panel13.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -62,6 +63,7 @@
             this.panel13.AccessibleName = "";
             this.panel13.AutoScroll = true;
             this.panel13.BackColor = System.Drawing.Color.Transparent;
+            this.panel13.Controls.Add(this.btnManageCategory);
             this.panel13.Controls.Add(this.btnAddMenu);
             this.panel13.Controls.Add(this.btnAddCategory);
             this.panel13.Controls.Add(this.txtSearchMenu);
@@ -134,6 +136,24 @@
             this.txtSearchMenu.Size = new System.Drawing.Size(487, 39);
             this.txtSearchMenu.TabIndex = 6;
             // 
+            // btnManageCategory
+            // 
+            this.btnManageCategory.BorderRadius = 10;
+            this.btnManageCategory.BorderThickness = 1;
+            this.btnManageCategory.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnManageCategory.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnManageCategory.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnManageCategory.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnManageCategory.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnManageCategory.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.btnManageCategory.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnManageCategory.ForeColor = System.Drawing.Color.DarkSlateGray;
+            this.btnManageCategory.Location = new System.Drawing.Point(775, 33);
+            this.btnManageCategory.Name = "btnManageCategory";
+            this.btnManageCategory.Size = new System.Drawing.Size(213, 45);
+            this.btnManageCategory.TabIndex = 9;
+            this.btnManageCategory.Text = "✎ Manage Category";
+            // 
             // Menu
             // 
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
@@ -155,5 +175,6 @@
         private Guna.UI2.WinForms.Guna2TextBox txtSearchMenu;
         private Guna.UI2.WinForms.Guna2Button btnAddMenu;
         private Guna.UI2.WinForms.Guna2Button btnAddCategory;
+        private Guna.UI2.WinForms.Guna2Button btnManageCategory;
     }
 }

@@ -174,6 +174,12 @@
     <Compile Include="frmLogWaste.Designer.cs">
       <DependentUpon>frmLogWaste.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmManageCategories.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmManageCategories.Designer.cs">
+      <DependentUpon>frmManageCategories.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmManageTable.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -185,6 +191,12 @@
     </Compile>
     <Compile Include="frmNewReservation.Designer.cs">
       <DependentUpon>frmNewReservation.cs</DependentUpon>
+    </Compile>
+    <Compile Include="frmRenameCategory.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmRenameCategory.Designer.cs">
+      <DependentUpon>frmRenameCategory.cs</DependentUpon>
     </Compile>
     <Compile Include="GlobalHandCursor.cs" />
     <Compile Include="Kitchen.cs">
@@ -276,6 +288,12 @@
     </Compile>
     <Compile Include="ucCategoryCard.Designer.cs">
       <DependentUpon>ucCategoryCard.cs</DependentUpon>
+    </Compile>
+    <Compile Include="ucCategoryItem.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="ucCategoryItem.Designer.cs">
+      <DependentUpon>ucCategoryItem.cs</DependentUpon>
     </Compile>
     <Compile Include="ucCategoryProgressBar.cs">
       <SubType>UserControl</SubType>
@@ -370,11 +388,17 @@
     <EmbeddedResource Include="frmLogWaste.resx">
       <DependentUpon>frmLogWaste.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="frmManageCategories.resx">
+      <DependentUpon>frmManageCategories.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmManageTable.resx">
       <DependentUpon>frmManageTable.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmNewReservation.resx">
       <DependentUpon>frmNewReservation.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="frmRenameCategory.resx">
+      <DependentUpon>frmRenameCategory.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Kitchen.resx">
       <DependentUpon>Kitchen.cs</DependentUpon>
@@ -427,6 +451,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ucCategoryCard.resx">
       <DependentUpon>ucCategoryCard.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="ucCategoryItem.resx">
+      <DependentUpon>ucCategoryItem.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="ucCategoryProgressBar.resx">
       <DependentUpon>ucCategoryProgressBar.cs</DependentUpon>

@@ -63,7 +63,6 @@ namespace RestoFlow
             int availW = flpPosMenuGrid.ClientSize.Width;
             if (availW <= 200) return 150;
 
-            // Leave room for padding (16px) + scrollbar (18px) + 4 cards with 6px left/right margins (8 * 6 = 48px)
             int cardW = (availW - 16 - 18 - 48) / 4;
             return Math.Max(135, cardW);
         }
@@ -137,7 +136,7 @@ namespace RestoFlow
             if (_orderType != "Dine-in")
             {
                 SetCustomerFieldLocked(false);
-                if (btnCheckout != null) btnCheckout.Text = "Checkout & Send to Kitchen";
+                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
                 return;
             }
 
@@ -157,20 +156,20 @@ namespace RestoFlow
                     if (btnCheckout != null)
                         btnCheckout.Text = st.Equals("occupied", StringComparison.OrdinalIgnoreCase)
                             ? "Send Add-On Order"
-                            : "Seat & Checkout";
+                            : "Seat && Checkout";
                 }
                 else
                 {
                     SetCustomerFieldLocked(false);
                     txtCustomerName.Clear();
                     cmbAssignWaiter.SelectedIndex = -1;
-                    if (btnCheckout != null) btnCheckout.Text = "Checkout & Send to Kitchen";
+                    if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
                 }
             }
             else
             {
                 SetCustomerFieldLocked(false);
-                if (btnCheckout != null) btnCheckout.Text = "Checkout & Send to Kitchen";
+                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
             }
         }
 
@@ -247,7 +246,6 @@ namespace RestoFlow
                     cmbCashier.ValueMember = "id";
                     cmbCashier.DataSource = dtCashier;
 
-                    // Auto-assign & lock Cashier if logged-in account matches a Cashier
                     string loggedUser = AppSession.Instance.LoggedInUser;
                     bool matchedCashier = false;
                     foreach (DataRow r in dtCashier.Rows)
@@ -262,6 +260,7 @@ namespace RestoFlow
                     bool lockCashier = matchedCashier && !AppSession.Instance.IsAdmin;
                     cmbCashier.Enabled = !lockCashier;
                     cmbCashier.Cursor = lockCashier ? Cursors.No : Cursors.Hand;
+
                     SqlDataAdapter daWaiter = new SqlDataAdapter(
                     "SELECT id, full_name FROM dbo.users WHERE LOWER(role) = 'waiter' AND status = 'On duty' ORDER BY full_name ASC", conn);
                     DataTable dtWaiter = new DataTable();
@@ -315,7 +314,7 @@ ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC
         {
             Guna2Button btn = new Guna2Button
             {
-                Text = name,
+                Text = (name ?? "").Replace("&", "&&"),
                 AutoSize = true,
                 Height = 32,
                 BorderRadius = 16,
@@ -367,6 +366,7 @@ ORDER BY name ASC";
                             {
                                 ucAdminFoodCard card = new ucAdminFoodCard();
                                 card.Width = cardW;
+                                card.Height = 315;
                                 card.Margin = new Padding(6);
                                 card.BindPosFood(
                                 Convert.ToInt32(r["id"]),
@@ -560,7 +560,7 @@ ORDER BY name ASC";
                 cmbAssignWaiter.Visible = false;
                 SetCustomerFieldLocked(false);
                 txtCustomerName.Clear();
-                if (btnCheckout != null) btnCheckout.Text = "Checkout & Send to Kitchen";
+                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
             }
         }
         private void ValidateCashPayment()
@@ -612,9 +612,21 @@ ORDER BY name ASC";
         private void btnCheckout_Click(object sender, EventArgs e)
         {
             if (_grandTotal <= 0) return;
+            if (cmbCashier.SelectedValue == null)
+            {
+                MessageBox.Show("Please assign a Cashier before completing checkout.", "Cashier Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbCashier.Focus();
+                return;
+            }
             if (_orderType == "Dine-in" && cmbSelectTable.SelectedValue == null)
             {
                 MessageBox.Show("Please select a table for Dine-in orders.", "Table Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            if (_orderType == "Dine-in" && cmbAssignWaiter.SelectedValue == null)
+            {
+                MessageBox.Show("Please assign a Waiter for Dine-in orders before completing checkout.", "Waiter Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbAssignWaiter.Focus();
                 return;
             }
             if (_paymentMethod != "Cash" && string.IsNullOrWhiteSpace(txtRefNumber.Text))
@@ -633,6 +645,20 @@ ORDER BY name ASC";
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
+                    string recipeQtyCol = "";
+                    if (new SqlCommand("SELECT CASE WHEN OBJECT_ID('dbo.recipes', 'U') IS NOT NULL THEN 1 ELSE 0 END", conn).ExecuteScalar().ToString() == "1")
+                    {
+                        string[] candidates = { "quantity_required", "qty_required", "quantity", "qty", "amount" };
+                        foreach (string col in candidates)
+                        {
+                            object exists = new SqlCommand($"SELECT COL_LENGTH('dbo.recipes', '{col}')", conn).ExecuteScalar();
+                            if (exists != null && exists != DBNull.Value)
+                            {
+                                recipeQtyCol = col;
+                                break;
+                            }
+                        }
+                    }
                     using (SqlTransaction trans = conn.BeginTransaction())
                     {
                         try
@@ -677,25 +703,24 @@ SELECT SCOPE_IDENTITY();";
                                         cmdStock.Parameters.AddWithValue("@mid", item.MenuItemId);
                                         cmdStock.ExecuteNonQuery();
                                     }
-                                    // Auto-deduct raw ingredients based on dbo.recipes
-                                    string ingDeductSql = @"
-IF OBJECT_ID('dbo.recipes', 'U') IS NOT NULL
-BEGIN
+                                    if (!string.IsNullOrEmpty(recipeQtyCol))
+                                    {
+                                        string ingDeductSql = $@"
 UPDATE ing
 SET ing.stock_qty = CASE
-WHEN ing.stock_qty >= (rec.quantity_required * @qty)
-THEN ing.stock_qty - (rec.quantity_required * @qty)
+WHEN ing.stock_qty >= (rec.[{recipeQtyCol}] * @qty)
+THEN ing.stock_qty - (rec.[{recipeQtyCol}] * @qty)
 ELSE 0
 END
 FROM dbo.ingredients ing
 JOIN dbo.recipes rec ON rec.ingredient_id = ing.id
-WHERE rec.menu_item_id = @mid;
-END";
-                                    using (SqlCommand cmdIng = new SqlCommand(ingDeductSql, conn, trans))
-                                    {
-                                        cmdIng.Parameters.AddWithValue("@qty", item.Quantity);
-                                        cmdIng.Parameters.AddWithValue("@mid", item.MenuItemId);
-                                        cmdIng.ExecuteNonQuery();
+WHERE rec.menu_item_id = @mid;";
+                                        using (SqlCommand cmdIng = new SqlCommand(ingDeductSql, conn, trans))
+                                        {
+                                            cmdIng.Parameters.AddWithValue("@qty", item.Quantity);
+                                            cmdIng.Parameters.AddWithValue("@mid", item.MenuItemId);
+                                            cmdIng.ExecuteNonQuery();
+                                        }
                                     }
                                 }
                             }

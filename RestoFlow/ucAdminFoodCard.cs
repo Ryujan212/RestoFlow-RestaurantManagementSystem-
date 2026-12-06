@@ -19,6 +19,8 @@ namespace RestoFlow
         public ucAdminFoodCard()
         {
             InitializeComponent();
+            this.MinimumSize = Size.Empty;
+            this.MaximumSize = Size.Empty;
 
             this.Cursor = Cursors.Hand;
             this.Click += TriggerClick;
@@ -30,13 +32,13 @@ namespace RestoFlow
             this.Load += (s, e) =>
             {
                 CardHoverHelper.Attach(this);
-                ApplyRoundedCorners(this, 16);
                 ArrangeTextOnly();
+                ApplyRoundedCorners(this, 16);
             };
             this.Resize += (s, e) =>
             {
-                ApplyRoundedCorners(this, 16);
                 ArrangeTextOnly();
+                ApplyRoundedCorners(this, 16);
             };
         }
 
@@ -46,40 +48,57 @@ namespace RestoFlow
 
             int pad = 12;
             int w = this.ClientSize.Width;
+            int innerW = Math.Max(80, w - (pad * 2));
 
-            // Stretch & round food picture cleanly inside card
+            this.MinimumSize = Size.Empty;
+            this.MaximumSize = Size.Empty;
+            if (this.Height != 315)
+            {
+                this.Height = 315;
+            }
+
             if (pcbFoodImage != null)
             {
                 pcbFoodImage.Left = pad;
-                pcbFoodImage.Width = w - (pad * 2);
+                pcbFoodImage.Top = pad;
+                pcbFoodImage.Width = innerW;
+                pcbFoodImage.Height = 186;
                 pcbFoodImage.SizeMode = PictureBoxSizeMode.StretchImage;
                 ApplyRoundedCorners(pcbFoodImage, 12);
             }
 
-            // Clear any Designer MaximumSize height limit and use AutoSize so p/y/g never clip
-            lblFoodName.MaximumSize = new Size(w - (pad * 2), 0);
+            lblFoodName.MaximumSize = Size.Empty;
             lblFoodName.MinimumSize = Size.Empty;
-            lblFoodName.AutoSize = true;
-            lblFoodName.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblFoodName.AutoSize = false;
+            lblFoodName.AutoEllipsis = false;
+            lblFoodName.UseCompatibleTextRendering = true;
+            lblFoodName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblFoodName.ForeColor = Color.FromArgb(30, 28, 26);
-            lblFoodName.Left = pad;
-            lblFoodName.Top = pcbFoodImage.Bottom + 6;
+            lblFoodName.TextAlign = ContentAlignment.TopLeft;
+            lblFoodName.Location = new Point(pad, 208);
+            lblFoodName.Size = new Size(innerW, 50);
             lblFoodName.BringToFront();
 
-            // Price (Deep Emerald Green so it stands out cleanly from Red "Sold out")
+            int bottomRowTop = 276;
+
             lblFoodPrice.MaximumSize = Size.Empty;
-            lblFoodPrice.AutoSize = true;
+            lblFoodPrice.MinimumSize = Size.Empty;
+            lblFoodPrice.AutoSize = false;
             lblFoodPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             lblFoodPrice.ForeColor = Color.FromArgb(22, 101, 52);
-            lblFoodPrice.Left = pad;
-            lblFoodPrice.Top = this.ClientSize.Height - lblFoodPrice.Height - 10;
+            lblFoodPrice.TextAlign = ContentAlignment.MiddleLeft;
+            lblFoodPrice.Size = new Size(Math.Max(70, (w / 2) - pad), 24);
+            lblFoodPrice.Location = new Point(pad, bottomRowTop);
+            lblFoodPrice.BringToFront();
 
-            // Stock
             lblFoodStock.MaximumSize = Size.Empty;
-            lblFoodStock.AutoSize = true;
+            lblFoodStock.MinimumSize = Size.Empty;
+            lblFoodStock.AutoSize = false;
             lblFoodStock.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblFoodStock.Left = w - pad - lblFoodStock.Width;
-            lblFoodStock.Top = this.ClientSize.Height - lblFoodStock.Height - 11;
+            lblFoodStock.TextAlign = ContentAlignment.MiddleRight;
+            lblFoodStock.Size = new Size(Math.Max(85, (w / 2) - pad), 24);
+            lblFoodStock.Location = new Point(w - pad - lblFoodStock.Width, bottomRowTop);
+            lblFoodStock.BringToFront();
         }
 
         private void ApplyRoundedCorners(Control ctrl, int radius)

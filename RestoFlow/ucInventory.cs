@@ -28,13 +28,8 @@ namespace RestoFlow
             };
         }
 
-        private void ucInventory_Load(object sender, EventArgs e) 
+        private void ucInventory_Load(object sender, EventArgs e)
         {
-            CardHoverHelper.AttachKpiCard(pnlInventoryValue, Color.FromArgb(251, 146, 60)); // Soft Orange
-            CardHoverHelper.AttachKpiCard(pnlItemsInStock, Color.FromArgb(52, 211, 153));   // Soft Mint Green
-            CardHoverHelper.AttachKpiCard(pnlLowStock, Color.FromArgb(251, 113, 133));      // Soft Rose
-            CardHoverHelper.AttachKpiCard(pnlWasteMonth, Color.FromArgb(96, 165, 250));     // Soft Sky Blue
-
         }
 
         protected override void OnLoad(EventArgs e)
@@ -42,8 +37,13 @@ namespace RestoFlow
             base.OnLoad(e);
             if (this.DesignMode || _isInitialized) return;
             _isInitialized = true;
-            SetInventoryTabState(false);
 
+            CardHoverHelper.AttachKpiCard(pnlInventoryValue, Color.FromArgb(251, 146, 60)); // Soft Orange
+            CardHoverHelper.AttachKpiCard(pnlItemsInStock, Color.FromArgb(52, 211, 153));   // Soft Mint Green
+            CardHoverHelper.AttachKpiCard(pnlLowStock, Color.FromArgb(251, 113, 133));      // Soft Rose
+            CardHoverHelper.AttachKpiCard(pnlWasteMonth, Color.FromArgb(96, 165, 250));     // Soft Sky Blue
+
+            SetInventoryTabState(false);
 
             if (txtSearchInventory != null) txtSearchInventory.TextChanged += (s, ev) => LoadStockOnHand();
             if (cmbFilterCategory != null) cmbFilterCategory.SelectedIndexChanged += (s, ev) => LoadStockOnHand();
@@ -216,13 +216,13 @@ namespace RestoFlow
                                     r["sku"].ToString(),
                                     r["category"].ToString(),
                                     qty.ToString("0.##"),
-                                    r["unit"].ToString(),
-                                    reorder.ToString("0.##"),
-                                    status,
-                                    "Restock",
-                                    "Edit",
-                                    "Delete"
-                                );
+r["unit"].ToString(),
+reorder.ToString("0.##"),
+status,
+"Restock",
+"Edit",
+"Delete"
+);
                                 dgvStockOnHand.Rows[rowIdx].Tag = ingId;
                             }
                         }
@@ -649,11 +649,9 @@ ORDER BY w.logged_at DESC";
                 }
             }
         }
-        
-            private void SetInventoryTabState(bool isPurchaseOrdersActive)
+        private void SetInventoryTabState(bool isPurchaseOrdersActive)
         {
             Color orange = Color.FromArgb(249, 115, 22);
-
             if (btnTabStockOnHand != null)
             {
                 btnTabStockOnHand.BorderRadius = 18;
@@ -664,7 +662,6 @@ ORDER BY w.logged_at DESC";
                 btnTabStockOnHand.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
                 btnTabStockOnHand.Cursor = Cursors.Hand;
             }
-
             if (btnTabPurchaseOrders != null)
             {
                 btnTabPurchaseOrders.BorderRadius = 18;
@@ -676,6 +673,5 @@ ORDER BY w.logged_at DESC";
                 btnTabPurchaseOrders.Cursor = Cursors.Hand;
             }
         }
-
     }
 }

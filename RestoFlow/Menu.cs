@@ -16,12 +16,27 @@ namespace RestoFlow
             InitializeComponent();
             _isAdmin = isAdmin;
 
+            btnManageCategory.Visible = _isAdmin;
             btnAddCategory.Visible = _isAdmin;
             btnAddMenu.Visible = _isAdmin;
+
+            btnManageCategory.Cursor = Cursors.Hand;
+            btnAddCategory.Cursor = Cursors.Hand;
+            btnAddMenu.Cursor = Cursors.Hand;
 
             this.Load += Menu_Load;
             flpMenuItemSection.Resize += (s, e) => ResizeMenuCards();
             txtSearchMenu.TextChanged += (s, e) => LoadMenuItems();
+
+            btnManageCategory.Click += (s, e) =>
+            {
+                using (frmManageCategories manageModal = new frmManageCategories())
+                {
+                    manageModal.ShowDialog();
+                    LoadCategories();
+                    LoadMenuItems();
+                }
+            };
 
             btnAddCategory.Click += (s, e) =>
             {
@@ -57,7 +72,6 @@ namespace RestoFlow
             int availW = flpMenuItemSection.ClientSize.Width;
             if (availW <= 200) return 240;
 
-            // Leave room for vertical scrollbar (20px) + 4 cards with 8px left/right margins (8 * 16 = 64px)
             int cardW = (availW - 22 - 64) / 4;
             return Math.Max(200, cardW);
         }
@@ -109,7 +123,7 @@ namespace RestoFlow
         {
             Guna2Button btn = new Guna2Button
             {
-                Text = name,
+                Text = (name ?? "").Replace("&", "&&"),
                 AutoSize = true,
                 Height = 34,
                 BorderRadius = 17,
