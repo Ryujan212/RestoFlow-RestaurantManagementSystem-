@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -13,7 +12,6 @@ namespace RestoFlow
 {
     public partial class Form1 : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private Button currentActiveButton;
 
         private int _currentUserId;
@@ -82,7 +80,6 @@ namespace RestoFlow
                     p.EndCap = LineCap.Round;
                     p.LineJoin = LineJoin.Round;
 
-                    // Left door frame (open on right)
                     g.DrawLines(p, new PointF[]
                     {
                         new PointF(8.5f, 3.0f),
@@ -91,7 +88,6 @@ namespace RestoFlow
                         new PointF(8.5f, 15.0f)
                     });
 
-                    // Right-pointing arrow shaft + head
                     g.DrawLine(p, 7.5f, 9.0f, 15.0f, 9.0f);
                     g.DrawLines(p, new PointF[]
                     {
@@ -182,9 +178,14 @@ namespace RestoFlow
 
             bool isAdmin = _currentUserRole.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase);
             string displayName = isAdmin ? "Admin" : (string.IsNullOrWhiteSpace(_currentUserName) ? "Staff" : _currentUserName);
+            string trimmedRole = _currentUserRole?.Trim() ?? "";
+            string displayRole = string.IsNullOrWhiteSpace(trimmedRole)
+                ? "Staff"
+                : trimmedRole.Substring(0, 1).ToUpper() + trimmedRole.Substring(1).ToLower();
+
             _lblFooterAvatar.Text = isAdmin ? "A" : displayName.Substring(0, 1).ToUpper();
             _lblFooterName.Text = displayName;
-            _lblFooterRole.Text = isAdmin ? "Admin" : "Staff";
+            _lblFooterRole.Text = displayRole;
         }
 
         private void SetupSidebarTheme()
@@ -273,9 +274,32 @@ namespace RestoFlow
             pnlNotifDropdown.BorderColor = Color.FromArgb(220, 216, 212);
             pnlNotifDropdown.BorderRadius = 16;
             pnlNotifDropdown.FillColor = Color.White;
-            pnlNotifDropdown.Size = new Size(310, 185);
+            pnlNotifDropdown.Size = new Size(320, 210);
             pnlNotifDropdown.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             ApplyRoundedCorners(pnlNotifDropdown, 16);
+
+            if (!pnlNotifDropdown.Controls.ContainsKey("pnlNotifScrollBox"))
+            {
+                Panel pnlScroll = new Panel
+                {
+                    Name = "pnlNotifScrollBox",
+                    Location = new Point(16, 62),
+                    Size = new Size(288, 102),
+                    AutoScroll = true,
+                    BackColor = Color.White
+                };
+
+                lblNotifBody.Parent = pnlScroll;
+                lblNotifBody.Location = new Point(2, 2);
+                lblNotifBody.AutoSize = true;
+                lblNotifBody.MaximumSize = new Size(262, 0);
+
+                pnlNotifDropdown.Controls.Add(pnlScroll);
+
+                lblOpenInventory.Location = new Point(18, 174);
+                lblOpenInventory.BringToFront();
+            }
+
             pnlNotifDot.Size = new Size(18, 18);
             pnlNotifDot.BorderRadius = 9;
             pnlNotifDot.FillColor = Color.FromArgb(220, 38, 38);
@@ -305,12 +329,48 @@ namespace RestoFlow
                 btnInventory.PerformClick();
             };
         }
+
         private void ApplyRolePermissions(string fullName, string role)
         {
-            bool isAdmin = role.Trim().Equals("Admin", StringComparison.OrdinalIgnoreCase);
+            string r = role.Trim().ToLower();
+            bool isAdmin = (r == "admin" || r == "manager");
+            bool isCashier = (r == "cashier");
+            bool isChef = (r == "chef");
+            bool isWaiter = (r == "waiter");
+
             lblUserInitial.Text = isAdmin ? "A" : (!string.IsNullOrWhiteSpace(fullName) ? fullName.Substring(0, 1).ToUpper() : "S");
+            lblHeaderUserName.AutoSize = true;
             lblHeaderUserName.Text = isAdmin ? "Admin" : fullName;
-            // Staff only sees: Dashboard, Tables, Point of Sale, Kitchen (+ Log out)
+
+            // Auto-expand top-right user pill & shift date/bell left so long names never clip
+            Control userPill = lblHeaderUserName.Parent;
+            if (userPill != null && userPill != this)
+            {
+                int rightEdge = userPill.Right;
+                int neededW = lblHeaderUserName.Left + lblHeaderUserName.PreferredWidth + 18;
+                if (neededW > userPill.Width)
+                {
+                    int delta = neededW - userPill.Width;
+                    userPill.Width = neededW;
+                    userPill.Left = rightEdge - neededW;
+
+                    Control datePill = lblLiveDate?.Parent;
+                    if (datePill != null && datePill != userPill && datePill != this)
+                    {
+                        datePill.Left -= delta;
+                    }
+                    if (btnNotifications != null)
+                    {
+                        btnNotifications.Left -= delta;
+                    }
+                    if (pnlNotifDot != null)
+                    {
+                        pnlNotifDot.Left -= delta;
+                    }
+                }
+            }
+
+            // Admin-only modules
             btnMenu.Visible = isAdmin;
             btnTH.Visible = isAdmin;
             btnAcc.Visible = false;
@@ -319,8 +379,16 @@ namespace RestoFlow
             btnReports.Visible = isAdmin;
             btnSettings.Visible = isAdmin;
             lblOpenInventory.Visible = isAdmin;
+
+            // Role-specific operational modules
+            btnDashboard.Visible = true;
+            btnTables.Visible = isAdmin || isCashier || isWaiter || (!isChef);
+            btnPOS.Visible = isAdmin || isCashier || (!isChef && !isWaiter);
+            btnKitchen.Visible = isAdmin || isChef || isWaiter || (!isCashier);
+
             SetupSidebarTheme();
         }
+
         private void UpdateLiveHeader()
         {
             lblLiveDate.Text = DateTime.Now.ToString("ddd, MMM dd, yyyy · hh:mm:ss tt");
@@ -333,7 +401,7 @@ namespace RestoFlow
                 int alertCount = 0;
                 try
                 {
-                    using (SqlConnection conn = new SqlConnection(connString))
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
                         string sqlIng = @"

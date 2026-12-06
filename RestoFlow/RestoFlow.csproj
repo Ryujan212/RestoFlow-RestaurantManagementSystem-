@@ -114,6 +114,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AppSession.cs" />
     <Compile Include="Base44GridStyler.cs" />
     <Compile Include="CardHoverHelper.cs" />
     <Compile Include="Category.cs" />
@@ -179,17 +180,17 @@
     <Compile Include="frmLogWaste.Designer.cs">
       <DependentUpon>frmLogWaste.cs</DependentUpon>
     </Compile>
+    <Compile Include="frmManageTable.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="frmManageTable.Designer.cs">
+      <DependentUpon>frmManageTable.cs</DependentUpon>
+    </Compile>
     <Compile Include="frmNewReservation.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="frmNewReservation.Designer.cs">
       <DependentUpon>frmNewReservation.cs</DependentUpon>
-    </Compile>
-    <Compile Include="frmTableAdd.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmTableAdd.Designer.cs">
-      <DependentUpon>frmTableAdd.cs</DependentUpon>
     </Compile>
     <Compile Include="GlobalHandCursor.cs" />
     <Compile Include="Kitchen.cs">
@@ -377,11 +378,11 @@
     <EmbeddedResource Include="frmLogWaste.resx">
       <DependentUpon>frmLogWaste.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="frmManageTable.resx">
+      <DependentUpon>frmManageTable.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="frmNewReservation.resx">
       <DependentUpon>frmNewReservation.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmTableAdd.resx">
-      <DependentUpon>frmTableAdd.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Kitchen.resx">
       <DependentUpon>Kitchen.cs</DependentUpon>

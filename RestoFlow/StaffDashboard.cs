@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
@@ -8,10 +9,13 @@ namespace RestoFlow
 {
     public partial class StaffDashboard : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private string _staffName = "Staff";
+        private string _staffRole = "Staff";
+        private Timer _liveTimer;
 
+        private Label lblEyebrow;
         private Label lblGreeting;
+        private Label lblSub;
         private Label lblOpenTicketsVal;
         private Label lblReadyServeVal;
         private Label lblTablesOccVal;
@@ -24,11 +28,23 @@ namespace RestoFlow
         public StaffDashboard()
         {
             InitializeComponent();
+            _staffName = string.IsNullOrWhiteSpace(AppSession.Instance.LoggedInUser) ? "Staff" : AppSession.Instance.LoggedInUser;
+            _staffRole = string.IsNullOrWhiteSpace(AppSession.Instance.LoggedInRole) ? "Staff" : AppSession.Instance.LoggedInRole;
+
             BuildStaffStationUI();
 
             if (!this.DesignMode)
             {
-                this.Load += (s, e) => LoadStaffStationData();
+                this.Load += (s, e) =>
+                {
+                    LoadStaffStationData();
+                    _liveTimer = new Timer { Interval = 10000 };
+                    _liveTimer.Tick += (s2, e2) =>
+                    {
+                        if (this.Visible && !this.IsDisposed) LoadStaffStationData();
+                    };
+                    _liveTimer.Start();
+                };
                 this.VisibleChanged += (s, e) =>
                 {
                     if (this.Visible) LoadStaffStationData();
@@ -55,9 +71,25 @@ namespace RestoFlow
             int contentW = this.Width - 48;
             Color heroDark = Color.FromArgb(30, 21, 14);
 
-            // =========================================================
+            string r = _staffRole.Trim().ToLower();
+            bool isChef = (r == "chef");
+            bool isCashier = (r == "cashier");
+            bool isWaiter = (r == "waiter");
+
+            string stationEyebrow = isChef ? "CHEF STATION"
+                                  : isCashier ? "CASHIER STATION"
+                                  : isWaiter ? "WAITER STATION"
+                                  : "STAFF STATION";
+
+            string stationSub = isChef
+                ? "Here's your kitchen shift at a glance. Track incoming orders, manage cooking tickets and mark dishes ready."
+                : isCashier
+                ? "Here's your counter shift at a glance. Take customer orders, process payments and monitor table occupancy."
+                : isWaiter
+                ? "Here's your floor shift at a glance. Monitor table status, seat guests and serve ready dishes from the kitchen."
+                : "Here's your shift at a glance. Take orders at the counter, watch the kitchen tickets and keep tables moving.";
+
             // 1. DARK ESPRESSO HERO BANNER
-            // =========================================================
             Guna2Panel pnlHero = new Guna2Panel
             {
                 Location = new Point(24, 16),
@@ -68,9 +100,9 @@ namespace RestoFlow
             };
             this.Controls.Add(pnlHero);
 
-            Label lblEyebrow = new Label
+            lblEyebrow = new Label
             {
-                Text = "STAFF STATION",
+                Text = stationEyebrow,
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 138, 40),
                 BackColor = heroDark,
@@ -88,9 +120,9 @@ namespace RestoFlow
                 AutoSize = true
             };
 
-            Label lblSub = new Label
+            lblSub = new Label
             {
-                Text = "Here's your shift at a glance. Take orders at the counter, watch the kitchen tickets and keep tables moving.",
+                Text = stationSub,
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Color.FromArgb(205, 198, 192),
                 BackColor = heroDark,
@@ -102,25 +134,43 @@ namespace RestoFlow
             pnlHero.Controls.Add(lblGreeting);
             pnlHero.Controls.Add(lblSub);
 
-            // 3 Quick-Action Pill Buttons matching Staff's 3 operational tabs
+            // Role-based Quick Action Buttons
+            var actionSpecs = new List<(string Label, string NavBtn)>();
+            if (isChef)
+            {
+                actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
+            }
+            else if (isCashier)
+            {
+                actionSpecs.Add(("🛒  Take an order", "btnPOS"));
+                actionSpecs.Add(("▦  Table status", "btnTables"));
+            }
+            else if (isWaiter)
+            {
+                actionSpecs.Add(("▦  Table status", "btnTables"));
+                actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
+            }
+            else
+            {
+                actionSpecs.Add(("🛒  Take an order", "btnPOS"));
+                actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
+                actionSpecs.Add(("▦  Table status", "btnTables"));
+            }
+
             int btnGap = 14;
-            int btnW = (contentW - 52 - (btnGap * 2)) / 3;
+            int count = actionSpecs.Count;
+            int btnW = (contentW - 52 - (btnGap * (count - 1))) / count;
             int btnY = 120;
 
-            Guna2Button btnTakeOrder = CreateHeroActionBtn("🛒  Take an order", 26, btnY, btnW, heroDark);
-            btnTakeOrder.Click += (s, e) => NavigateSidebar("btnPOS");
+            for (int i = 0; i < count; i++)
+            {
+                string navTarget = actionSpecs[i].NavBtn;
+                Guna2Button btn = CreateHeroActionBtn(actionSpecs[i].Label, 26 + (btnW + btnGap) * i, btnY, btnW, heroDark);
+                btn.Click += (s, e) => NavigateSidebar(navTarget);
+                pnlHero.Controls.Add(btn);
+            }
 
-            Guna2Button btnKitchenTickets = CreateHeroActionBtn("🍳  Kitchen tickets", 26 + (btnW + btnGap), btnY, btnW, heroDark);
-            btnKitchenTickets.Click += (s, e) => NavigateSidebar("btnKitchen");
-
-            Guna2Button btnTableStatus = CreateHeroActionBtn("▦  Table status", 26 + (btnW + btnGap) * 2, btnY, btnW, heroDark);
-            btnTableStatus.Click += (s, e) => NavigateSidebar("btnTables");
-
-            pnlHero.Controls.AddRange(new Control[] { btnTakeOrder, btnKitchenTickets, btnTableStatus });
-
-            // =========================================================
-            // 2. FOUR KPI CARDS ROW (Pastel Top Fade + 3D Hover Lift)
-            // =========================================================
+            // 2. FOUR KPI CARDS ROW
             int kpiY = pnlHero.Bottom + 18;
             int kpiGap = 14;
             int kpiW = (contentW - (kpiGap * 3)) / 4;
@@ -133,15 +183,12 @@ namespace RestoFlow
 
             this.Controls.AddRange(new Control[] { pnlOpen, pnlReady, pnlOcc, pnlServed });
 
-            // =========================================================
             // 3. BOTTOM SECTION: LIVE TICKETS (LEFT) & TABLE STATUS (RIGHT)
-            // =========================================================
             int bottomY = kpiY + kpiH + 18;
             int bottomH = 380;
             int rightW = 310;
             int leftW = contentW - rightW - 16;
 
-            // Left Card: Live Tickets
             Guna2Panel pnlTicketsCard = new Guna2Panel
             {
                 Location = new Point(24, bottomY),
@@ -171,7 +218,8 @@ namespace RestoFlow
                 BackColor = Color.White,
                 Location = new Point(leftW - 105, 18),
                 AutoSize = true,
-                Cursor = Cursors.Hand
+                Cursor = Cursors.Hand,
+                Visible = !isCashier
             };
             lblOpenKitchen.MouseEnter += (s, e) => lblOpenKitchen.Font = new Font(lblOpenKitchen.Font, FontStyle.Bold | FontStyle.Underline);
             lblOpenKitchen.MouseLeave += (s, e) => lblOpenKitchen.Font = new Font(lblOpenKitchen.Font, FontStyle.Bold);
@@ -191,7 +239,6 @@ namespace RestoFlow
             pnlTicketsCard.Controls.Add(lblOpenKitchen);
             pnlTicketsCard.Controls.Add(flpLiveTickets);
 
-            // Right Card: Table Status
             Guna2Panel pnlTableCard = new Guna2Panel
             {
                 Location = new Point(24 + leftW + 16, bottomY),
@@ -202,7 +249,6 @@ namespace RestoFlow
                 FillColor = Color.White,
                 BackColor = Color.FromArgb(248, 246, 243)
             };
-
             Label lblTableTitle = new Label
             {
                 Text = "Table status",
@@ -212,7 +258,6 @@ namespace RestoFlow
                 Location = new Point(20, 16),
                 AutoSize = true
             };
-
             lblTotalTablesCount = new Label
             {
                 Text = "0 tables",
@@ -222,7 +267,6 @@ namespace RestoFlow
                 Location = new Point(rightW - 72, 19),
                 AutoSize = true
             };
-
             flpStaffTables = new FlowLayoutPanel
             {
                 Location = new Point(16, 48),
@@ -230,15 +274,14 @@ namespace RestoFlow
                 AutoScroll = true,
                 BackColor = Color.White
             };
-
-            // Colored Legend matching Base44 (Green Available, Amber Occupied, Blue Reserved)
             pnlLegendRow = new FlowLayoutPanel
             {
                 Location = new Point(18, 232),
                 Size = new Size(rightW - 36, 28),
                 BackColor = Color.White,
                 WrapContents = false
-            }; AddLegendDot(pnlLegendRow, Color.FromArgb(34, 197, 94), "Available");
+            };
+            AddLegendDot(pnlLegendRow, Color.FromArgb(34, 197, 94), "Available");
             AddLegendDot(pnlLegendRow, Color.FromArgb(245, 158, 11), "Occupied");
             AddLegendDot(pnlLegendRow, Color.FromArgb(59, 130, 246), "Reserved");
             pnlTableCard.Controls.Add(lblTableTitle);
@@ -340,18 +383,50 @@ namespace RestoFlow
             Form mainForm = this.FindForm();
             if (mainForm == null) return;
             Control[] found = mainForm.Controls.Find(buttonName, true);
-            if (found.Length > 0 && found.GetValue(0) is Button btn)
+            if (found.Length > 0 && found[0] is Button btn && btn.Visible)
             {
                 btn.PerformClick();
+            }
+        }
+        private void MarkOrderAsServed(int orderId)
+        {
+            try
+            {
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                {
+                    conn.Open();
+                    using (SqlCommand cmd = new SqlCommand("UPDATE orders SET status = 'served' WHERE id = @id", conn))
+                    {
+                        cmd.Parameters.AddWithValue("@id", orderId);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                LoadStaffStationData();
+                ToastNotification.Show(this, $"Order #{orderId} marked as served!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error marking order served: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
         public void LoadStaffStationData()
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
+                    string syncSql = @"
+UPDATE t
+SET t.status = 'reserved', t.guest_name = r.guest_name
+FROM dbo.dining_tables t
+JOIN dbo.reservations r ON r.table_id = t.id
+WHERE LOWER(t.status) = 'available'
+AND CAST(r.reservation_date AS DATE) = CAST(GETDATE() AS DATE)
+AND LOWER(r.status) = 'confirmed'
+AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) <= 45
+AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) >= -30;";
+                    new SqlCommand(syncSql, conn).ExecuteNonQuery();
                     string kpiSql = @"
 SELECT
 SUM(CASE WHEN LOWER(status) IN ('new', 'preparing') THEN 1 ELSE 0 END) AS open_cnt,
@@ -387,6 +462,7 @@ FROM dining_tables";
                     string ticketSql = @"
 SELECT TOP 15
 o.id,
+LOWER(o.status) AS order_status,
 CASE
 WHEN t.number IS NULL THEN 'Takeout'
 WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
@@ -402,7 +478,7 @@ CASE WHEN EXISTS (SELECT 1 FROM payments p WHERE p.order_id = o.id) THEN 1 ELSE 
 FROM orders o
 LEFT JOIN dining_tables t ON o.table_id = t.id
 WHERE LOWER(o.status) IN ('new', 'preparing', 'ready')
-ORDER BY o.id DESC";
+ORDER BY CASE WHEN LOWER(o.status) = 'ready' THEN 0 ELSE 1 END, o.id DESC";
                     int ticketCount = 0;
                     using (SqlCommand cmdTk = new SqlCommand(ticketSql, conn))
                     using (SqlDataReader r = cmdTk.ExecuteReader())
@@ -411,14 +487,16 @@ ORDER BY o.id DESC";
                         {
                             ticketCount++;
                             int oid = Convert.ToInt32(r["id"]);
+                            string ordStatus = r["order_status"].ToString();
                             string tbl = r["tbl_name"].ToString();
                             string summary = r["items_summary"].ToString();
                             int mins = r["mins_ago"] != DBNull.Value ? Math.Max(0, Convert.ToInt32(r["mins_ago"])) : 0;
                             bool isPaid = Convert.ToInt32(r["is_paid"]) == 1;
+                            bool isReady = (ordStatus == "ready");
                             Panel row = new Panel
                             {
                                 Size = new Size(flpLiveTickets.ClientSize.Width - 10, 56),
-                                BackColor = Color.White,
+                                BackColor = isReady ? Color.FromArgb(240, 253, 244) : Color.White,
                                 Margin = new Padding(0, 0, 0, 2)
                             };
                             Label lblHead = new Label
@@ -426,7 +504,8 @@ ORDER BY o.id DESC";
                                 Text = $"#{oid} · {tbl}",
                                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                                 ForeColor = Color.FromArgb(30, 28, 26),
-                                Location = new Point(4, 6),
+                                BackColor = row.BackColor,
+                                Location = new Point(6, 6),
                                 AutoSize = true
                             };
                             Label lblItems = new Label
@@ -434,8 +513,9 @@ ORDER BY o.id DESC";
                                 Text = summary,
                                 Font = new Font("Segoe UI", 8.5F),
                                 ForeColor = Color.DimGray,
-                                Location = new Point(4, 28),
-                                Size = new Size(row.Width - 156, 20),
+                                BackColor = row.BackColor,
+                                Location = new Point(6, 28),
+                                Size = new Size(row.Width - (isReady ? 225 : 156), 20),
                                 AutoEllipsis = true
                             };
                             Label lblTime = new Label
@@ -443,15 +523,32 @@ ORDER BY o.id DESC";
                                 Text = $"{mins} min",
                                 Font = new Font("Segoe UI", 8.5F),
                                 ForeColor = Color.Gray,
-                                Location = new Point(row.Width - 140, 16),
-                                Size = new Size(64, 20),
+                                BackColor = row.BackColor,
+                                Location = new Point(row.Width - (isReady ? 215 : 140), 16),
+                                Size = new Size(58, 20),
                                 TextAlign = ContentAlignment.MiddleRight
                             };
+                            if (isReady)
+                            {
+                                Guna2Button btnServeNow = new Guna2Button
+                                {
+                                    Text = "Serve ✓",
+                                    Location = new Point(row.Width - 150, 14),
+                                    Size = new Size(76, 26),
+                                    BorderRadius = 8,
+                                    FillColor = Color.FromArgb(22, 163, 74),
+                                    ForeColor = Color.White,
+                                    Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+                                    Cursor = Cursors.Hand
+                                };
+                                btnServeNow.Click += (s, e) => MarkOrderAsServed(oid);
+                                row.Controls.Add(btnServeNow);
+                            }
                             Guna2Button badgePaid = new Guna2Button
                             {
                                 Text = isPaid ? "Paid" : "Unpaid",
-                                Location = new Point(row.Width - 70, 14),
-                                Size = new Size(64, 24),
+                                Location = new Point(row.Width - 68, 14),
+                                Size = new Size(62, 26),
                                 BorderRadius = 8,
                                 FillColor = isPaid ? Color.FromArgb(220, 252, 231) : Color.FromArgb(254, 243, 199),
                                 ForeColor = isPaid ? Color.FromArgb(22, 101, 52) : Color.FromArgb(146, 64, 14),
@@ -505,7 +602,6 @@ ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC
                         }
                     }
                     lblTotalTablesCount.Text = $"{tblCount} {(tblCount == 1 ? "table" : "tables")}";
-                    // Position colored legend right below the table tiles
                     int rowsNeeded = Math.Max(1, (int)Math.Ceiling(tblCount / 3.0));
                     int tilesH = Math.Min(240, rowsNeeded * 64 + 10);
                     flpStaffTables.Height = tilesH;

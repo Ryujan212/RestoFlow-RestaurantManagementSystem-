@@ -6,7 +6,6 @@ namespace RestoFlow
 {
     public partial class LoginPage : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private bool _isLoggingIn = false;
 
         public LoginPage()
@@ -40,13 +39,19 @@ namespace RestoFlow
                 return;
             }
 
-            // 2. Check Database Users Table
+            // 2. Check Database using Singleton Connection
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
-                    string sql = "SELECT id, full_name, role FROM users WHERE username = @user AND password_hash = @pass";
+                    string sql = @"
+                        SELECT TOP 1 id, full_name, role FROM (
+                            SELECT id, full_name, role FROM dbo.registered_accounts WHERE username = @user AND password_hash = @pass
+                            UNION ALL
+                            SELECT id, full_name, role FROM dbo.users WHERE username = @user AND password_hash = @pass
+                        ) AS combined_accounts";
+
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@user", user);
@@ -78,6 +83,11 @@ namespace RestoFlow
         private void OpenMainApp(int userId, string fullName, string role)
         {
             _isLoggingIn = true;
+
+            // Store logged-in user and refresh restaurant settings in the Singleton instance
+            AppSession.Instance.SetCurrentUser(fullName, role, userId);
+            AppSession.Instance.RefreshSettings();
+
             Form1 mainForm = new Form1(userId, fullName, role);
             mainForm.FormClosed += (s, e) => this.Close();
             this.Hide();

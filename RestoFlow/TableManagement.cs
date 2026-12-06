@@ -13,6 +13,7 @@ namespace RestoFlow
         private string _statusFilter = "all";
         private bool _isEditingFloorPlan = false;
         private bool _isAdmin = true;
+        private Timer _reservationSyncTimer;
 
         public TableManagement(bool isAdmin = true)
         {
@@ -20,6 +21,18 @@ namespace RestoFlow
             _isAdmin = isAdmin;
             this.Load += TableManagement_Load;
             WireUpEvents();
+
+            // Auto-check every 30 seconds if a reservation is within 45 mins to lock the table
+            _reservationSyncTimer = new Timer { Interval = 30000 };
+            _reservationSyncTimer.Tick += (s, e) =>
+            {
+                if (this.Visible && !this.IsDisposed)
+                {
+                    LoadTables();
+                    LoadReservations();
+                }
+            };
+            _reservationSyncTimer.Start();
         }
 
         private void TableManagement_Load(object sender, EventArgs e)
@@ -61,7 +74,7 @@ namespace RestoFlow
                 {
                     conn.Open();
 
-                    string maxQuery = "SELECT ISNULL(MAX(CAST(number AS INT)), 0) + 1 FROM dbo.dining_tables";
+                    string maxQuery = "SELECT ISNULL(MAX(TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT)), 0) + 1 FROM dbo.dining_tables";
                     using (SqlCommand maxCmd = new SqlCommand(maxQuery, conn))
                     {
                         nextTableNum = Convert.ToInt32(maxCmd.ExecuteScalar());
@@ -106,6 +119,38 @@ namespace RestoFlow
             }
         }
 
+        private void SyncTimeBasedReservations(SqlConnection conn)
+        {
+            string syncSql = @"
+                -- 1. Auto-mark table as 'reserved' ONLY when reservation time is within 45 minutes from now
+                UPDATE t
+                SET t.status = 'reserved',
+                    t.guest_name = r.guest_name
+                FROM dbo.dining_tables t
+                JOIN dbo.reservations r ON r.table_id = t.id
+                WHERE LOWER(t.status) = 'available'
+                  AND CAST(r.reservation_date AS DATE) = CAST(GETDATE() AS DATE)
+                  AND LOWER(r.status) = 'confirmed'
+                  AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) <= 45
+                  AND DATEDIFF(MINUTE, GETDATE(), r.reserved_for) >= -30;
+
+                -- 2. Auto-release 'reserved' table back to 'available' if guest is >30 mins late (No-Show)
+                UPDATE t
+                SET t.status = 'available',
+                    t.guest_name = NULL
+                FROM dbo.dining_tables t
+                JOIN dbo.reservations r ON r.table_id = t.id
+                WHERE LOWER(t.status) = 'reserved'
+                  AND CAST(r.reservation_date AS DATE) = CAST(GETDATE() AS DATE)
+                  AND LOWER(r.status) = 'confirmed'
+                  AND DATEDIFF(MINUTE, r.reserved_for, GETDATE()) > 30;";
+
+            using (SqlCommand cmd = new SqlCommand(syncSql, conn))
+            {
+                cmd.ExecuteNonQuery();
+            }
+        }
+
         public void LoadTables()
         {
             flpTableContainer.Controls.Clear();
@@ -116,13 +161,15 @@ namespace RestoFlow
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
                     conn.Open();
+                    SyncTimeBasedReservations(conn);
+
                     string query = @"
                         SELECT t.id, t.number, t.seats, t.status, ISNULL(t.guest_name, '') AS guest_name,
                                ISNULL(u.full_name, '') AS waiter_name,
                                (SELECT TOP 1 CAST(o.id AS VARCHAR) FROM orders o WHERE o.table_id = t.id AND o.status <> 'cancelled' ORDER BY o.id DESC) AS last_order
                         FROM dining_tables t
                         LEFT JOIN users u ON t.waiter_id = u.id
-                        ORDER BY CAST(t.number AS INT) ASC";
+                        ORDER BY TRY_CAST(REPLACE(CAST(t.number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, t.number ASC";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     using (SqlDataReader r = cmd.ExecuteReader())
@@ -151,6 +198,7 @@ namespace RestoFlow
 
                             card.OnRemoveClicked += (s, tblId) => RemoveTable(tblId, num);
                             card.OnStatusChangeClicked += (s, args) => UpdateTableStatus(args.tableId, args.nextStatus);
+                            card.OnCardClicked += (s, e) => OpenManageTableModal(id, num, seats, st, guest);
 
                             flpTableContainer.Controls.Add(card);
                         }
@@ -174,6 +222,17 @@ namespace RestoFlow
             }
         }
 
+        private void OpenManageTableModal(int tableId, string tableNumber, int seats, string status, string guestName)
+        {
+            using (frmManageTable dlg = new frmManageTable(tableId, tableNumber, seats, status, guestName))
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    LoadTables();
+                    LoadReservations();
+                }
+            }
+        }
         private void RemoveTable(int tableId, string tableNumber)
         {
             if (!_isAdmin) return;
@@ -198,7 +257,6 @@ namespace RestoFlow
                 }
             }
         }
-
         private void UpdateTableStatus(int tableId, string nextStatus)
         {
             try
@@ -207,22 +265,20 @@ namespace RestoFlow
                 {
                     conn.Open();
                     string sql = nextStatus == "available"
-                        ? "UPDATE dining_tables SET status = 'available', waiter_id = NULL, guest_name = NULL WHERE id = @id"
-                        : "UPDATE dining_tables SET status = @st WHERE id = @id";
-
+                    ? "UPDATE dining_tables SET status = 'available', waiter_id = NULL, guest_name = NULL WHERE id = @id"
+                    : "UPDATE dining_tables SET status = @st WHERE id = @id";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@st", nextStatus);
                         cmd.Parameters.AddWithValue("@id", tableId);
                         cmd.ExecuteNonQuery();
                     }
-
                     if (nextStatus == "occupied")
                     {
-                        string resSql = @"DELETE FROM reservations 
-                                          WHERE table_id = @id 
-                                            AND CAST(reservation_date AS DATE) = CAST(GETDATE() AS DATE) 
-                                            AND LOWER(status) = 'confirmed'";
+                        string resSql = @"DELETE FROM reservations
+WHERE table_id = @id
+AND CAST(reservation_date AS DATE) = CAST(GETDATE() AS DATE)
+AND LOWER(status) = 'confirmed'";
                         using (SqlCommand cmdRes = new SqlCommand(resSql, conn))
                         {
                             cmdRes.Parameters.AddWithValue("@id", tableId);
@@ -240,87 +296,12 @@ namespace RestoFlow
         }
         private void ShowNewReservationModal()
         {
-            using (Form dlg = new Form())
+            using (frmNewReservation dlg = new frmNewReservation())
             {
-                dlg.Text = "New Reservation";
-                dlg.Size = new Size(380, 360);
                 dlg.StartPosition = FormStartPosition.CenterParent;
-                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
-                dlg.MaximizeBox = false;
-                dlg.MinimizeBox = false;
-                dlg.BackColor = Color.White;
-                Label lblTitle = new Label { Text = "New Reservation", Font = new Font("Segoe UI", 12, FontStyle.Bold), Location = new Point(20, 15), AutoSize = true };
-                Guna2TextBox txtGuest = new Guna2TextBox { PlaceholderText = "Guest Name", Location = new Point(20, 55), Size = new Size(325, 36), BorderRadius = 8 };
-                Guna2ComboBox cmbTbl = new Guna2ComboBox { Location = new Point(20, 102), Size = new Size(325, 36), BorderRadius = 8 };
-                Guna2NumericUpDown numPax = new Guna2NumericUpDown { Location = new Point(20, 149), Size = new Size(155, 36), BorderRadius = 8, Minimum = 1, Maximum = 20, Value = 2 };
-                Guna2TextBox txtTime = new Guna2TextBox { PlaceholderText = "Time (e.g. 7:00 PM)", Text = "7:00 PM", Location = new Point(190, 149), Size = new Size(155, 36), BorderRadius = 8 };
-                try
-                {
-                    using (SqlConnection conn = new SqlConnection(connString))
-                    {
-                        conn.Open();
-                        SqlDataAdapter da = new SqlDataAdapter("SELECT id, 'Table ' + CAST(number AS VARCHAR) + ' (' + CAST(seats AS VARCHAR) + ' seats)' AS lbl FROM dining_tables WHERE status = 'available' ORDER BY CAST(number AS INT)", conn);
-                        DataTable dt = new DataTable();
-                        da.Fill(dt);
-                        cmbTbl.DisplayMember = "lbl";
-                        cmbTbl.ValueMember = "id";
-                        cmbTbl.DataSource = dt;
-                    }
-                }
-                catch { }
-                Guna2Button btnCancel = new Guna2Button { Text = "Cancel", Location = new Point(160, 265), Size = new Size(85, 36), BorderRadius = 8, FillColor = Color.White, ForeColor = Color.Black, BorderThickness = 1, BorderColor = Color.Gainsboro };
-                Guna2Button btnSave = new Guna2Button { Text = "Book", Location = new Point(255, 265), Size = new Size(90, 36), BorderRadius = 8, FillColor = Color.FromArgb(249, 115, 22), ForeColor = Color.White, Font = new Font("Segoe UI", 9, FontStyle.Bold) };
-                btnCancel.Click += (s, e) => dlg.Close();
-                btnSave.Click += (s, e) =>
-                {
-                    if (string.IsNullOrWhiteSpace(txtGuest.Text))
-                    {
-                        MessageBox.Show("Please enter guest name.", "Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-                    DateTime resFor = DateTime.TryParse($"{DateTime.Today:yyyy-MM-dd} {txtTime.Text.Trim()}", out DateTime parsedDt)
-                    ? parsedDt
-                    : DateTime.Now;
-                    try
-                    {
-                        using (SqlConnection conn = new SqlConnection(connString))
-                        {
-                            conn.Open();
-                            string sql = @"INSERT INTO reservations (table_id, guest_name, party_size, reservation_date, reservation_time, reserved_for, status)
-VALUES (@tid, @guest, @pax, CAST(GETDATE() AS DATE), @time, @resFor, 'confirmed')";
-                            using (SqlCommand cmd = new SqlCommand(sql, conn))
-                            {
-                                cmd.Parameters.AddWithValue("@tid", cmbTbl.SelectedValue ?? (object)DBNull.Value);
-                                cmd.Parameters.AddWithValue("@guest", txtGuest.Text.Trim());
-                                cmd.Parameters.AddWithValue("@pax", (int)numPax.Value);
-                                cmd.Parameters.AddWithValue("@time", txtTime.Text.Trim());
-                                cmd.Parameters.AddWithValue("@resFor", resFor);
-                                cmd.ExecuteNonQuery();
-                            }
-                            if (cmbTbl.SelectedValue != null)
-                            {
-                                using (SqlCommand cmdUpd = new SqlCommand("UPDATE dining_tables SET status = 'reserved', guest_name = @guest WHERE id = @tid", conn))
-                                {
-                                    cmdUpd.Parameters.AddWithValue("@guest", txtGuest.Text.Trim());
-                                    cmdUpd.Parameters.AddWithValue("@tid", Convert.ToInt32(cmbTbl.SelectedValue));
-                                    cmdUpd.ExecuteNonQuery();
-                                }
-                            }
-                        }
-                        dlg.DialogResult = DialogResult.OK;
-                        dlg.Close();
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Error saving reservation: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-                };
-                dlg.Controls.AddRange(new Control[] { lblTitle, txtGuest, cmbTbl, numPax, txtTime, btnCancel, btnSave });
-                if (dlg.ShowDialog(this) == DialogResult.OK)
-                {
-                    LoadTables();
-                    LoadReservations();
-                }
+                dlg.ShowDialog(this);
+                LoadTables();
+                LoadReservations();
             }
         }
         private void DeleteReservation(int resId, int? tableId, string guestName)
@@ -372,7 +353,7 @@ FROM reservations r
 LEFT JOIN dining_tables t ON r.table_id = t.id
 WHERE CAST(r.reservation_date AS DATE) = CAST(GETDATE() AS DATE)
 AND LOWER(r.status) = 'confirmed'
-ORDER BY r.reservation_time ASC";
+ORDER BY r.reserved_for ASC, r.reservation_time ASC";
                     using (SqlCommand cmd = new SqlCommand(query, conn))
                     using (SqlDataReader r = cmd.ExecuteReader())
                     {

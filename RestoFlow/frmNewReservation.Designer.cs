@@ -41,7 +41,7 @@
             this.cmbTable = new Guna.UI2.WinForms.Guna2ComboBox();
             this.txtReservationTime = new Guna.UI2.WinForms.Guna2TextBox();
             this.btnCancel = new Guna.UI2.WinForms.Guna2Button();
-            this.guna2Button1 = new Guna.UI2.WinForms.Guna2Button();
+            this.btnSaveReservation = new Guna.UI2.WinForms.Guna2Button();
             ((System.ComponentModel.ISupportInitialize)(this.numPartySize)).BeginInit();
             this.SuspendLayout();
             // 
@@ -101,7 +101,6 @@
             this.label6.Size = new System.Drawing.Size(77, 20);
             this.label6.TabIndex = 9;
             this.label6.Text = "Party size";
-           
             // 
             // txtGuestName
             // 
@@ -226,21 +225,21 @@
             this.btnCancel.TabIndex = 16;
             this.btnCancel.Text = "Cancel";
             // 
-            // guna2Button1
+            // btnSaveReservation
             // 
-            this.guna2Button1.BorderRadius = 10;
-            this.guna2Button1.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.guna2Button1.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.guna2Button1.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.guna2Button1.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.guna2Button1.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
-            this.guna2Button1.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.guna2Button1.ForeColor = System.Drawing.Color.White;
-            this.guna2Button1.Location = new System.Drawing.Point(321, 375);
-            this.guna2Button1.Name = "guna2Button1";
-            this.guna2Button1.Size = new System.Drawing.Size(180, 45);
-            this.guna2Button1.TabIndex = 17;
-            this.guna2Button1.Text = "Save Reservation";
+            this.btnSaveReservation.BorderRadius = 10;
+            this.btnSaveReservation.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveReservation.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveReservation.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSaveReservation.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSaveReservation.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnSaveReservation.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnSaveReservation.ForeColor = System.Drawing.Color.White;
+            this.btnSaveReservation.Location = new System.Drawing.Point(321, 375);
+            this.btnSaveReservation.Name = "btnSaveReservation";
+            this.btnSaveReservation.Size = new System.Drawing.Size(180, 45);
+            this.btnSaveReservation.TabIndex = 17;
+            this.btnSaveReservation.Text = "Save Reservation";
             // 
             // frmNewReservation
             // 
@@ -248,7 +247,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
             this.ClientSize = new System.Drawing.Size(544, 443);
-            this.Controls.Add(this.guna2Button1);
+            this.Controls.Add(this.btnSaveReservation);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.txtReservationTime);
             this.Controls.Add(this.cmbTable);
@@ -287,6 +286,6 @@
         private Guna.UI2.WinForms.Guna2ComboBox cmbTable;
         private Guna.UI2.WinForms.Guna2TextBox txtReservationTime;
         private Guna.UI2.WinForms.Guna2Button btnCancel;
-        private Guna.UI2.WinForms.Guna2Button guna2Button1;
+        private Guna.UI2.WinForms.Guna2Button btnSaveReservation;
     }
 }

@@ -1,20 +1,25 @@
-﻿using System;
+﻿using Guna.UI2.WinForms;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Drawing;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class Kitchen : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private Timer _refreshTimer;
         private DataTable _dtChefs = new DataTable();
+
+        private Label _lblUnservedBadge;
+        private Guna2Button _btnViewServed;
 
         public Kitchen()
         {
             InitializeComponent();
+            BuildDishStatusBar();
             this.Load += Kitchen_Load;
             this.VisibleChanged += (s, e) =>
             {
@@ -22,6 +27,55 @@ namespace RestoFlow
                 {
                     LoadOnDutyChefs();
                     LoadKitchenBoard();
+                }
+            };
+        }
+
+        private void BuildDishStatusBar()
+        {
+            if (lblOnDutyChefs == null || lblOnDutyChefs.Parent == null) return;
+
+            Control headerParent = lblOnDutyChefs.Parent;
+
+            _btnViewServed = new Guna2Button
+            {
+                Text = "✓ Served Today (0)",
+                Size = new Size(165, 32),
+                BorderRadius = 16,
+                FillColor = Color.FromArgb(220, 252, 231),
+                ForeColor = Color.FromArgb(21, 128, 61),
+                BorderThickness = 1,
+                BorderColor = Color.FromArgb(134, 239, 172),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            _btnViewServed.Location = new Point(headerParent.ClientSize.Width - _btnViewServed.Width - 20, Math.Max(8, lblOnDutyChefs.Top - 6));
+            _btnViewServed.Click += (s, e) => ShowServedDishesModal();
+
+            _lblUnservedBadge = new Label
+            {
+                Text = "Unserved dishes: 0",
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(194, 65, 12),
+                BackColor = Color.FromArgb(255, 247, 237),
+                AutoSize = true,
+                Padding = new Padding(10, 6, 10, 6),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+            _lblUnservedBadge.Location = new Point(_btnViewServed.Left - _lblUnservedBadge.Width - 10, _btnViewServed.Top + 1);
+
+            headerParent.Controls.Add(_btnViewServed);
+            headerParent.Controls.Add(_lblUnservedBadge);
+            _btnViewServed.BringToFront();
+            _lblUnservedBadge.BringToFront();
+
+            headerParent.Resize += (s, e) =>
+            {
+                if (_btnViewServed != null && _lblUnservedBadge != null)
+                {
+                    _btnViewServed.Left = headerParent.ClientSize.Width - _btnViewServed.Width - 20;
+                    _lblUnservedBadge.Left = _btnViewServed.Left - _lblUnservedBadge.Width - 10;
                 }
             };
         }
@@ -53,10 +107,9 @@ namespace RestoFlow
             _dtChefs.Clear();
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
-                    // Load all On duty staff so the dropdown is never empty
                     string query = "SELECT id, full_name FROM users WHERE LOWER(role) = 'chef' AND status = 'On duty' ORDER BY full_name ASC";
 
                     SqlDataAdapter da = new SqlDataAdapter(query, conn);
@@ -73,6 +126,19 @@ namespace RestoFlow
             catch { }
         }
 
+        private int GetLoggedInChefId()
+        {
+            string loggedUser = AppSession.Instance.LoggedInUser;
+            foreach (DataRow cr in _dtChefs.Rows)
+            {
+                if (cr["full_name"].ToString().Trim().Equals(loggedUser, StringComparison.OrdinalIgnoreCase))
+                {
+                    return Convert.ToInt32(cr["id"]);
+                }
+            }
+            return 0;
+        }
+
         public void LoadKitchenBoard()
         {
             flpNewOrders.Controls.Clear();
@@ -80,10 +146,11 @@ namespace RestoFlow
             flpReadyOrders.Controls.Clear();
 
             int newCount = 0, prepCount = 0, readyCount = 0;
+            int loggedInChefId = GetLoggedInChefId();
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string query = @"
@@ -109,7 +176,7 @@ namespace RestoFlow
                         LEFT JOIN dining_tables t ON o.table_id = t.id
                         LEFT JOIN users w ON o.waiter_id = w.id
                         LEFT JOIN users ch ON o.chef_id = ch.id
-                        WHERE o.status IN ('new', 'preparing', 'ready')
+                        WHERE LOWER(o.status) IN ('new', 'preparing', 'ready')
                         ORDER BY o.id ASC";
 
                     using (SqlCommand cmd = new SqlCommand(query, conn))
@@ -121,6 +188,14 @@ namespace RestoFlow
                             string status = r["status"].ToString().Trim().ToLower();
                             DateTime createdAt = Convert.ToDateTime(r["created_at"]);
                             int chefId = r["chef_id"] != DBNull.Value ? Convert.ToInt32(r["chef_id"]) : 0;
+                            string chefName = r["chef_name"].ToString();
+
+                            // Auto-assign logged-in Chef to unassigned tickets
+                            if (chefId == 0 && loggedInChefId > 0)
+                            {
+                                chefId = loggedInChefId;
+                                chefName = AppSession.Instance.LoggedInUser;
+                            }
 
                             ucKitchenOrderCard card = new ucKitchenOrderCard();
                             card.Width = Math.Max(340, flpNewOrders.ClientSize.Width - 18);
@@ -133,8 +208,19 @@ namespace RestoFlow
                                 status,
                                 _dtChefs,
                                 chefId,
-                                r["chef_name"].ToString()
+                                chefName
                             );
+
+                            // Lock chef selector if a Chef account (non-Admin) is logged in
+                            if (loggedInChefId > 0 && !AppSession.Instance.IsAdmin)
+                            {
+                                foreach (Control inner in card.Controls)
+                                {
+                                    if (inner is ComboBox || inner is Guna2ComboBox)
+                                        inner.Enabled = false;
+                                }
+                            }
+
                             card.Margin = new Padding(6, 6, 6, 10);
                             card.OnActionClicked += (s, e) => AdvanceOrderStatus(card);
 
@@ -143,8 +229,25 @@ namespace RestoFlow
                             else if (status == "ready") { flpReadyOrders.Controls.Add(card); readyCount++; }
                         }
                     }
-                }
 
+                    int unservedDishQty = Convert.ToInt32(new SqlCommand(@"
+                        SELECT ISNULL(SUM(oi.quantity), 0)
+                        FROM order_items oi
+                        JOIN orders o ON oi.order_id = o.id
+WHERE LOWER(o.status) IN ('new', 'preparing', 'ready')", conn).ExecuteScalar());
+                    int servedDishQty = Convert.ToInt32(new SqlCommand(@"
+SELECT ISNULL(SUM(oi.quantity), 0)
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+WHERE LOWER(o.status) IN ('served', 'completed')
+AND CAST(o.created_at AS DATE) = CAST(GETDATE() AS DATE)", conn).ExecuteScalar());
+                    if (_lblUnservedBadge != null && _btnViewServed != null)
+                    {
+                        _lblUnservedBadge.Text = $"Unserved dishes: {unservedDishQty}";
+                        _btnViewServed.Text = $"✓ Served Today ({servedDishQty})";
+                        _lblUnservedBadge.Left = _btnViewServed.Left - _lblUnservedBadge.Width - 10;
+                    }
+                }
                 label1.Text = $"New ({newCount})";
                 label2.Text = $"Preparing ({prepCount})";
                 label3.Text = $"Ready ({readyCount})";
@@ -154,16 +257,132 @@ namespace RestoFlow
                 MessageBox.Show("Error loading kitchen tickets: " + ex.Message, "Kitchen Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
+        private void ShowServedDishesModal()
+        {
+            using (Form dlg = new Form())
+            {
+                dlg.AutoScaleMode = AutoScaleMode.None;
+                dlg.Text = "Served Dishes Today";
+                dlg.ClientSize = new Size(840, 560);
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.BackColor = Color.White;
+                Label lblTitle = new Label
+                {
+                    Text = "Served Dishes Today",
+                    Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                    ForeColor = Color.FromArgb(30, 28, 26),
+                    Location = new Point(24, 18),
+                    AutoSize = true
+                };
+                Label lblSub = new Label
+                {
+                    Text = "Completed orders and dishes already served to customers today.",
+                    Font = new Font("Segoe UI", 9.5F),
+                    ForeColor = Color.DimGray,
+                    Location = new Point(24, 58),
+                    AutoSize = true
+                };
+                DataGridView dgv = new DataGridView
+                {
+                    Location = new Point(24, 94),
+                    Size = new Size(792, 390),
+                    ReadOnly = true,
+                    AllowUserToAddRows = false,
+                    AllowUserToDeleteRows = false,
+                    RowHeadersVisible = false,
+                    SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                    AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                    BackgroundColor = Color.White,
+                    BorderStyle = BorderStyle.FixedSingle
+                };
+                Base44GridStyler.Apply(dgv);
+                dgv.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+                dgv.ColumnHeadersHeight = 46;
+                dgv.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+                dgv.ColumnHeadersDefaultCellStyle.Padding = new Padding(8, 6, 8, 6);
+                dgv.RowTemplate.Height = 40;
+                dgv.Columns.Add("colOrder", "ORDER");
+                dgv.Columns.Add("colTable", "TABLE / TYPE");
+                dgv.Columns.Add("colDishes", "SERVED DISHES");
+                dgv.Columns.Add("colChef", "CHEF");
+                dgv.Columns.Add("colTime", "TIME");
+                dgv.Columns["colOrder"].FillWeight = 75;
+                dgv.Columns["colTable"].FillWeight = 110;
+                dgv.Columns["colDishes"].FillWeight = 235;
+                dgv.Columns["colChef"].FillWeight = 95;
+                dgv.Columns["colTime"].FillWeight = 95;
+                try
+                {
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                    {
+                        conn.Open();
+                        string sql = @"
+SELECT
+o.id,
+CASE
+WHEN t.number IS NULL THEN 'Takeout'
+WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
+ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
+END AS table_info,
+ISNULL((
+SELECT STRING_AGG(CAST(oi.quantity AS VARCHAR) + '× ' + m.name, ', ')
+FROM order_items oi
+JOIN menu_items m ON oi.menu_item_id = m.id
+WHERE oi.order_id = o.id
+), '—') AS dishes,
+ISNULL(ch.full_name, '—') AS chef_name,
+o.created_at
+FROM orders o
+LEFT JOIN dining_tables t ON o.table_id = t.id
+LEFT JOIN users ch ON o.chef_id = ch.id
+WHERE LOWER(o.status) IN ('served', 'completed')
+AND CAST(o.created_at AS DATE) = CAST(GETDATE() AS DATE)
+ORDER BY o.id DESC";
+                        using (SqlCommand cmd = new SqlCommand(sql, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                dgv.Rows.Add(
+                                $"#{r["id"]}",
+                                r["table_info"].ToString(),
+                                r["dishes"].ToString(),
+                                r["chef_name"].ToString(),
+                                Convert.ToDateTime(r["created_at"]).ToString("hh:mm tt")
+                                );
+                            }
+                        }
+                    }
+                }
+                catch { }
+                Guna2Button btnClose = new Guna2Button
+                {
+                    Text = "Close",
+                    Location = new Point(686, 502),
+                    Size = new Size(130, 40),
+                    BorderRadius = 10,
+                    FillColor = Color.FromArgb(30, 21, 14),
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+                btnClose.Click += (s, e) => dlg.Close();
+                dlg.Controls.AddRange(new Control[] { lblTitle, lblSub, dgv, btnClose });
+                dlg.ShowDialog(this);
+            }
+        }
         private void AdvanceOrderStatus(ucKitchenOrderCard card)
         {
             string nextStatus = card.CurrentStatus == "new" ? "preparing"
-                       : card.CurrentStatus == "preparing" ? "ready"
-                       : "served";
-
+            : card.CurrentStatus == "preparing" ? "ready"
+            : "served";
+            int chefToAssign = card.SelectedChefId > 0 ? card.SelectedChefId : GetLoggedInChefId();
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     if (card.CurrentStatus == "new")
@@ -171,7 +390,7 @@ namespace RestoFlow
                         string sql = "UPDATE orders SET status = 'preparing', chef_id = @chefId WHERE id = @id";
                         using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
-                            cmd.Parameters.AddWithValue("@chefId", card.SelectedChefId > 0 ? (object)card.SelectedChefId : DBNull.Value);
+                            cmd.Parameters.AddWithValue("@chefId", chefToAssign > 0 ? (object)chefToAssign : DBNull.Value);
                             cmd.Parameters.AddWithValue("@id", card.OrderId);
                             cmd.ExecuteNonQuery();
                         }
@@ -187,13 +406,10 @@ namespace RestoFlow
                         }
                     }
                 }
-
                 LoadKitchenBoard();
-
-                // Show Base44 floating toast notification at bottom-right
                 string toastMsg = nextStatus == "preparing" ? $"Order #{card.OrderId} started cooking."
-                                : nextStatus == "ready" ? $"Order #{card.OrderId} is ready."
-                                : $"Order #{card.OrderId} served.";
+                : nextStatus == "ready" ? $"Order #{card.OrderId} is ready."
+                : $"Order #{card.OrderId} served.";
                 ToastNotification.Show(this, toastMsg);
             }
             catch (Exception ex)

@@ -3,7 +3,6 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Drawing.Drawing2D;
 
-
 namespace RestoFlow
 {
     public partial class TableCard : UserControl
@@ -12,9 +11,11 @@ namespace RestoFlow
         public string TableNumber { get; private set; }
         public int Capacity { get; private set; }
         public string Status { get; private set; }
+        public string GuestName { get; private set; }
 
         public event EventHandler<int> OnRemoveClicked;
         public event EventHandler<(int tableId, string nextStatus)> OnStatusChangeClicked;
+        public event EventHandler OnCardClicked;
 
         public TableCard()
         {
@@ -23,20 +24,36 @@ namespace RestoFlow
             this.Resize += (s, e) => ApplyRoundedCorners(this, 16);
             this.Load += (s, e) => CardHoverHelper.Attach(this);
 
-
+            AttachCardClick(this);
         }
+
+        private void AttachCardClick(Control parent)
+        {
+            if (parent == btnCardAction) return;
+
+            parent.Cursor = Cursors.Hand;
+            parent.Click += (s, e) => OnCardClicked?.Invoke(this, EventArgs.Empty);
+
+            foreach (Control child in parent.Controls)
+            {
+                AttachCardClick(child);
+            }
+        }
+
         private void ApplyRoundedCorners(Control ctrl, int radius)
         {
             if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-            path.CloseAllFigures();
-            ctrl.Region = new Region(path);
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddArc(0, 0, radius, radius, 180, 90);
+                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+                path.CloseAllFigures();
+                ctrl.Region?.Dispose();
+                ctrl.Region = new Region(path);
+            }
         }
-
 
         public void BindData(int id, string number, int capacity, string status, string waiterName, string guestName, string orderNo, bool isEditingFloorPlan)
         {
@@ -44,6 +61,7 @@ namespace RestoFlow
             TableNumber = number;
             Capacity = capacity;
             Status = status.ToLower().Trim();
+            GuestName = guestName ?? "";
 
             lblTableNumber.Text = $"Table {number}";
             lblSeats.Text = $"{capacity} seats";

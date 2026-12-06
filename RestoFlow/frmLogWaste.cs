@@ -33,7 +33,8 @@ namespace RestoFlow
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
                     conn.Open();
-                    SqlDataAdapter da = new SqlDataAdapter("SELECT id, name + ' (' + CAST(stock_qty AS VARCHAR) + ' ' + unit + ')' AS label FROM ingredients ORDER BY name ASC", conn);
+                    SqlDataAdapter da = new SqlDataAdapter(
+                        "SELECT id, name, name + ' (' + CAST(stock_qty AS VARCHAR) + ' ' + unit + ')' AS label FROM ingredients ORDER BY name ASC", conn);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
                     cmbInventoryItem.DisplayMember = "label";
@@ -59,6 +60,9 @@ namespace RestoFlow
             try
             {
                 int ingId = Convert.ToInt32(cmbInventoryItem.SelectedValue);
+                string itemName = (cmbInventoryItem.SelectedItem is DataRowView row)
+                    ? row["name"].ToString()
+                    : cmbInventoryItem.Text;
                 decimal qty = numWasteQty.Value;
 
                 using (SqlConnection conn = new SqlConnection(connString))
@@ -68,16 +72,22 @@ namespace RestoFlow
                     decimal unitCost = Convert.ToDecimal(new SqlCommand($"SELECT ISNULL(unit_cost, 0) FROM ingredients WHERE id = {ingId}", conn).ExecuteScalar());
                     decimal totalCost = qty * unitCost;
 
+                    // Get a valid INT user ID for logged_by (or NULL if none exists)
+                    object loggedByObj = new SqlCommand("SELECT TOP 1 id FROM dbo.users ORDER BY id ASC", conn).ExecuteScalar();
+                    object loggedByParam = (loggedByObj != null && loggedByObj != DBNull.Value) ? loggedByObj : (object)DBNull.Value;
+
                     // 1. Insert into waste_logs
-                    string insSql = @"INSERT INTO waste_logs (ingredient_id, quantity, reason, cost, notes, logged_at)
-                                      VALUES (@ingId, @qty, @reason, @cost, @notes, GETDATE())";
+                    string insSql = @"INSERT INTO waste_logs (ingredient_id, item_name, quantity, reason, cost, notes, logged_by, logged_at)
+                                      VALUES (@ingId, @itemName, @qty, @reason, @cost, @notes, @loggedBy, GETDATE())";
                     using (SqlCommand cmd = new SqlCommand(insSql, conn))
                     {
                         cmd.Parameters.AddWithValue("@ingId", ingId);
+                        cmd.Parameters.AddWithValue("@itemName", itemName);
                         cmd.Parameters.AddWithValue("@qty", qty);
                         cmd.Parameters.AddWithValue("@reason", cmbReason.Text);
                         cmd.Parameters.AddWithValue("@cost", totalCost);
                         cmd.Parameters.AddWithValue("@notes", txtNotes.Text.Trim());
+                        cmd.Parameters.AddWithValue("@loggedBy", loggedByParam);
                         cmd.ExecuteNonQuery();
                     }
 

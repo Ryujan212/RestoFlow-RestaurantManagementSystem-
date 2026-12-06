@@ -6,8 +6,6 @@ namespace RestoFlow
 {
     public partial class Settings : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
         public Settings()
         {
             InitializeComponent();
@@ -21,15 +19,21 @@ namespace RestoFlow
 
         public void SetLoggedInUser(string fullName, string role)
         {
-            if (lblAccountName != null) lblAccountName.Text = string.IsNullOrWhiteSpace(fullName) ? "Admin" : fullName;
-            if (lblAccountRole != null) lblAccountRole.Text = string.IsNullOrWhiteSpace(role) ? "admin" : role.ToLower();
+            AppSession.Instance.SetCurrentUser(fullName, role);
+            if (lblAccountName != null) lblAccountName.Text = AppSession.Instance.LoggedInUser;
+            if (lblAccountRole != null) lblAccountRole.Text = AppSession.Instance.LoggedInRole.ToLower();
         }
 
         public void LoadSettingsData()
         {
+            if (lblAccountName != null && !string.IsNullOrEmpty(AppSession.Instance.LoggedInUser))
+                lblAccountName.Text = AppSession.Instance.LoggedInUser;
+            if (lblAccountRole != null && !string.IsNullOrEmpty(AppSession.Instance.LoggedInRole))
+                lblAccountRole.Text = AppSession.Instance.LoggedInRole.ToLower();
+
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = @"
@@ -73,7 +77,7 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = @"
@@ -96,6 +100,8 @@ namespace RestoFlow
                     }
                 }
 
+                // Sync the updated settings across the Singleton instance
+                AppSession.Instance.RefreshSettings();
                 ToastNotification.Show(this, "Settings saved.");
             }
             catch (Exception ex)
@@ -115,7 +121,7 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     using (SqlCommand cmd = new SqlCommand("UPDATE dbo.restaurant_settings SET manager_pin = @pin WHERE id = 1", conn))
@@ -145,6 +151,7 @@ namespace RestoFlow
                 mainForm.Hide();
             }
         }
+
         private void Settings_Load(object sender, EventArgs e) { }
         private void guna2Button3_Click(object sender, EventArgs e) { }
         private void label16_Click(object sender, EventArgs e) { }

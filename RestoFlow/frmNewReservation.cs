@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data;
-using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace RestoFlow
@@ -14,8 +14,13 @@ namespace RestoFlow
             InitializeComponent();
             this.Load += FrmNewReservation_Load;
 
+            btnCancel.Cursor = Cursors.Hand;
+            btnSaveReservation.Cursor = Cursors.Hand;
+            cmbTable.Cursor = Cursors.Hand;
+
             btnCancel.Click += (s, e) => this.Close();
-            guna2Button1.Click += btnSaveReservation_Click;
+            btnSaveReservation.Click -= btnSaveReservation_Click;
+            btnSaveReservation.Click += btnSaveReservation_Click;
         }
 
         private void FrmNewReservation_Load(object sender, EventArgs e)
@@ -25,7 +30,14 @@ namespace RestoFlow
                 using (SqlConnection conn = new SqlConnection(connString))
                 {
                     conn.Open();
-                    string sql = "SELECT id, 'Table ' + number + ' (' + CAST(seats AS VARCHAR) + ' seats)' AS label FROM dining_tables WHERE status = 'available' ORDER BY CAST(number AS INT) ASC";
+                    // Show all tables on the floor plan so future time slots can still be booked
+                    string sql = @"
+                        SELECT id, 
+                               seats,
+                               'Table ' + REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') + ' (' + CAST(seats AS VARCHAR(10)) + ' seats)' AS label 
+                        FROM dining_tables 
+                        ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC";
+
                     SqlDataAdapter da = new SqlDataAdapter(sql, conn);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
@@ -35,14 +47,40 @@ namespace RestoFlow
                     cmbTable.DataSource = dt;
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Error loading tables: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void btnSaveReservation_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtGuestName.Text) || cmbTable.SelectedValue == null)
             {
-                MessageBox.Show("Please enter the guest name and select an available table.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter the guest name and select a table.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            int partySize = (int)numPartySize.Value;
+            if (cmbTable.SelectedItem is DataRowView row && row["seats"] != DBNull.Value)
+            {
+                int tableSeats = Convert.ToInt32(row["seats"]);
+                if (partySize > tableSeats)
+                {
+                    MessageBox.Show(
+                        $"Party size ({partySize} pax) exceeds the selected table's capacity ({tableSeats} seats).\nPlease select a larger table or adjust the party size.",
+                        "Table Capacity Exceeded",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    return;
+                }
+            }
+
+            string time = string.IsNullOrWhiteSpace(txtReservationTime.Text) ? "7:00 PM" : txtReservationTime.Text.Trim();
+            if (!DateTime.TryParse($"{DateTime.Today:yyyy-MM-dd} {time}", out DateTime resFor))
+            {
+                MessageBox.Show("Please enter a valid time (e.g., 7:00 PM or 19:00).", "Invalid Time", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtReservationTime.Focus();
                 return;
             }
 
@@ -53,28 +91,60 @@ namespace RestoFlow
                     conn.Open();
                     int tableId = Convert.ToInt32(cmbTable.SelectedValue);
                     string guest = txtGuestName.Text.Trim();
-                    string time = string.IsNullOrWhiteSpace(txtReservationTime.Text) ? "7:00 PM" : txtReservationTime.Text.Trim();
 
-                    // 1. Insert Reservation
-                    string resSql = @"INSERT INTO reservations (table_id, guest_name, contact_number, party_size, reservation_time, status, reservation_date)
-                                      VALUES (@tid, @guest, @contact, @party, @time, 'Confirmed', CAST(GETDATE() AS DATE))";
+                    // 1. Check for overlapping reservation on the same table within +-90 minutes
+                    string conflictSql = @"
+                        SELECT TOP 1 guest_name, reservation_time
+                        FROM reservations
+                        WHERE table_id = @tid
+                          AND CAST(reservation_date AS DATE) = CAST(GETDATE() AS DATE)
+                          AND LOWER(status) = 'confirmed'
+                          AND ABS(DATEDIFF(MINUTE, reserved_for, @resFor)) < 90";
+
+                    using (SqlCommand chkCmd = new SqlCommand(conflictSql, conn))
+                    {
+                        chkCmd.Parameters.AddWithValue("@tid", tableId);
+                        chkCmd.Parameters.AddWithValue("@resFor", resFor);
+                        using (SqlDataReader cr = chkCmd.ExecuteReader())
+                        {
+                            if (cr.Read())
+                            {
+                                MessageBox.Show(
+                                    $"This table already has a reservation for {cr["guest_name"]} at {cr["reservation_time"]}.\nPlease choose a different table or a time at least 1.5 hours apart.",
+                                    "Schedule Conflict",
+                                    MessageBoxButtons.OK,
+                                    MessageBoxIcon.Warning);
+                                return;
+                            }
+                        }
+                    }
+
+                    // 2. Insert Reservation
+                    string resSql = @"INSERT INTO reservations (table_id, guest_name, contact_number, party_size, reservation_time, reserved_for, status, reservation_date)
+                                      VALUES (@tid, @guest, @contact, @party, @time, @resFor, 'Confirmed', CAST(GETDATE() AS DATE))";
                     using (SqlCommand cmd = new SqlCommand(resSql, conn))
                     {
                         cmd.Parameters.AddWithValue("@tid", tableId);
                         cmd.Parameters.AddWithValue("@guest", guest);
                         cmd.Parameters.AddWithValue("@contact", txtContactNumber.Text.Trim());
-                        cmd.Parameters.AddWithValue("@party", (int)numPartySize.Value);
-                        cmd.Parameters.AddWithValue("@time", time);
+                        cmd.Parameters.AddWithValue("@party", partySize);
+                        cmd.Parameters.AddWithValue("@time", resFor.ToString("h:mm tt"));
+                        cmd.Parameters.AddWithValue("@resFor", resFor);
                         cmd.ExecuteNonQuery();
                     }
 
-                    // 2. Mark Table as Reserved
-                    string updSql = "UPDATE dining_tables SET status = 'reserved', guest_name = @guest WHERE id = @tid";
-                    using (SqlCommand cmdUpd = new SqlCommand(updSql, conn))
+                    // 3. Only mark table as 'reserved' NOW if reservation is within 45 minutes from current time;
+                    // otherwise keep it 'available' so walk-in customers can still use it!
+                    double minsUntilRes = (resFor - DateTime.Now).TotalMinutes;
+                    if (minsUntilRes <= 45 && minsUntilRes >= -30)
                     {
-                        cmdUpd.Parameters.AddWithValue("@guest", guest);
-                        cmdUpd.Parameters.AddWithValue("@tid", tableId);
-                        cmdUpd.ExecuteNonQuery();
+                        string updSql = "UPDATE dining_tables SET status = 'reserved', guest_name = @guest WHERE id = @tid AND LOWER(status) = 'available'";
+                        using (SqlCommand cmdUpd = new SqlCommand(updSql, conn))
+                        {
+                            cmdUpd.Parameters.AddWithValue("@guest", guest);
+                            cmdUpd.Parameters.AddWithValue("@tid", tableId);
+                            cmdUpd.ExecuteNonQuery();
+                        }
                     }
                 }
 

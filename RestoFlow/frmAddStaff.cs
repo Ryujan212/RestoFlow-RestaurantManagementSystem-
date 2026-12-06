@@ -1,12 +1,11 @@
 ﻿using System;
-using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class frmAddStaff : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private int _editUserId = 0;
 
         public frmAddStaff(int userId = 0)
@@ -22,8 +21,7 @@ namespace RestoFlow
         private void FrmAddStaff_Load(object sender, EventArgs e)
         {
             if (cmbRole.Items.Count == 0)
-                if (cmbRole.Items.Count == 0)
-                    cmbRole.Items.AddRange(new object[] { "Cashier", "Waiter", "Chef" });
+                cmbRole.Items.AddRange(new object[] { "Cashier", "Waiter", "Chef" });
 
             if (cmbRole.SelectedIndex < 0) cmbRole.SelectedIndex = 0;
 
@@ -42,7 +40,7 @@ namespace RestoFlow
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = "SELECT full_name, role, shift, contact_number, status, email FROM users WHERE id = @id";
@@ -77,21 +75,25 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                string generatedUser = "";
+
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     object emailVal = string.IsNullOrWhiteSpace(txtEmail.Text) ? (object)DBNull.Value : txtEmail.Text.Trim();
 
                     if (_editUserId == 0)
                     {
-                        // Add random 3-digit suffix to avoid duplicate username errors if two staff have the same name
-                        string autoUser = txtFullName.Text.Trim().ToLower().Replace(" ", "") + new Random().Next(100, 999);
+                        // Generate unique login username (first name + 3 random digits)
+                        string baseName = txtFullName.Text.Trim().Split(' ')[0].ToLower();
+                        generatedUser = baseName + new Random().Next(100, 999);
+
                         string sql = @"INSERT INTO users (full_name, username, password_hash, role, shift, contact_number, status, email)
-                               VALUES (@name, @user, '123', @role, @shift, @contact, @status, @email)";
+                                       VALUES (@name, @user, '123', @role, @shift, @contact, @status, @email)";
                         using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
                             cmd.Parameters.AddWithValue("@name", txtFullName.Text.Trim());
-                            cmd.Parameters.AddWithValue("@user", autoUser);
+                            cmd.Parameters.AddWithValue("@user", generatedUser);
                             cmd.Parameters.AddWithValue("@role", cmbRole.Text);
                             cmd.Parameters.AddWithValue("@shift", txtShift.Text.Trim());
                             cmd.Parameters.AddWithValue("@contact", txtContact.Text.Trim());
@@ -103,7 +105,7 @@ namespace RestoFlow
                     else
                     {
                         string sql = @"UPDATE users SET full_name = @name, role = @role, shift = @shift, 
-                               contact_number = @contact, status = @status, email = @email WHERE id = @id";
+                                       contact_number = @contact, status = @status, email = @email WHERE id = @id";
                         using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
                             cmd.Parameters.AddWithValue("@name", txtFullName.Text.Trim());
@@ -118,7 +120,21 @@ namespace RestoFlow
                     }
                 }
 
-                MessageBox.Show("Staff details saved successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                if (_editUserId == 0)
+                {
+                    MessageBox.Show(
+                        $"Staff member added successfully!\n\n" +
+                        $"Login Username: {generatedUser}\n" +
+                        $"Default Password: 123",
+                        "Staff Account Created",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                }
+                else
+                {
+                    MessageBox.Show("Staff details updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }

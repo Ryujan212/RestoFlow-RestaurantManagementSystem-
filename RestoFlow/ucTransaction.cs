@@ -15,7 +15,7 @@ namespace RestoFlow
         private bool _isInitialized = false;
 
         private int _currentPage = 1;
-        private int _pageSize = 10;
+        private int _pageSize = 15;
         private int _totalRecords = 0;
 
         private Panel pnlPaginationFooter;
@@ -79,6 +79,12 @@ namespace RestoFlow
             Base44GridStyler.Apply(dgvTransactions);
             dgvTransactions.Columns.Clear();
 
+            dgvTransactions.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvTransactions.ColumnHeadersHeight = 40;
+            dgvTransactions.RowTemplate.Height = 38;
+            dgvTransactions.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            dgvTransactions.DefaultCellStyle.Padding = new Padding(6, 2, 6, 2);
+
             dgvTransactions.Columns.Add("colOrder", "ORDER");
             dgvTransactions.Columns.Add("colDateTime", "DATE & TIME");
             dgvTransactions.Columns.Add("colType", "TYPE");
@@ -92,30 +98,52 @@ namespace RestoFlow
             dgvTransactions.Columns.Add("colStatus", "STATUS");
             dgvTransactions.Columns.Add("colReceipt", "RECEIPT");
 
-            dgvTransactions.Columns["colOrder"].FillWeight = 65;
-            dgvTransactions.Columns["colDateTime"].FillWeight = 115;
-            dgvTransactions.Columns["colType"].FillWeight = 75;
-            dgvTransactions.Columns["colCashier"].FillWeight = 80;
-            dgvTransactions.Columns["colWaiter"].FillWeight = 80;
-            dgvTransactions.Columns["colChef"].FillWeight = 75;
-            dgvTransactions.Columns["colItems"].FillWeight = 185;
-            dgvTransactions.Columns["colPayment"].FillWeight = 75;
-            dgvTransactions.Columns["colDiscount"].FillWeight = 75;
-            dgvTransactions.Columns["colAmount"].FillWeight = 80;
-            dgvTransactions.Columns["colStatus"].FillWeight = 75;
-            dgvTransactions.Columns["colReceipt"].FillWeight = 60;
+            dgvTransactions.Columns["colOrder"].FillWeight = 58;
+            dgvTransactions.Columns["colDateTime"].FillWeight = 112;
+            dgvTransactions.Columns["colType"].FillWeight = 70;
+            dgvTransactions.Columns["colCashier"].FillWeight = 76;
+            dgvTransactions.Columns["colWaiter"].FillWeight = 74;
+            dgvTransactions.Columns["colChef"].FillWeight = 72;
+            dgvTransactions.Columns["colItems"].FillWeight = 215;
+            dgvTransactions.Columns["colPayment"].FillWeight = 72;
+            dgvTransactions.Columns["colDiscount"].FillWeight = 72;
+            dgvTransactions.Columns["colAmount"].FillWeight = 78;
+            dgvTransactions.Columns["colStatus"].FillWeight = 72;
+            dgvTransactions.Columns["colReceipt"].FillWeight = 56;
+        }
+
+        private void RecalculateDynamicPageSize()
+        {
+            if (dgvTransactions == null) return;
+            Control container = dgvTransactions.Parent;
+            int headerH = 40;
+            int rowH = 38;
+            int footerH = 42;
+            int maxAvailH = Math.Max(rowH * 5, container.ClientSize.Height - dgvTransactions.Top - footerH - 14);
+            int maxRowsThatFit = Math.Min(15, Math.Max(5, (maxAvailH - headerH - 2) / rowH));
+
+            _pageSize = maxRowsThatFit;
+            dgvTransactions.Height = headerH + (maxRowsThatFit * rowH) + 2;
+            if (pnlPaginationFooter != null)
+                pnlPaginationFooter.Top = dgvTransactions.Bottom + 6;
         }
 
         private void BuildPaginationFooter()
         {
             if (dgvTransactions == null || pnlPaginationFooter != null) return;
 
-            dgvTransactions.Height = Math.Max(300, dgvTransactions.Height - 44);
+            Control container = dgvTransactions.Parent;
+            int rightEdge = (btnExportCsv != null && btnExportCsv.Parent == container)
+                ? btnExportCsv.Right
+                : (container.ClientSize.Width - dgvTransactions.Left);
+
+            int fitW = Math.Max(500, rightEdge - dgvTransactions.Left);
+            dgvTransactions.Width = fitW;
 
             pnlPaginationFooter = new Panel
             {
                 Location = new Point(dgvTransactions.Left, dgvTransactions.Bottom + 6),
-                Size = new Size(dgvTransactions.Width, 38),
+                Size = new Size(fitW, 42),
                 BackColor = Color.Transparent,
                 Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
             };
@@ -125,7 +153,9 @@ namespace RestoFlow
                 Text = "Showing 0 of 0 transactions",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.DimGray,
-                Location = new Point(4, 10),
+                Dock = DockStyle.Left,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(4, 0, 0, 0),
                 AutoSize = true
             };
 
@@ -134,15 +164,29 @@ namespace RestoFlow
                 FlowDirection = FlowDirection.LeftToRight,
                 WrapContents = false,
                 AutoSize = true,
-                Location = new Point(pnlPaginationFooter.Width - 220, 4),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Dock = DockStyle.Right,
+                Padding = new Padding(0, 2, 4, 0),
                 BackColor = Color.Transparent
             };
 
             pnlPaginationFooter.Controls.Add(lblPageInfo);
             pnlPaginationFooter.Controls.Add(flpPageButtons);
-            dgvTransactions.Parent.Controls.Add(pnlPaginationFooter);
+            container.Controls.Add(pnlPaginationFooter);
             pnlPaginationFooter.BringToFront();
+
+            RecalculateDynamicPageSize();
+
+            container.Resize += (s, e) =>
+            {
+                int newRight = (btnExportCsv != null && btnExportCsv.Parent == container)
+                    ? btnExportCsv.Right
+                    : (container.ClientSize.Width - dgvTransactions.Left);
+                int newW = Math.Max(500, newRight - dgvTransactions.Left);
+                dgvTransactions.Width = newW;
+                pnlPaginationFooter.Width = newW;
+                RecalculateDynamicPageSize();
+            };
         }
 
         public void LoadTransactions()
@@ -150,6 +194,7 @@ namespace RestoFlow
             if (dgvTransactions == null) return;
             if (dgvTransactions.Columns.Count == 0) SetupColumnsIfNeeded();
 
+            RecalculateDynamicPageSize();
             dgvTransactions.Rows.Clear();
 
             string search = txtSearchOrder != null ? txtSearchOrder.Text.Trim() : "";
@@ -189,36 +234,34 @@ namespace RestoFlow
                         cntCmd.Parameters.AddWithValue("@status", statusFilter);
                         _totalRecords = Convert.ToInt32(cntCmd.ExecuteScalar());
                     }
-
                     int offset = (_currentPage - 1) * _pageSize;
-
                     string query = $@"
-                        SELECT 
-                            o.id,
-                            o.created_at,
-                            CASE 
-                                WHEN t.number IS NULL THEN 'Takeout'
-                                WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
-                                ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
-                            END AS order_type,
-                            ISNULL(c.full_name, 'Admin') AS cashier_name,
-                            ISNULL(w.full_name, '—') AS waiter_name,
-                            {chefSelect}
-                            ISNULL((
-                                SELECT STRING_AGG(CAST(oi.quantity AS VARCHAR) + '× ' + m.name, ', ')
-                                FROM order_items oi
-                                JOIN menu_items m ON oi.menu_item_id = m.id
-                                WHERE oi.order_id = o.id
-                            ), '—') AS items_summary,
-                            UPPER(ISNULL(p.payment_method, 'CASH')) AS payment_method,
-                            {discSelect}
-                            o.total_amount,
-                            o.status
-                        FROM orders o
-                        LEFT JOIN dining_tables t ON o.table_id = t.id
-                        LEFT JOIN users c ON o.cashier_id = c.id
-                        LEFT JOIN users w ON o.waiter_id = w.id
-                        {chefJoin}
+SELECT
+o.id,
+o.created_at,
+CASE
+WHEN t.number IS NULL THEN 'Takeout'
+WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
+ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
+END AS order_type,
+ISNULL(c.full_name, 'Admin') AS cashier_name,
+ISNULL(w.full_name, '—') AS waiter_name,
+{chefSelect}
+ISNULL((
+SELECT STRING_AGG(CAST(oi.quantity AS VARCHAR) + '× ' + m.name, ', ')
+FROM order_items oi
+JOIN menu_items m ON oi.menu_item_id = m.id
+WHERE oi.order_id = o.id
+), '—') AS items_summary,
+UPPER(ISNULL(p.payment_method, 'CASH')) AS payment_method,
+{discSelect}
+o.total_amount,
+o.status
+FROM orders o
+LEFT JOIN dining_tables t ON o.table_id = t.id
+LEFT JOIN users c ON o.cashier_id = c.id
+LEFT JOIN users w ON o.waiter_id = w.id
+{chefJoin}
 LEFT JOIN payments p ON p.order_id = o.id
 {whereClause}
 ORDER BY o.id DESC
@@ -275,35 +318,42 @@ OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
             int endNum = Math.Min(_currentPage * _pageSize, _totalRecords);
             lblPageInfo.Text = $"Showing {startNum}–{endNum} of {_totalRecords} transactions";
             flpPageButtons.Controls.Clear();
-            Guna2CircleButton btnPrev = CreatePageButton("<", false, _currentPage > 1);
+            Guna2Button btnPrev = CreatePageButton("<", false, _currentPage > 1);
             btnPrev.Click += (s, e) => { if (_currentPage > 1) { _currentPage--; LoadTransactions(); } };
             flpPageButtons.Controls.Add(btnPrev);
             for (int p = 1; p <= totalPages; p++)
             {
                 int pageNum = p;
-                Guna2CircleButton btnNum = CreatePageButton(pageNum.ToString(), pageNum == _currentPage, true);
+                Guna2Button btnNum = CreatePageButton(pageNum.ToString(), pageNum == _currentPage, true);
                 btnNum.Click += (s, e) => { _currentPage = pageNum; LoadTransactions(); };
                 flpPageButtons.Controls.Add(btnNum);
             }
-            Guna2CircleButton btnNext = CreatePageButton(">", false, _currentPage < totalPages);
+            Guna2Button btnNext = CreatePageButton(">", false, _currentPage < totalPages);
             btnNext.Click += (s, e) => { if (_currentPage < totalPages) { _currentPage++; LoadTransactions(); } };
             flpPageButtons.Controls.Add(btnNext);
         }
-        private Guna2CircleButton CreatePageButton(string text, bool isActive, bool enabled)
+        private Guna2Button CreatePageButton(string text, bool isActive, bool enabled)
         {
-            return new Guna2CircleButton
+            Guna2Button btn = new Guna2Button
             {
                 Text = text,
-                Size = new Size(28, 28),
+                Size = new Size(32, 32),
+                BorderRadius = 16,
                 FillColor = isActive ? Color.FromArgb(245, 158, 11) : Color.White,
-                ForeColor = isActive ? Color.White : (enabled ? Color.DimGray : Color.LightGray),
+                ForeColor = isActive ? Color.White : (enabled ? Color.FromArgb(55, 50, 46) : Color.LightGray),
                 BorderThickness = isActive ? 0 : 1,
-                BorderColor = Color.FromArgb(230, 226, 222),
-                Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+                BorderColor = Color.FromArgb(225, 221, 217),
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                TextAlign = HorizontalAlignment.Center,
+                TextOffset = new Point(0, 0),
                 Enabled = enabled,
                 Cursor = enabled ? Cursors.Hand : Cursors.Default,
-                Margin = new Padding(2)
+                Margin = new Padding(3)
             };
+            btn.DisabledState.FillColor = Color.FromArgb(245, 243, 240);
+            btn.DisabledState.ForeColor = Color.LightGray;
+            btn.DisabledState.BorderColor = Color.FromArgb(230, 226, 222);
+            return btn;
         }
         private void DgvTransactions_CellClick(object sender, DataGridViewCellEventArgs e)
         {
@@ -316,11 +366,137 @@ OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
                 }
             }
         }
+        private void VoidOrRefundOrder(int orderId, Form parentModal)
+        {
+            using (Form reasonDlg = new Form())
+            {
+                reasonDlg.Text = $"Void / Refund Order #{orderId}";
+                reasonDlg.Size = new Size(400, 230);
+                reasonDlg.StartPosition = FormStartPosition.CenterParent;
+                reasonDlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                reasonDlg.MaximizeBox = false;
+                reasonDlg.MinimizeBox = false;
+                reasonDlg.BackColor = Color.White;
+                Label lbl = new Label
+                {
+                    Text = "Select or enter reason for void/refund:",
+                    Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                    Location = new Point(20, 18),
+                    AutoSize = true
+                };
+                Guna2ComboBox cmbReason = new Guna2ComboBox
+                {
+                    Location = new Point(20, 48),
+                    Size = new Size(344, 36),
+                    BorderRadius = 8,
+                    DropDownStyle = ComboBoxStyle.DropDown,
+                    Font = new Font("Segoe UI", 9.5F)
+                };
+                cmbReason.Items.AddRange(new object[]
+                {
+"Wrong order punched",
+"Customer cancelled order",
+"Food quality / preparation issue",
+"Duplicate transaction"
+                });
+                cmbReason.SelectedIndex = 0;
+                Label lblNote = new Label
+                {
+                    Text = "This will mark the order as Refunded and restore item stocks.",
+                    Font = new Font("Segoe UI", 8F),
+                    ForeColor = Color.Firebrick,
+                    Location = new Point(20, 94),
+                    AutoSize = true
+                };
+                Guna2Button btnAbort = new Guna2Button
+                {
+                    Text = "Cancel",
+                    Location = new Point(20, 134),
+                    Size = new Size(165, 38),
+                    BorderRadius = 8,
+                    FillColor = Color.White,
+                    ForeColor = Color.Black,
+                    BorderThickness = 1,
+                    BorderColor = Color.Gainsboro,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+                btnAbort.Click += (s, e) => reasonDlg.Close();
+                Guna2Button btnConfirmVoid = new Guna2Button
+                {
+                    Text = "Confirm Refund",
+                    Location = new Point(199, 134),
+                    Size = new Size(165, 38),
+                    BorderRadius = 8,
+                    FillColor = Color.FromArgb(220, 38, 38),
+                    ForeColor = Color.White,
+                    Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                    Cursor = Cursors.Hand
+                };
+                btnConfirmVoid.Click += (s, e) =>
+                {
+                    try
+                    {
+                        using (SqlConnection conn = new SqlConnection(connString))
+                        {
+                            conn.Open();
+                            using (SqlTransaction trans = conn.BeginTransaction())
+                            {
+                                try
+                                {
+                                    using (SqlCommand cmdOrd = new SqlCommand("UPDATE orders SET status = 'refunded' WHERE id = @id", conn, trans))
+                                    {
+                                        cmdOrd.Parameters.AddWithValue("@id", orderId);
+                                        cmdOrd.ExecuteNonQuery();
+                                    }
+                                    string restoreSql = @"
+UPDATE m
+SET m.stock = ISNULL(m.stock, 0) + oi.quantity
+FROM dbo.menu_items m
+JOIN dbo.order_items oi ON oi.menu_item_id = m.id
+WHERE oi.order_id = @id;
+IF OBJECT_ID('dbo.recipes', 'U') IS NOT NULL
+BEGIN
+UPDATE ing
+SET ing.stock_qty = ing.stock_qty + (rec.quantity_required * oi.quantity)
+FROM dbo.ingredients ing
+JOIN dbo.recipes rec ON rec.ingredient_id = ing.id
+JOIN dbo.order_items oi ON oi.menu_item_id = rec.menu_item_id
+WHERE oi.order_id = @id;
+END";
+                                    using (SqlCommand cmdRest = new SqlCommand(restoreSql, conn, trans))
+                                    {
+                                        cmdRest.Parameters.AddWithValue("@id", orderId);
+                                        cmdRest.ExecuteNonQuery();
+                                    }
+                                    trans.Commit();
+                                }
+                                catch
+                                {
+                                    trans.Rollback();
+                                    throw;
+                                }
+                            }
+                        }
+                        reasonDlg.Close();
+                        parentModal.Close();
+                        LoadTransactions();
+                        ToastNotification.Show(this, $"Order #{orderId} refunded & stock restored.");
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Error processing refund: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    }
+                };
+                reasonDlg.Controls.AddRange(new Control[] { lbl, cmbReason, lblNote, btnAbort, btnConfirmVoid });
+                reasonDlg.ShowDialog(parentModal);
+            }
+        }
         private void ShowReceiptModal(int orderId)
         {
             string restoName = "RESTOFLOW KITCHEN";
             string restoFooter = "Thank you!";
-            string dateStr = "", typeStr = "", cashierStr = "", customerStr = "Walk-in", payStr = "CASH";
+            string dateStr = "", typeStr = "", cashierStr = "", customerStr = "Walk-in", payStr = "CASH", orderStatus = "paid";
             decimal subtotal = 0m, vat = 0m, discount = 0m, total = 0m, received = 0m, change = 0m;
             StringBuilder itemsSb = new StringBuilder();
             try
@@ -342,13 +518,15 @@ OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY";
                     }
                     catch { }
                     bool hasSubCol = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'subtotal'", conn).ExecuteScalar()) > 0;
+                    bool hasVatCol = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'vat_amount'", conn).ExecuteScalar()) > 0;
                     bool hasTaxCol = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'tax_amount'", conn).ExecuteScalar()) > 0;
                     bool hasDiscCol = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'discount_amount'", conn).ExecuteScalar()) > 0;
                     string subExpr = hasSubCol ? "ISNULL(o.subtotal, o.total_amount)" : "o.total_amount";
-                    string taxExpr = hasTaxCol ? "ISNULL(o.tax_amount, 0)" : "CAST(0 AS DECIMAL(10,2))";
+                    string taxExpr = hasVatCol ? "ISNULL(o.vat_amount, 0)" : (hasTaxCol ? "ISNULL(o.tax_amount, 0)" : "CAST(0 AS DECIMAL(10,2))");
                     string discExpr = hasDiscCol ? "ISNULL(o.discount_amount, 0)" : "CAST(0 AS DECIMAL(10,2))";
                     string ordSql = $@"
 SELECT o.created_at,
+o.status,
 CASE WHEN t.number IS NULL THEN 'Takeout'
 WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
 ELSE 'Table ' + CAST(t.number AS VARCHAR(20)) END AS order_type,
@@ -359,8 +537,7 @@ ISNULL(NULLIF(o.customer_name, ''), 'Walk-in') AS customer_name,
 {discExpr} AS discount_amount,
 o.total_amount,
 UPPER(ISNULL(p.payment_method, 'CASH')) AS payment_method,
-o.total_amount AS amount_tendered,
-CAST(0 AS DECIMAL(10,2)) AS change_due
+ISNULL(p.amount_paid, o.total_amount) AS amount_tendered
 FROM orders o
 LEFT JOIN dining_tables t ON o.table_id = t.id
 LEFT JOIN users c ON o.cashier_id = c.id
@@ -374,6 +551,7 @@ WHERE o.id = @id";
                             if (r.Read())
                             {
                                 dateStr = Convert.ToDateTime(r["created_at"]).ToString("MMM dd · h:mm tt");
+                                orderStatus = r["status"].ToString().Trim().ToLower();
                                 typeStr = r["order_type"].ToString();
                                 cashierStr = r["cashier_name"].ToString();
                                 customerStr = r["customer_name"].ToString();
@@ -383,7 +561,7 @@ WHERE o.id = @id";
                                 total = Convert.ToDecimal(r["total_amount"]);
                                 payStr = r["payment_method"].ToString();
                                 received = Convert.ToDecimal(r["amount_tendered"]);
-                                change = Convert.ToDecimal(r["change_due"]);
+                                change = Math.Max(0m, received - total);
                             }
                         }
                     }
@@ -414,6 +592,8 @@ WHERE oi.order_id = @id";
             }
             StringBuilder receiptText = new StringBuilder();
             receiptText.AppendLine(restoName.PadLeft((42 + restoName.Length) / 2));
+            if (orderStatus == "refunded" || orderStatus == "cancelled")
+                receiptText.AppendLine("*** VOIDED / REFUNDED ***".PadLeft((42 + 25) / 2));
             receiptText.AppendLine("------------------------------------------");
             receiptText.AppendLine($"{"Order",-16}{"#" + orderId,26}");
             receiptText.AppendLine($"{"Date",-16}{dateStr,26}");
@@ -469,11 +649,12 @@ WHERE oi.order_id = @id";
                     AutoSize = true
                 };
                 pnlBox.Controls.Add(lblReceiptBody);
+                bool canRefund = (orderStatus != "refunded" && orderStatus != "cancelled");
                 Guna2Button btnClose = new Guna2Button
                 {
                     Text = "Close",
                     Location = new Point(24, 576),
-                    Size = new Size(215, 38),
+                    Size = new Size(canRefund ? 120 : 215, 38),
                     BorderRadius = 8,
                     BorderThickness = 1,
                     BorderColor = Color.FromArgb(220, 216, 212),
@@ -483,11 +664,29 @@ WHERE oi.order_id = @id";
                     Cursor = Cursors.Hand
                 };
                 btnClose.Click += (s, e) => modal.Close();
+                if (canRefund)
+                {
+                    Guna2Button btnRefund = new Guna2Button
+                    {
+                        Text = "Void / Refund",
+                        Location = new Point(152, 576),
+                        Size = new Size(142, 38),
+                        BorderRadius = 8,
+                        FillColor = Color.FromArgb(254, 226, 226),
+                        ForeColor = Color.FromArgb(185, 28, 28),
+                        BorderThickness = 1,
+                        BorderColor = Color.FromArgb(252, 165, 165),
+                        Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                        Cursor = Cursors.Hand
+                    };
+                    btnRefund.Click += (s, e) => VoidOrRefundOrder(orderId, modal);
+                    modal.Controls.Add(btnRefund);
+                }
                 Guna2Button btnPrint = new Guna2Button
                 {
                     Text = "🖨  Print receipt",
-                    Location = new Point(255, 576),
-                    Size = new Size(215, 38),
+                    Location = new Point(canRefund ? 302 : 255, 576),
+                    Size = new Size(canRefund ? 168 : 215, 38),
                     BorderRadius = 8,
                     FillColor = Color.FromArgb(13, 148, 136),
                     ForeColor = Color.White,
@@ -497,12 +696,25 @@ WHERE oi.order_id = @id";
                 btnPrint.Click += (s, e) =>
                 {
                     PrintDocument pd = new PrintDocument();
+                    pd.DocumentName = $"RestoFlow_Order_{orderId}";
+                    int lineCount = receiptText.ToString().Split(new[] { '\r', '\n' }, StringSplitOptions.None).Length;
+                    int paperHeight = Math.Max(520, (lineCount * 19) + 60);
+                    pd.DefaultPageSettings.PaperSize = new PaperSize("Thermal80mm", 345, paperHeight);
+                    pd.DefaultPageSettings.Margins = new Margins(12, 12, 16, 16);
                     pd.PrintPage += (ps, pe) =>
                     {
-                        pe.Graphics.DrawString(receiptText.ToString(), new Font("Consolas", 10F), Brushes.Black, 20, 20);
+                        using (Font printFont = new Font("Consolas", 9.5F, FontStyle.Regular))
+                        {
+                            pe.Graphics.DrawString(receiptText.ToString(), printFont, Brushes.Black, new PointF(12, 16));
+                        }
                     };
-                    using (PrintPreviewDialog preview = new PrintPreviewDialog { Document = pd })
+                    using (PrintPreviewDialog preview = new PrintPreviewDialog())
                     {
+                        preview.Document = pd;
+                        preview.Text = $"Order #{orderId} - Print Preview";
+                        preview.StartPosition = FormStartPosition.CenterParent;
+                        preview.Size = new Size(460, 720);
+                        preview.PrintPreviewControl.Zoom = 1.0;
                         preview.ShowDialog(modal);
                     }
                 };

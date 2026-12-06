@@ -52,7 +52,7 @@
             this.label11 = new System.Windows.Forms.Label();
             this.lblVat = new System.Windows.Forms.Label();
             this.lblSubtotal = new System.Windows.Forms.Label();
-            this.label8 = new System.Windows.Forms.Label();
+            this.lblVatpercentage = new System.Windows.Forms.Label();
             this.label7 = new System.Windows.Forms.Label();
             this.btnAddDiscount = new Guna.UI2.WinForms.Guna2Button();
             this.txtCustomerName = new Guna.UI2.WinForms.Guna2TextBox();
@@ -65,12 +65,12 @@
             this.flpPosCartItem = new System.Windows.Forms.FlowLayoutPanel();
             this.label2 = new System.Windows.Forms.Label();
             this.flpPosMenuGrid = new System.Windows.Forms.FlowLayoutPanel();
-            this.flpPosCategories = new System.Windows.Forms.FlowLayoutPanel();
             this.ucAdminFoodCard1 = new RestoFlow.ucAdminFoodCard();
             this.ucAdminFoodCard2 = new RestoFlow.ucAdminFoodCard();
             this.ucAdminFoodCard3 = new RestoFlow.ucAdminFoodCard();
             this.ucAdminFoodCard4 = new RestoFlow.ucAdminFoodCard();
             this.ucAdminFoodCard5 = new RestoFlow.ucAdminFoodCard();
+            this.flpPosCategories = new System.Windows.Forms.FlowLayoutPanel();
             this.panel1.SuspendLayout();
             this.guna2Panel2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numAmountReceived)).BeginInit();
@@ -136,7 +136,7 @@
             this.guna2Panel2.Controls.Add(this.guna2Panel3);
             this.guna2Panel2.Controls.Add(this.lblVat);
             this.guna2Panel2.Controls.Add(this.lblSubtotal);
-            this.guna2Panel2.Controls.Add(this.label8);
+            this.guna2Panel2.Controls.Add(this.lblVatpercentage);
             this.guna2Panel2.Controls.Add(this.label7);
             this.guna2Panel2.Controls.Add(this.btnAddDiscount);
             this.guna2Panel2.Controls.Add(this.txtCustomerName);
@@ -461,14 +461,14 @@
             this.lblSubtotal.TabIndex = 15;
             this.lblSubtotal.Text = "₱00.00";
             // 
-            // label8
+            // lblVatpercentage
             // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(41, 784);
-            this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(82, 20);
-            this.label8.TabIndex = 14;
-            this.label8.Text = "VAT(12%)";
+            this.lblVatpercentage.AutoSize = true;
+            this.lblVatpercentage.Location = new System.Drawing.Point(41, 784);
+            this.lblVatpercentage.Name = "lblVatpercentage";
+            this.lblVatpercentage.Size = new System.Drawing.Size(82, 20);
+            this.lblVatpercentage.TabIndex = 14;
+            this.lblVatpercentage.Text = "VAT(12%)";
             // 
             // label7
             // 
@@ -641,15 +641,6 @@
             this.flpPosMenuGrid.Size = new System.Drawing.Size(977, 927);
             this.flpPosMenuGrid.TabIndex = 7;
             // 
-            // flpPosCategories
-            // 
-            this.flpPosCategories.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
-            this.flpPosCategories.Location = new System.Drawing.Point(21, 105);
-            this.flpPosCategories.Name = "flpPosCategories";
-            this.flpPosCategories.Padding = new System.Windows.Forms.Padding(10);
-            this.flpPosCategories.Size = new System.Drawing.Size(977, 156);
-            this.flpPosCategories.TabIndex = 6;
-            // 
             // ucAdminFoodCard1
             // 
             this.ucAdminFoodCard1.BackColor = System.Drawing.Color.White;
@@ -700,6 +691,15 @@
             this.ucAdminFoodCard5.TabIndex = 4;
             this.ucAdminFoodCard5.Tag = "HoverAttached";
             // 
+            // flpPosCategories
+            // 
+            this.flpPosCategories.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
+            this.flpPosCategories.Location = new System.Drawing.Point(21, 105);
+            this.flpPosCategories.Name = "flpPosCategories";
+            this.flpPosCategories.Padding = new System.Windows.Forms.Padding(10);
+            this.flpPosCategories.Size = new System.Drawing.Size(977, 156);
+            this.flpPosCategories.TabIndex = 6;
+            // 
             // PointofSale
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
@@ -742,7 +742,7 @@
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.Label lblVat;
         private System.Windows.Forms.Label lblSubtotal;
-        private System.Windows.Forms.Label label8;
+        private System.Windows.Forms.Label lblVatpercentage;
         private System.Windows.Forms.Label label7;
         private Guna.UI2.WinForms.Guna2Button btnGCash;
         private Guna.UI2.WinForms.Guna2Button btnCard;

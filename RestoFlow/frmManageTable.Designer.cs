@@ -28,169 +28,228 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
+            this.components = new System.ComponentModel.Container();
+            this.guna2BorderlessForm1 = new Guna.UI2.WinForms.Guna2BorderlessForm(this.components);
             this.label4 = new System.Windows.Forms.Label();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.textBox1 = new System.Windows.Forms.TextBox();
-            this.textBox2 = new System.Windows.Forms.TextBox();
-            this.button1 = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
-            this.button3 = new System.Windows.Forms.Button();
-            this.button4 = new System.Windows.Forms.Button();
-            this.button6 = new System.Windows.Forms.Button();
-            this.button5 = new System.Windows.Forms.Button();
+            this.label2 = new System.Windows.Forms.Label();
+            this.label1 = new System.Windows.Forms.Label();
+            this.txtSeats = new Guna.UI2.WinForms.Guna2TextBox();
+            this.txtGuestname = new Guna.UI2.WinForms.Guna2TextBox();
+            this.btnAvailable = new Guna.UI2.WinForms.Guna2Button();
+            this.btnOccupied = new Guna.UI2.WinForms.Guna2Button();
+            this.btnReserved = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCleaning = new Guna.UI2.WinForms.Guna2Button();
+            this.btnCancel = new Guna.UI2.WinForms.Guna2Button();
+            this.btnSaveTable = new Guna.UI2.WinForms.Guna2Button();
             this.SuspendLayout();
             // 
-            // label1
+            // guna2BorderlessForm1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(25, 62);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(146, 25);
-            this.label1.TabIndex = 0;
-            this.label1.Text = "Number of Seats";
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(25, 149);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(174, 25);
-            this.label2.TabIndex = 1;
-            this.label2.Text = "Guest or party name";
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(328, 62);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(129, 25);
-            this.label3.TabIndex = 2;
-            this.label3.Text = "Status detailed";
+            this.guna2BorderlessForm1.BorderRadius = 20;
+            this.guna2BorderlessForm1.ContainerControl = this;
+            this.guna2BorderlessForm1.DockIndicatorTransparencyValue = 0.6D;
+            this.guna2BorderlessForm1.TransparentWhileDrag = true;
             // 
             // label4
             // 
             this.label4.AutoSize = true;
             this.label4.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label4.Location = new System.Drawing.Point(25, 248);
+            this.label4.Location = new System.Drawing.Point(33, 144);
             this.label4.Name = "label4";
             this.label4.Size = new System.Drawing.Size(118, 25);
-            this.label4.TabIndex = 3;
+            this.label4.TabIndex = 17;
             this.label4.Text = "Quick actions";
             // 
-            // comboBox1
+            // label2
             // 
-            this.comboBox1.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Location = new System.Drawing.Point(29, 97);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(272, 29);
-            this.comboBox1.TabIndex = 4;
+            this.label2.AutoSize = true;
+            this.label2.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label2.Location = new System.Drawing.Point(289, 48);
+            this.label2.Name = "label2";
+            this.label2.Size = new System.Drawing.Size(174, 25);
+            this.label2.TabIndex = 15;
+            this.label2.Text = "Guest or party name";
             // 
-            // textBox1
+            // label1
             // 
-            this.textBox1.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox1.Location = new System.Drawing.Point(333, 97);
-            this.textBox1.Name = "textBox1";
-            this.textBox1.Size = new System.Drawing.Size(455, 29);
-            this.textBox1.TabIndex = 5;
+            this.label1.AutoSize = true;
+            this.label1.Font = new System.Drawing.Font("Yu Gothic UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label1.Location = new System.Drawing.Point(33, 48);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(146, 25);
+            this.label1.TabIndex = 14;
+            this.label1.Text = "Number of Seats";
             // 
-            // textBox2
+            // txtSeats
             // 
-            this.textBox2.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.textBox2.Location = new System.Drawing.Point(29, 190);
-            this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(759, 29);
-            this.textBox2.TabIndex = 6;
+            this.txtSeats.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtSeats.DefaultText = "";
+            this.txtSeats.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtSeats.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtSeats.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtSeats.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtSeats.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtSeats.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtSeats.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtSeats.Location = new System.Drawing.Point(37, 83);
+            this.txtSeats.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtSeats.Name = "txtSeats";
+            this.txtSeats.PlaceholderText = "";
+            this.txtSeats.SelectedText = "";
+            this.txtSeats.Size = new System.Drawing.Size(212, 29);
+            this.txtSeats.TabIndex = 27;
             // 
-            // button1
+            // txtGuestname
             // 
-            this.button1.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button1.Location = new System.Drawing.Point(29, 294);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(171, 39);
-            this.button1.TabIndex = 7;
-            this.button1.Text = "Available";
-            this.button1.UseVisualStyleBackColor = true;
+            this.txtGuestname.Cursor = System.Windows.Forms.Cursors.IBeam;
+            this.txtGuestname.DefaultText = "";
+            this.txtGuestname.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
+            this.txtGuestname.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(226)))), ((int)(((byte)(226)))), ((int)(((byte)(226)))));
+            this.txtGuestname.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtGuestname.DisabledState.PlaceholderForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(138)))), ((int)(((byte)(138)))), ((int)(((byte)(138)))));
+            this.txtGuestname.FocusedState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtGuestname.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.txtGuestname.HoverState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
+            this.txtGuestname.Location = new System.Drawing.Point(283, 83);
+            this.txtGuestname.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.txtGuestname.Name = "txtGuestname";
+            this.txtGuestname.PlaceholderText = "";
+            this.txtGuestname.SelectedText = "";
+            this.txtGuestname.Size = new System.Drawing.Size(517, 29);
+            this.txtGuestname.TabIndex = 29;
             // 
-            // button2
+            // btnAvailable
             // 
-            this.button2.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button2.Location = new System.Drawing.Point(227, 294);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(171, 39);
-            this.button2.TabIndex = 8;
-            this.button2.Text = "Occupied";
-            this.button2.UseVisualStyleBackColor = true;
+            this.btnAvailable.BackColor = System.Drawing.Color.Transparent;
+            this.btnAvailable.BorderColor = System.Drawing.Color.Green;
+            this.btnAvailable.BorderRadius = 16;
+            this.btnAvailable.BorderThickness = 1;
+            this.btnAvailable.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnAvailable.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnAvailable.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnAvailable.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnAvailable.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(128)))));
+            this.btnAvailable.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAvailable.ForeColor = System.Drawing.Color.DarkGreen;
+            this.btnAvailable.Location = new System.Drawing.Point(37, 177);
+            this.btnAvailable.Name = "btnAvailable";
+            this.btnAvailable.Size = new System.Drawing.Size(171, 39);
+            this.btnAvailable.TabIndex = 30;
+            this.btnAvailable.Text = "Available";
             // 
-            // button3
+            // btnOccupied
             // 
-            this.button3.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button3.Location = new System.Drawing.Point(427, 294);
-            this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(171, 39);
-            this.button3.TabIndex = 9;
-            this.button3.Text = "Reserved";
-            this.button3.UseVisualStyleBackColor = true;
+            this.btnOccupied.BackColor = System.Drawing.Color.Transparent;
+            this.btnOccupied.BorderColor = System.Drawing.Color.Maroon;
+            this.btnOccupied.BorderRadius = 16;
+            this.btnOccupied.BorderThickness = 1;
+            this.btnOccupied.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnOccupied.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnOccupied.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnOccupied.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnOccupied.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
+            this.btnOccupied.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnOccupied.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(64)))), ((int)(((byte)(0)))));
+            this.btnOccupied.Location = new System.Drawing.Point(238, 177);
+            this.btnOccupied.Name = "btnOccupied";
+            this.btnOccupied.Size = new System.Drawing.Size(171, 39);
+            this.btnOccupied.TabIndex = 31;
+            this.btnOccupied.Text = "Occupied";
+        
             // 
-            // button4
+            // btnReserved
             // 
-            this.button4.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button4.Location = new System.Drawing.Point(617, 294);
-            this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(171, 39);
-            this.button4.TabIndex = 10;
-            this.button4.Text = "Cleaning";
-            this.button4.UseVisualStyleBackColor = true;
+            this.btnReserved.BackColor = System.Drawing.Color.Transparent;
+            this.btnReserved.BorderColor = System.Drawing.Color.Navy;
+            this.btnReserved.BorderRadius = 16;
+            this.btnReserved.BorderThickness = 1;
+            this.btnReserved.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnReserved.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnReserved.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnReserved.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnReserved.FillColor = System.Drawing.Color.LightSkyBlue;
+            this.btnReserved.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnReserved.ForeColor = System.Drawing.Color.Navy;
+            this.btnReserved.Location = new System.Drawing.Point(434, 177);
+            this.btnReserved.Name = "btnReserved";
+            this.btnReserved.Size = new System.Drawing.Size(171, 39);
+            this.btnReserved.TabIndex = 32;
+            this.btnReserved.Text = "Reserved";
             // 
-            // button6
+            // btnCleaning
             // 
-            this.button6.BackColor = System.Drawing.Color.Lime;
-            this.button6.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button6.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button6.Location = new System.Drawing.Point(445, 390);
-            this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(272, 46);
-            this.button6.TabIndex = 12;
-            this.button6.Text = "Save Table";
-            this.button6.UseVisualStyleBackColor = false;
+            this.btnCleaning.BackColor = System.Drawing.Color.Transparent;
+            this.btnCleaning.BorderRadius = 16;
+            this.btnCleaning.BorderThickness = 1;
+            this.btnCleaning.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCleaning.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCleaning.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCleaning.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCleaning.FillColor = System.Drawing.Color.Tan;
+            this.btnCleaning.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCleaning.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(64)))), ((int)(((byte)(64)))), ((int)(((byte)(64)))));
+            this.btnCleaning.Location = new System.Drawing.Point(629, 177);
+            this.btnCleaning.Name = "btnCleaning";
+            this.btnCleaning.Size = new System.Drawing.Size(171, 39);
+            this.btnCleaning.TabIndex = 33;
+            this.btnCleaning.Text = "Cleaning";
             // 
-            // button5
+            // btnCancel
             // 
-            this.button5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
-            this.button5.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.button5.Font = new System.Drawing.Font("Yu Gothic UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.button5.Location = new System.Drawing.Point(111, 390);
-            this.button5.Name = "button5";
-            this.button5.Size = new System.Drawing.Size(272, 46);
-            this.button5.TabIndex = 13;
-            this.button5.Text = "Cancel";
-            this.button5.UseVisualStyleBackColor = false;
+            this.btnCancel.BackColor = System.Drawing.Color.Transparent;
+            this.btnCancel.BorderColor = System.Drawing.Color.DimGray;
+            this.btnCancel.BorderRadius = 10;
+            this.btnCancel.BorderThickness = 1;
+            this.btnCancel.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnCancel.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnCancel.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnCancel.FillColor = System.Drawing.Color.White;
+            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCancel.ForeColor = System.Drawing.Color.Black;
+            this.btnCancel.Location = new System.Drawing.Point(333, 312);
+            this.btnCancel.Name = "btnCancel";
+            this.btnCancel.Size = new System.Drawing.Size(171, 39);
+            this.btnCancel.TabIndex = 34;
+            this.btnCancel.Text = "Cancel";
+            // 
+            // btnSaveTable
+            // 
+            this.btnSaveTable.BackColor = System.Drawing.Color.Transparent;
+            this.btnSaveTable.BorderColor = System.Drawing.Color.DimGray;
+            this.btnSaveTable.BorderRadius = 10;
+            this.btnSaveTable.BorderThickness = 1;
+            this.btnSaveTable.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveTable.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnSaveTable.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnSaveTable.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnSaveTable.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnSaveTable.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSaveTable.ForeColor = System.Drawing.Color.White;
+            this.btnSaveTable.Location = new System.Drawing.Point(555, 312);
+            this.btnSaveTable.Name = "btnSaveTable";
+            this.btnSaveTable.Size = new System.Drawing.Size(245, 39);
+            this.btnSaveTable.TabIndex = 35;
+            this.btnSaveTable.Text = "Save table";
             // 
             // frmManageTable
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
-            this.ClientSize = new System.Drawing.Size(828, 471);
-            this.Controls.Add(this.button5);
-            this.Controls.Add(this.button6);
-            this.Controls.Add(this.button4);
-            this.Controls.Add(this.button3);
-            this.Controls.Add(this.button2);
-            this.Controls.Add(this.button1);
-            this.Controls.Add(this.textBox2);
-            this.Controls.Add(this.textBox1);
-            this.Controls.Add(this.comboBox1);
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
+            this.ClientSize = new System.Drawing.Size(828, 399);
+            this.Controls.Add(this.btnSaveTable);
+            this.Controls.Add(this.btnCancel);
+            this.Controls.Add(this.btnCleaning);
+            this.Controls.Add(this.btnReserved);
+            this.Controls.Add(this.btnOccupied);
+            this.Controls.Add(this.btnAvailable);
+            this.Controls.Add(this.txtGuestname);
+            this.Controls.Add(this.txtSeats);
             this.Controls.Add(this.label4);
-            this.Controls.Add(this.label3);
             this.Controls.Add(this.label2);
             this.Controls.Add(this.label1);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "frmManageTable";
             this.Text = "frmManageTable";
             this.ResumeLayout(false);
@@ -200,18 +259,17 @@
 
         #endregion
 
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.Label label3;
+        private Guna.UI2.WinForms.Guna2BorderlessForm guna2BorderlessForm1;
+        private Guna.UI2.WinForms.Guna2TextBox txtSeats;
         private System.Windows.Forms.Label label4;
-        private System.Windows.Forms.ComboBox comboBox1;
-        private System.Windows.Forms.TextBox textBox1;
-        private System.Windows.Forms.TextBox textBox2;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button button2;
-        private System.Windows.Forms.Button button3;
-        private System.Windows.Forms.Button button4;
-        private System.Windows.Forms.Button button6;
-        private System.Windows.Forms.Button button5;
+        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label label1;
+        private Guna.UI2.WinForms.Guna2Button btnOccupied;
+        private Guna.UI2.WinForms.Guna2Button btnAvailable;
+        private Guna.UI2.WinForms.Guna2TextBox txtGuestname;
+        private Guna.UI2.WinForms.Guna2Button btnSaveTable;
+        private Guna.UI2.WinForms.Guna2Button btnCancel;
+        private Guna.UI2.WinForms.Guna2Button btnCleaning;
+        private Guna.UI2.WinForms.Guna2Button btnReserved;
     }
 }

@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -8,8 +8,6 @@ namespace RestoFlow
 {
     public partial class Staff : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
         public Staff()
         {
             InitializeComponent();
@@ -76,7 +74,7 @@ namespace RestoFlow
             LoadStaffList();
             CardHoverHelper.AttachKpiCard(pnlTotalStaff, Color.FromArgb(251, 146, 60));     // Soft Orange
             CardHoverHelper.AttachKpiCard(pnlOnDuty, Color.FromArgb(251, 113, 133));          // Soft Rose
-            CardHoverHelper.AttachKpiCard(pnlOnLeave, Color.FromArgb(52, 211, 153));      // Soft Mint Green
+            CardHoverHelper.AttachKpiCard(pnlOnLeave, Color.FromArgb(52, 211, 153));          // Soft Mint Green
             CardHoverHelper.AttachKpiCard(pnlOffToday, Color.FromArgb(96, 165, 250));
         }
 
@@ -85,10 +83,18 @@ namespace RestoFlow
             if (dgvStaff.Columns.Count == 0)
             {
                 dgvStaff.Columns.Add("colName", "STAFF");
+                dgvStaff.Columns.Add("colUsername", "USERNAME");
                 dgvStaff.Columns.Add("colRole", "ROLE");
                 dgvStaff.Columns.Add("colShift", "SHIFT");
                 dgvStaff.Columns.Add("colContact", "CONTACT");
                 dgvStaff.Columns.Add("colStatus", "STATUS");
+
+                dgvStaff.Columns["colName"].FillWeight = 115;
+                dgvStaff.Columns["colUsername"].FillWeight = 85;
+                dgvStaff.Columns["colRole"].FillWeight = 65;
+                dgvStaff.Columns["colShift"].FillWeight = 85;
+                dgvStaff.Columns["colContact"].FillWeight = 85;
+                dgvStaff.Columns["colStatus"].FillWeight = 75;
 
                 DataGridViewLinkColumn btnEdit = new DataGridViewLinkColumn
                 {
@@ -99,7 +105,7 @@ namespace RestoFlow
                     LinkBehavior = LinkBehavior.NeverUnderline,
                     LinkColor = Color.FromArgb(234, 88, 12),
                     ActiveLinkColor = Color.FromArgb(194, 65, 12),
-                    FillWeight = 45
+                    FillWeight = 40
                 };
                 DataGridViewLinkColumn btnDel = new DataGridViewLinkColumn
                 {
@@ -110,7 +116,7 @@ namespace RestoFlow
                     LinkBehavior = LinkBehavior.NeverUnderline,
                     LinkColor = Color.FromArgb(220, 38, 38),
                     ActiveLinkColor = Color.FromArgb(185, 28, 28),
-                    FillWeight = 55
+                    FillWeight = 50
                 };
                 dgvStaff.Columns.Add(btnEdit);
                 dgvStaff.Columns.Add(btnDel);
@@ -121,7 +127,7 @@ namespace RestoFlow
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = @"
@@ -159,15 +165,17 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string query = @"
-                        SELECT id, full_name, role, ISNULL(NULLIF(shift, ''), '—') AS shift, 
-                               ISNULL(NULLIF(contact_number, ''), '—') AS contact, ISNULL(status, 'On duty') AS status
+                        SELECT id, full_name, ISNULL(NULLIF(username, ''), '—') AS username, role, 
+                               ISNULL(NULLIF(shift, ''), '—') AS shift, 
+                               ISNULL(NULLIF(contact_number, ''), '—') AS contact, 
+                               ISNULL(status, 'On duty') AS status
                         FROM users
                         WHERE LOWER(role) IN ('cashier', 'waiter', 'chef', 'manager')
-                          AND (@search = '' OR full_name LIKE '%' + @search + '%' OR role LIKE '%' + @search + '%')
+                          AND (@search = '' OR full_name LIKE '%' + @search + '%' OR role LIKE '%' + @search + '%' OR ISNULL(username, '') LIKE '%' + @search + '%')
                           AND (@role = 'All roles' OR LOWER(role) = LOWER(@role))
                         ORDER BY full_name ASC";
 
@@ -182,6 +190,7 @@ namespace RestoFlow
                             {
                                 int rowIdx = dgvStaff.Rows.Add(
                                     r["full_name"].ToString(),
+                                    r["username"].ToString(),
                                     r["role"].ToString(),
                                     r["shift"].ToString(),
                                     r["contact"].ToString(),
@@ -205,20 +214,16 @@ namespace RestoFlow
 
             string colName = dgvStaff.Columns[e.ColumnIndex].Name;
 
-            // 1. Circular initial avatar + bold name in STAFF column
             if (colName == "colName" && e.Value != null)
             {
                 e.PaintBackground(e.CellBounds, true);
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
                 string name = e.Value.ToString();
                 string initial = !string.IsNullOrWhiteSpace(name) ? name.Substring(0, 1).ToUpper() : "?";
-
                 int circleSize = 30;
                 int cx = e.CellBounds.X + 12;
                 int cy = e.CellBounds.Y + (e.CellBounds.Height - circleSize) / 2;
                 Rectangle circleRect = new Rectangle(cx, cy, circleSize, circleSize);
-
                 using (SolidBrush bgBrush = new SolidBrush(Color.FromArgb(255, 237, 213)))
                 using (SolidBrush txtBrush = new SolidBrush(Color.FromArgb(194, 65, 12)))
                 using (Font initFont = new Font("Segoe UI", 9F, FontStyle.Bold))
@@ -232,7 +237,6 @@ namespace RestoFlow
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 e.Handled = true;
             }
-            // 2. Soft pastel status pill badge in STATUS column
             else if (colName == "colStatus" && e.Value != null)
             {
                 e.PaintBackground(e.CellBounds, true);
@@ -294,7 +298,7 @@ namespace RestoFlow
                 {
                     try
                     {
-                        using (SqlConnection conn = new SqlConnection(connString))
+                        using (SqlConnection conn = AppSession.Instance.CreateConnection())
                         {
                             conn.Open();
                             new SqlCommand($"UPDATE orders SET waiter_id = NULL WHERE waiter_id = {userId}", conn).ExecuteNonQuery();
@@ -311,8 +315,6 @@ namespace RestoFlow
                     }
                 }
             }
-
-
         }
         private void AnimateNumber(Label lbl, int targetValue)
         {

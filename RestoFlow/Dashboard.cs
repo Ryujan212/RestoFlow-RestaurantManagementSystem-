@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
+using Guna.UI2.WinForms;
 
 namespace RestoFlow
 {
@@ -29,7 +30,73 @@ namespace RestoFlow
             CardHoverHelper.AttachKpiCard(pnlTablesOccupied, Color.FromArgb(96, 165, 250)); // Soft Sky Blue
             CardHoverHelper.AttachKpiCard(pnlLowStockItems, Color.FromArgb(251, 113, 133)); // Soft Rose
 
+            AddViewAllOrdersLink();
             LoadDashboardData();
+        }
+
+        private void AddViewAllOrdersLink()
+        {
+            if (guna2DataGridView1 == null || guna2DataGridView1.Parent == null) return;
+
+            Control cardParent = guna2DataGridView1.Parent;
+            if (cardParent.Controls.ContainsKey("lblViewAllRecentOrders")) return;
+
+            Label lblViewAll = new Label
+            {
+                Name = "lblViewAllRecentOrders",
+                Text = "View all",
+                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(245, 138, 40),
+                BackColor = Color.Transparent,
+                AutoSize = true,
+                Cursor = Cursors.Hand,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right
+            };
+
+            lblViewAll.Location = new Point(guna2DataGridView1.Right - lblViewAll.PreferredWidth - 4, 20);
+
+            lblViewAll.MouseEnter += (s, e) => lblViewAll.Font = new Font(lblViewAll.Font, FontStyle.Bold | FontStyle.Underline);
+            lblViewAll.MouseLeave += (s, e) => lblViewAll.Font = new Font(lblViewAll.Font, FontStyle.Bold);
+            lblViewAll.Click += (s, e) => NavigateToTransactions();
+
+            cardParent.Controls.Add(lblViewAll);
+            lblViewAll.BringToFront();
+        }
+
+        private void NavigateToTransactions()
+        {
+            Form mainForm = this.FindForm();
+            if (mainForm == null) return;
+
+            string[] possibleNames = { "btnTransaction", "btnTransactions", "guna2Button6" };
+            foreach (string name in possibleNames)
+            {
+                Control[] found = mainForm.Controls.Find(name, true);
+                if (found.Length > 0)
+                {
+                    if (found[0] is Button b) { b.PerformClick(); return; }
+                    if (found[0] is Guna2Button gb) { gb.PerformClick(); return; }
+                }
+            }
+
+            foreach (Control c in GetAllControls(mainForm))
+            {
+                if ((c is Button || c is Guna2Button) && c.Text.Trim().StartsWith("Transaction", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (c is Button b) { b.PerformClick(); return; }
+                    if (c is Guna2Button gb) { gb.PerformClick(); return; }
+                }
+            }
+        }
+
+        private IEnumerable<Control> GetAllControls(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                yield return c;
+                foreach (Control child in GetAllControls(c))
+                    yield return child;
+            }
         }
 
         public void LoadDashboardData()
@@ -80,7 +147,6 @@ namespace RestoFlow
                         }
                     }
 
-                    // Count both low-stock ingredients AND low-stock/sold-out menu items
                     int lowIng = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM ingredients WHERE stock_qty <= reorder_level", conn).ExecuteScalar());
                     int lowMenu = 0;
                     string menuStockCol = Convert.ToString(new SqlCommand(@"
@@ -171,24 +237,21 @@ namespace RestoFlow
                 {
                     ucDashTopDish item = new ucDashTopDish();
                     item.SetTopDish(
-                        rank,
-                        r["dish_name"].ToString(),
-                        Convert.ToInt32(r["total_sold"]),
-                        Convert.ToDecimal(r["total_rev"])
+                    rank,
+                    r["dish_name"].ToString(),
+                    Convert.ToInt32(r["total_sold"]),
+                    Convert.ToDecimal(r["total_rev"])
                     );
                     item.Width = flpTopDishes.Width - 20;
                     item.Margin = new Padding(0, 0, 0, 6);
-
                     flpTopDishes.Controls.Add(item);
                     rank++;
                 }
             }
         }
-
         private void LoadRecentOrders(SqlConnection conn)
         {
             Base44GridStyler.Apply(guna2DataGridView1);
-
             if (guna2DataGridView1.Columns.Count == 0)
             {
                 guna2DataGridView1.Columns.Add("colOrder", "ORDER");
@@ -197,53 +260,47 @@ namespace RestoFlow
                 guna2DataGridView1.Columns.Add("colTotal", "TOTAL");
                 guna2DataGridView1.Columns.Add("colStatus", "STATUS");
             }
-
             guna2DataGridView1.Rows.Clear();
-
             string query = @"
-                SELECT TOP 6 
-                    o.id,
-                    CASE 
-                        WHEN t.number IS NULL THEN 'Takeout'
-                        WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
-                        ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
-                    END AS tbl_name,
-                    (SELECT COUNT(1) FROM order_items oi WHERE oi.order_id = o.id) AS item_cnt,
-                    o.total_amount,
-                    UPPER(LEFT(o.status, 1)) + LOWER(SUBSTRING(o.status, 2, LEN(o.status))) AS status
-                FROM orders o
-                LEFT JOIN dining_tables t ON o.table_id = t.id
-                ORDER BY o.id DESC";
-
+SELECT TOP 6
+o.id,
+CASE
+WHEN t.number IS NULL THEN 'Takeout'
+WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
+ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
+END AS tbl_name,
+(SELECT COUNT(1) FROM order_items oi WHERE oi.order_id = o.id) AS item_cnt,
+o.total_amount,
+UPPER(LEFT(o.status, 1)) + LOWER(SUBSTRING(o.status, 2, LEN(o.status))) AS status
+FROM orders o
+LEFT JOIN dining_tables t ON o.table_id = t.id
+ORDER BY o.id DESC";
             using (SqlCommand cmd = new SqlCommand(query, conn))
             using (SqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
                 {
                     guna2DataGridView1.Rows.Add(
-                        "#" + r["id"],
-                        r["tbl_name"].ToString(),
-                        $"{r["item_cnt"]} items",
-                        $"₱{Convert.ToDecimal(r["total_amount"]):N2}",
-                        r["status"].ToString()
+                    "#" + r["id"],
+                    r["tbl_name"].ToString(),
+                    $"{r["item_cnt"]} items",
+                    $"₱{Convert.ToDecimal(r["total_amount"]):N2}",
+                    r["status"].ToString()
                     );
                 }
             }
         }
-
         private void LoadDashboardTables(SqlConnection conn)
         {
             flpDashTableStatus.Controls.Clear();
             int count = 0;
-
             string query = @"
-                SELECT 
-                    REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS clean_num,
-                    seats,
-                    status
-                FROM dining_tables 
-                ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC";
-
+SELECT
+REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS clean_num,
+seats,
+status
+FROM dining_tables
+ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC";
             using (SqlCommand cmd = new SqlCommand(query, conn))
             using (SqlDataReader r = cmd.ExecuteReader())
             {
