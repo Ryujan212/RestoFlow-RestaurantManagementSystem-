@@ -11,8 +11,6 @@ namespace RestoFlow
 {
     public partial class frmManageTable : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
         private int _tableId;
         private string _tableNumber;
         private string _initialStatus;
@@ -37,6 +35,14 @@ namespace RestoFlow
             _tableNumber = tableNumber;
             _initialStatus = string.IsNullOrWhiteSpace(currentStatus) ? "available" : currentStatus.ToLower().Trim();
             _selectedStatus = _initialStatus;
+
+            // Enforce numbers-only input on Seats (1 to 30)
+            txtSeats.MaxLength = 2;
+            txtSeats.KeyPress += (s, e) =>
+            {
+                if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                    e.Handled = true;
+            };
 
             CaptureOriginalColors();
             SetupModalGUI(seats, guestName);
@@ -135,7 +141,7 @@ namespace RestoFlow
             try
             {
                 DataTable dtAvail = new DataTable();
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = @"
@@ -212,14 +218,13 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     using (SqlTransaction trans = conn.BeginTransaction())
                     {
                         try
                         {
-                            // 1. Copy guest_name & waiter_id to target available table and mark occupied
                             string moveTblSql = @"
                                 UPDATE tgt
                                 SET tgt.status = 'occupied',
@@ -229,12 +234,10 @@ namespace RestoFlow
                                 CROSS JOIN dbo.dining_tables src
                                 WHERE tgt.id = @tgtId AND src.id = @srcId;
 
-                                -- 2. Move active orders to new table
                                 UPDATE dbo.orders
                                 SET table_id = @tgtId
                                 WHERE table_id = @srcId AND LOWER(status) IN ('new', 'preparing', 'ready');
 
-                                -- 3. Set old table to cleaning
                                 UPDATE dbo.dining_tables
                                 SET status = 'cleaning', guest_name = NULL, waiter_id = NULL
                                 WHERE id = @srcId;";
@@ -286,6 +289,9 @@ namespace RestoFlow
                 child.Cursor = needsGuest ? Cursors.IBeam : Cursors.No;
             }
             _lblGuestHint.Visible = needsGuest;
+            _lblGuestHint.Text = _selectedStatus == "reserved"
+            ? "Required for reserved tables"
+            : "Left empty, shows Walk-in";
             if (!needsGuest) txtGuestname.Clear();
         }
         private void StyleStatusPill(Guna2Button btn, string statusKey, string label)
@@ -364,22 +370,47 @@ new PointF(13f, 4.5f)
         }
         private void BtnSaveTable_Click(object sender, EventArgs e)
         {
-            if (!int.TryParse(txtSeats.Text.Trim(), out int seats) || seats <= 0)
+            if (!int.TryParse(txtSeats.Text.Trim(), out int seats) || seats <= 0 || seats > 30)
             {
-                MessageBox.Show("Please enter a valid number of seats.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter a valid number of seats (1 to 30).", "Invalid Seat Count", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtSeats.Focus();
                 return;
             }
             string guest = txtGuestname.Text.Trim();
-            if ((_selectedStatus == "occupied" || _selectedStatus == "reserved") && string.IsNullOrEmpty(guest))
+            if (_selectedStatus == "reserved" && string.IsNullOrWhiteSpace(guest))
+            {
+                MessageBox.Show("Please enter the guest or party name for a reserved table.", "Guest Name Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtGuestname.Focus();
+                return;
+            }
+            if (_selectedStatus == "occupied" && string.IsNullOrEmpty(guest))
             {
                 guest = "Walk-in";
             }
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
+                    // Real-world check: warn if marking an occupied table directly as Available while active kitchen orders exist
+                    if (_initialStatus == "occupied" && _selectedStatus == "available")
+                    {
+                        using (SqlCommand chkOrd = new SqlCommand(
+                        "SELECT COUNT(*) FROM dbo.orders WHERE table_id = @id AND LOWER(status) IN ('new', 'preparing', 'ready')", conn))
+                        {
+                            chkOrd.Parameters.AddWithValue("@id", _tableId);
+                            int activeOrders = Convert.ToInt32(chkOrd.ExecuteScalar());
+                            if (activeOrders > 0)
+                            {
+                                MessageBox.Show(
+                                "This table still has active orders in the kitchen.\nPlease mark it as 'Cleaning' after guests leave, or transfer the table first.",
+                                "Active Orders Found",
+                                MessageBoxButtons.OK,
+                                MessageBoxIcon.Warning);
+                                return;
+                            }
+                        }
+                    }
                     string sql = (_selectedStatus == "available" || _selectedStatus == "cleaning")
                     ? "UPDATE dbo.dining_tables SET seats = @seats, status = @st, guest_name = NULL, waiter_id = NULL WHERE id = @id"
                     : "UPDATE dbo.dining_tables SET seats = @seats, status = @st, guest_name = @guest WHERE id = @id";

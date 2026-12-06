@@ -117,6 +117,7 @@
             // cmbInventoryItem
             // 
             this.cmbInventoryItem.BackColor = System.Drawing.Color.Transparent;
+            this.cmbInventoryItem.BorderRadius = 10;
             this.cmbInventoryItem.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbInventoryItem.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbInventoryItem.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
@@ -132,6 +133,7 @@
             // numWasteQty
             // 
             this.numWasteQty.BackColor = System.Drawing.Color.Transparent;
+            this.numWasteQty.BorderRadius = 10;
             this.numWasteQty.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.numWasteQty.DecimalPlaces = 2;
             this.numWasteQty.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -149,6 +151,7 @@
             // cmbReason
             // 
             this.cmbReason.BackColor = System.Drawing.Color.Transparent;
+            this.cmbReason.BorderRadius = 10;
             this.cmbReason.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbReason.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbReason.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
@@ -169,6 +172,7 @@
             // 
             // txtNotes
             // 
+            this.txtNotes.BorderRadius = 10;
             this.txtNotes.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtNotes.DefaultText = "";
             this.txtNotes.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));

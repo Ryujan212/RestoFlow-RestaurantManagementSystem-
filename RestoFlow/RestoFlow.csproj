@@ -162,12 +162,6 @@
     <Compile Include="frmApplyDiscount.Designer.cs">
       <DependentUpon>frmApplyDiscount.cs</DependentUpon>
     </Compile>
-    <Compile Include="frmChooseSize.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="frmChooseSize.Designer.cs">
-      <DependentUpon>frmChooseSize.cs</DependentUpon>
-    </Compile>
     <Compile Include="frmCreatePO.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -212,6 +206,7 @@
       <DependentUpon>Menu.cs</DependentUpon>
     </Compile>
     <Compile Include="MenuItem.cs" />
+    <Compile Include="ModalBackdropHelper.cs" />
     <Compile Include="PointofSale.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -368,9 +363,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="frmApplyDiscount.resx">
       <DependentUpon>frmApplyDiscount.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="frmChooseSize.resx">
-      <DependentUpon>frmChooseSize.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmCreatePO.resx">
       <DependentUpon>frmCreatePO.cs</DependentUpon>

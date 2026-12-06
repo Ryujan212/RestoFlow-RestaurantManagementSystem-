@@ -30,6 +30,7 @@ namespace RestoFlow
         {
             InitializeComponent();
             this.Load += PointofSale_Load;
+            flpPosMenuGrid.Resize += (s, e) => ResizePosMenuCards();
             WireUpEvents();
             this.VisibleChanged += (s, e) =>
             {
@@ -55,6 +56,28 @@ namespace RestoFlow
             SelectOrderType("Dine-in");
             SwitchPaymentMethod("Cash");
             RecalculateTotals();
+        }
+
+        private int GetFourColumnPosCardWidth()
+        {
+            int availW = flpPosMenuGrid.ClientSize.Width;
+            if (availW <= 200) return 150;
+
+            // Leave room for padding (16px) + scrollbar (18px) + 4 cards with 6px left/right margins (8 * 6 = 48px)
+            int cardW = (availW - 16 - 18 - 48) / 4;
+            return Math.Max(135, cardW);
+        }
+
+        private void ResizePosMenuCards()
+        {
+            int targetW = GetFourColumnPosCardWidth();
+            foreach (Control c in flpPosMenuGrid.Controls)
+            {
+                if (c is ucAdminFoodCard card && card.Width != targetW)
+                {
+                    card.Width = targetW;
+                }
+            }
         }
 
         private void LoadRestaurantSettings()
@@ -239,17 +262,15 @@ namespace RestoFlow
                     bool lockCashier = matchedCashier && !AppSession.Instance.IsAdmin;
                     cmbCashier.Enabled = !lockCashier;
                     cmbCashier.Cursor = lockCashier ? Cursors.No : Cursors.Hand;
-
                     SqlDataAdapter daWaiter = new SqlDataAdapter(
-                        "SELECT id, full_name FROM dbo.users WHERE LOWER(role) = 'waiter' AND status = 'On duty' ORDER BY full_name ASC", conn);
+                    "SELECT id, full_name FROM dbo.users WHERE LOWER(role) = 'waiter' AND status = 'On duty' ORDER BY full_name ASC", conn);
                     DataTable dtWaiter = new DataTable();
                     daWaiter.Fill(dtWaiter);
                     cmbAssignWaiter.DisplayMember = "full_name";
                     cmbAssignWaiter.ValueMember = "id";
                     cmbAssignWaiter.DataSource = dtWaiter;
-
                     SqlDataAdapter daTables = new SqlDataAdapter(
-                        @"SELECT id,
+                    @"SELECT id,
 'Table ' + REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') + ' (' + CAST(seats AS VARCHAR) + ' seats) - ' + status AS table_label,
 status,
 ISNULL(guest_name, '') AS guest_name,
@@ -320,12 +341,11 @@ ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC
         }
         private void LoadMenuGrid()
         {
+            flpPosMenuGrid.SuspendLayout();
             flpPosMenuGrid.Controls.Clear();
             flpPosMenuGrid.Padding = new Padding(8, 8, 8, 8);
             string search = txtSearchItems.Text.Trim();
-            int sbSpace = SystemInformation.VerticalScrollBarWidth;
-            int availW = flpPosMenuGrid.ClientSize.Width - flpPosMenuGrid.Padding.Horizontal - sbSpace - 4;
-            int cardW = Math.Max(140, (availW / 4) - 12);
+            int cardW = GetFourColumnPosCardWidth();
             try
             {
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
@@ -347,6 +367,7 @@ ORDER BY name ASC";
                             {
                                 ucAdminFoodCard card = new ucAdminFoodCard();
                                 card.Width = cardW;
+                                card.Margin = new Padding(6);
                                 card.BindPosFood(
                                 Convert.ToInt32(r["id"]),
                                 r["name"].ToString(),
@@ -354,7 +375,6 @@ ORDER BY name ASC";
                                 Convert.ToInt32(r["stock"]),
                                 r["image_url"] != DBNull.Value ? r["image_url"].ToString() : ""
                                 );
-                                card.Margin = new Padding(6);
                                 card.OnFoodClicked += (s, e) => AddItemToCart(card);
                                 flpPosMenuGrid.Controls.Add(card);
                             }
@@ -363,6 +383,10 @@ ORDER BY name ASC";
                 }
             }
             catch { }
+            finally
+            {
+                flpPosMenuGrid.ResumeLayout();
+            }
         }
         private void AddItemToCart(ucAdminFoodCard food)
         {

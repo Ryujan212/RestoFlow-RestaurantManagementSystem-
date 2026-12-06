@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
@@ -11,8 +13,6 @@ namespace RestoFlow
 {
     public partial class Dashboard : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
         public Dashboard()
         {
             InitializeComponent();
@@ -103,7 +103,7 @@ namespace RestoFlow
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
 
@@ -213,41 +213,181 @@ namespace RestoFlow
             Base44GridStyler.AnimateBarChart(chartSalesOverview, labels, values);
         }
 
+        private void ApplyRoundedCorners(Control ctrl, int radius)
+        {
+            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddArc(0, 0, radius, radius, 180, 90);
+                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+                path.CloseAllFigures();
+                ctrl.Region?.Dispose();
+                ctrl.Region = new Region(path);
+            }
+        }
+
+        private Guna2Panel CreateTopDishCard(int rank, string dishName, int totalSold, decimal totalRev, string imageUrl, int cardWidth)
+        {
+            Color bgFill, borderCol, badgeBg, badgeFore, picBg;
+            string badgeText;
+
+            if (rank == 1)
+            {
+                bgFill = Color.FromArgb(255, 251, 235);
+                borderCol = Color.FromArgb(250, 204, 21);
+                badgeBg = Color.FromArgb(254, 240, 138);
+                badgeFore = Color.FromArgb(146, 64, 14);
+                picBg = Color.FromArgb(254, 243, 199);
+                badgeText = "★ #1 GOLD · BEST SELLER";
+            }
+            else if (rank == 2)
+            {
+                bgFill = Color.FromArgb(248, 250, 252);
+                borderCol = Color.FromArgb(203, 213, 225);
+                badgeBg = Color.FromArgb(226, 232, 240);
+                badgeFore = Color.FromArgb(51, 65, 85);
+                picBg = Color.FromArgb(241, 245, 249);
+                badgeText = "★ #2 SILVER · POPULAR";
+            }
+            else if (rank == 3)
+            {
+                bgFill = Color.FromArgb(255, 247, 237);
+                borderCol = Color.FromArgb(251, 146, 60);
+                badgeBg = Color.FromArgb(254, 215, 170);
+                badgeFore = Color.FromArgb(154, 52, 18);
+                picBg = Color.FromArgb(255, 237, 213);
+                badgeText = "★ #3 BRONZE · MUST TRY";
+            }
+            else
+            {
+                bgFill = Color.White;
+                borderCol = Color.FromArgb(232, 228, 224);
+                badgeBg = Color.FromArgb(244, 244, 245);
+                badgeFore = Color.FromArgb(82, 82, 91);
+                picBg = Color.FromArgb(244, 244, 245);
+                badgeText = $"#{rank}";
+            }
+            Guna2Panel card = new Guna2Panel
+            {
+                Size = new Size(cardWidth, 80),
+                BorderRadius = 11,
+                BorderThickness = 1,
+                BorderColor = borderCol,
+                FillColor = bgFill,
+                Margin = new Padding(0, 0, 0, 6)
+            };
+            PictureBox pic = new PictureBox
+            {
+                Location = new Point(10, 12),
+                Size = new Size(56, 56),
+                SizeMode = PictureBoxSizeMode.StretchImage,
+                BackColor = picBg
+            };
+            if (!string.IsNullOrWhiteSpace(imageUrl) && File.Exists(imageUrl))
+            {
+                pic.Image = Image.FromFile(imageUrl);
+            }
+            else
+            {
+                Bitmap fallback = new Bitmap(56, 56);
+                using (Graphics g = Graphics.FromImage(fallback))
+                {
+                    g.Clear(picBg);
+                    using (Font f = new Font("Segoe UI Emoji", 17F))
+                    {
+                        g.DrawString("🍽️", f, new SolidBrush(badgeFore), new PointF(11, 12));
+                    }
+                }
+                pic.Image = fallback;
+            }
+            ApplyRoundedCorners(pic, 10);
+            Label lblBadge = new Label
+            {
+                Text = badgeText,
+                Font = new Font("Segoe UI", 6.8F, FontStyle.Bold),
+                ForeColor = badgeFore,
+                BackColor = badgeBg,
+                Location = new Point(74, 7),
+                AutoSize = true,
+                Padding = new Padding(5, 1, 5, 1)
+            };
+            int revBoxWidth = 116;
+            Label lblName = new Label
+            {
+                Text = dishName,
+                Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 28, 26),
+                BackColor = bgFill,
+                Location = new Point(74, 28),
+                Size = new Size(Math.Max(90, cardWidth - 74 - revBoxWidth - 14), 24),
+                AutoEllipsis = true
+            };
+            Label lblSold = new Label
+            {
+                Text = $"{totalSold:N0} sold",
+                Font = new Font("Segoe UI", 7.8F),
+                ForeColor = Color.FromArgb(113, 113, 122),
+                BackColor = bgFill,
+                Location = new Point(74, 53),
+                Size = new Size(120, 18)
+            };
+            Label lblRev = new Label
+            {
+                Text = $"₱{totalRev:N2}",
+                Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(22, 101, 52),
+                BackColor = bgFill,
+                AutoSize = false,
+                Size = new Size(revBoxWidth, 24),
+                TextAlign = ContentAlignment.MiddleRight,
+                Padding = new Padding(0, 0, 2, 0),
+                Location = new Point(cardWidth - revBoxWidth - 10, 28)
+            };
+            card.Controls.Add(pic);
+            card.Controls.Add(lblBadge);
+            card.Controls.Add(lblName);
+            card.Controls.Add(lblSold);
+            card.Controls.Add(lblRev);
+            return card;
+        }
         private void LoadTopSellingDishes(SqlConnection conn)
         {
+            flpTopDishes.SuspendLayout();
             flpTopDishes.Controls.Clear();
-
+            flpTopDishes.AutoScroll = true;
+            flpTopDishes.WrapContents = false;
+            flpTopDishes.FlowDirection = FlowDirection.TopDown;
+            int cardWidth = Math.Max(220, flpTopDishes.ClientSize.Width - 22);
             string query = @"
-                SELECT TOP 5 
-                    m.name AS dish_name, 
-                    SUM(oi.quantity) AS total_sold, 
-                    SUM(oi.quantity * oi.unit_price) AS total_rev
-                FROM order_items oi
-                JOIN orders o ON oi.order_id = o.id
-                JOIN menu_items m ON oi.menu_item_id = m.id
-                WHERE o.status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
-                GROUP BY m.name
-                ORDER BY total_sold DESC";
-
+SELECT TOP 10
+m.name AS dish_name,
+ISNULL(MAX(m.image_url), '') AS image_url,
+SUM(oi.quantity) AS total_sold,
+SUM(oi.quantity * oi.unit_price) AS total_rev
+FROM order_items oi
+JOIN orders o ON oi.order_id = o.id
+JOIN menu_items m ON oi.menu_item_id = m.id
+WHERE o.status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
+GROUP BY m.name
+ORDER BY total_sold DESC";
             int rank = 1;
             using (SqlCommand cmd = new SqlCommand(query, conn))
             using (SqlDataReader r = cmd.ExecuteReader())
             {
                 while (r.Read())
                 {
-                    ucDashTopDish item = new ucDashTopDish();
-                    item.SetTopDish(
-                    rank,
-                    r["dish_name"].ToString(),
-                    Convert.ToInt32(r["total_sold"]),
-                    Convert.ToDecimal(r["total_rev"])
-                    );
-                    item.Width = flpTopDishes.Width - 20;
-                    item.Margin = new Padding(0, 0, 0, 6);
-                    flpTopDishes.Controls.Add(item);
+                    string dishName = r["dish_name"].ToString();
+                    string imgUrl = r["image_url"].ToString();
+                    int totalSold = Convert.ToInt32(r["total_sold"]);
+                    decimal totalRev = Convert.ToDecimal(r["total_rev"]);
+                    Guna2Panel dishCard = CreateTopDishCard(rank, dishName, totalSold, totalRev, imgUrl, cardWidth);
+                    flpTopDishes.Controls.Add(dishCard);
                     rank++;
                 }
             }
+            flpTopDishes.ResumeLayout();
         }
         private void LoadRecentOrders(SqlConnection conn)
         {

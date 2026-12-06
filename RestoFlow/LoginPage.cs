@@ -12,6 +12,28 @@ namespace RestoFlow
         {
             InitializeComponent();
             lbCreateOne.Cursor = Cursors.Hand;
+
+            // Enforce clean Tab navigation: Username -> Password -> Login button
+            txtUsername.TabIndex = 0;
+            txtUsername.TabStop = true;
+            txtPassword.TabIndex = 1;
+            txtPassword.TabStop = true;
+            btnLogin.TabIndex = 2;
+            btnLogin.TabStop = true;
+
+            // Allow pressing Enter key on Username or Password to log in immediately
+            txtUsername.KeyDown += Input_KeyDown;
+            txtPassword.KeyDown += Input_KeyDown;
+            this.Shown += (s, e) => txtUsername.Focus();
+        }
+
+        private void Input_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                btnLogin_Click(btnLogin, EventArgs.Empty);
+            }
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
@@ -24,6 +46,8 @@ namespace RestoFlow
             if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(pass))
             {
                 MessageBox.Show("Please enter both username and password.", "Login Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                if (string.IsNullOrEmpty(user)) txtUsername.Focus();
+                else txtPassword.Focus();
                 return;
             }
 
@@ -73,6 +97,8 @@ namespace RestoFlow
                 }
 
                 MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txtPassword.SelectAll();
+                txtPassword.Focus();
             }
             catch (Exception ex)
             {

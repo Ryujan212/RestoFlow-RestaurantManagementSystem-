@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Drawing;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace RestoFlow
@@ -14,26 +16,67 @@ namespace RestoFlow
             _editUserId = userId;
             this.Load += FrmAddStaff_Load;
 
+            // Enforce 11-digit numbers-only input on Contact Number
+            txtContact.MaxLength = 11;
+            txtContact.KeyPress += (s, e) =>
+            {
+                if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                    e.Handled = true;
+            };
+
             btnCancel.Click += (s, e) => this.Close();
             btnSaveStaff.Click += btnSaveStaff_Click;
+            cmbShift.SelectedIndexChanged += (s, e) => UpdatePartTimeState();
         }
 
         private void FrmAddStaff_Load(object sender, EventArgs e)
         {
-            if (cmbRole.Items.Count == 0)
-                cmbRole.Items.AddRange(new object[] { "Cashier", "Waiter", "Chef" });
-
+            cmbRole.Items.Clear();
+            cmbRole.Items.AddRange(new object[] { "Cashier", "Waiter", "Chef" });
             if (cmbRole.SelectedIndex < 0) cmbRole.SelectedIndex = 0;
 
-            if (cmbStatus.Items.Count == 0)
-                cmbStatus.Items.AddRange(new object[] { "On duty", "Off today", "On leave" });
+            cmbStatus.Items.Clear();
+            cmbStatus.Items.AddRange(new object[] { "On duty", "Off today", "On leave" });
             if (cmbStatus.SelectedIndex < 0) cmbStatus.SelectedIndex = 0;
+
+            cmbShift.Items.Clear();
+            cmbShift.Items.AddRange(new object[]
+            {
+                "9:00 AM - 6:00 PM (Full-Time)",
+                "6:00 AM - 2:00 PM (Morning)",
+                "10:00 AM - 6:00 PM (Mid Shift)",
+                "2:00 PM - 10:00 PM (Evening)",
+                "Part-Time (Custom Hours)"
+            });
+
+            if (cmbShift.SelectedIndex < 0) cmbShift.SelectedIndex = 0;
+            UpdatePartTimeState();
 
             if (_editUserId > 0)
             {
                 label1.Text = "Edit staff";
                 LoadStaffDetails(_editUserId);
             }
+        }
+
+        private void UpdatePartTimeState()
+        {
+            bool isPartTime = cmbShift.SelectedItem != null &&
+                              cmbShift.SelectedItem.ToString().StartsWith("Part-Time", StringComparison.OrdinalIgnoreCase);
+
+            txtParttime.Enabled = true;
+            txtParttime.ReadOnly = !isPartTime;
+            txtParttime.FillColor = isPartTime ? Color.White : Color.FromArgb(243, 244, 246);
+            txtParttime.PlaceholderText = isPartTime ? "e.g. 1:00 PM - 5:00 PM" : "Select Part-Time in Shift";
+            txtParttime.Cursor = isPartTime ? Cursors.IBeam : Cursors.No;
+
+            foreach (Control child in txtParttime.Controls)
+            {
+                child.Cursor = isPartTime ? Cursors.IBeam : Cursors.No;
+            }
+
+            if (!isPartTime)
+                txtParttime.Clear();
         }
 
         private void LoadStaffDetails(int id)
@@ -53,7 +96,19 @@ namespace RestoFlow
                             {
                                 txtFullName.Text = r["full_name"].ToString();
                                 cmbRole.Text = r["role"].ToString();
-                                txtShift.Text = r["shift"] != DBNull.Value ? r["shift"].ToString() : "";
+
+                                string shiftVal = r["shift"] != DBNull.Value ? r["shift"].ToString() : "";
+                                if (cmbShift.Items.Contains(shiftVal))
+                                {
+                                    cmbShift.SelectedItem = shiftVal;
+                                }
+                                else if (!string.IsNullOrWhiteSpace(shiftVal))
+                                {
+                                    cmbShift.SelectedItem = "Part-Time (Custom Hours)";
+                                    UpdatePartTimeState();
+                                    txtParttime.Text = shiftVal.Replace("Part-Time:", "").Trim();
+                                }
+
                                 txtContact.Text = r["contact_number"] != DBNull.Value ? r["contact_number"].ToString() : "";
                                 cmbStatus.Text = r["status"] != DBNull.Value ? r["status"].ToString() : "On duty";
                                 txtEmail.Text = r["email"] != DBNull.Value ? r["email"].ToString() : "";
@@ -70,7 +125,37 @@ namespace RestoFlow
             if (string.IsNullOrWhiteSpace(txtFullName.Text))
             {
                 MessageBox.Show("Please enter the staff member's full name.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtFullName.Focus();
                 return;
+            }
+
+            string contact = txtContact.Text.Trim();
+            if (string.IsNullOrWhiteSpace(contact))
+            {
+                MessageBox.Show("Please enter the staff member's contact number.", "Contact Number Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtContact.Focus();
+                return;
+            }
+
+            if (!Regex.IsMatch(contact, @"^09\d{9}$"))
+            {
+                MessageBox.Show("Please enter a valid 11-digit Philippine mobile number starting with 09 (e.g. 09171234567).", "Invalid Contact Number", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtContact.Focus();
+                return;
+            }
+
+            string selectedShift = cmbShift.SelectedItem?.ToString() ?? "9:00 AM - 6:00 PM (Full-Time)";
+            string finalShiftValue = selectedShift;
+
+            if (selectedShift.StartsWith("Part-Time", StringComparison.OrdinalIgnoreCase))
+            {
+                if (string.IsNullOrWhiteSpace(txtParttime.Text))
+                {
+                    MessageBox.Show("Please enter the custom part-time hours (e.g. 1:00 PM - 5:00 PM).", "Part-Time Shift Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    txtParttime.Focus();
+                    return;
+                }
+                finalShiftValue = $"Part-Time: {txtParttime.Text.Trim()}";
             }
 
             try
@@ -84,7 +169,6 @@ namespace RestoFlow
 
                     if (_editUserId == 0)
                     {
-                        // Generate unique login username (first name + 3 random digits)
                         string baseName = txtFullName.Text.Trim().Split(' ')[0].ToLower();
                         generatedUser = baseName + new Random().Next(100, 999);
 
@@ -95,8 +179,8 @@ namespace RestoFlow
                             cmd.Parameters.AddWithValue("@name", txtFullName.Text.Trim());
                             cmd.Parameters.AddWithValue("@user", generatedUser);
                             cmd.Parameters.AddWithValue("@role", cmbRole.Text);
-                            cmd.Parameters.AddWithValue("@shift", txtShift.Text.Trim());
-                            cmd.Parameters.AddWithValue("@contact", txtContact.Text.Trim());
+                            cmd.Parameters.AddWithValue("@shift", finalShiftValue);
+                            cmd.Parameters.AddWithValue("@contact", contact);
                             cmd.Parameters.AddWithValue("@status", cmbStatus.Text);
                             cmd.Parameters.AddWithValue("@email", emailVal);
                             cmd.ExecuteNonQuery();
@@ -110,8 +194,8 @@ namespace RestoFlow
                         {
                             cmd.Parameters.AddWithValue("@name", txtFullName.Text.Trim());
                             cmd.Parameters.AddWithValue("@role", cmbRole.Text);
-                            cmd.Parameters.AddWithValue("@shift", txtShift.Text.Trim());
-                            cmd.Parameters.AddWithValue("@contact", txtContact.Text.Trim());
+                            cmd.Parameters.AddWithValue("@shift", finalShiftValue);
+                            cmd.Parameters.AddWithValue("@contact", contact);
                             cmd.Parameters.AddWithValue("@status", cmbStatus.Text);
                             cmd.Parameters.AddWithValue("@email", emailVal);
                             cmd.Parameters.AddWithValue("@id", _editUserId);

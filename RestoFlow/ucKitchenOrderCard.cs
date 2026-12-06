@@ -21,20 +21,22 @@ namespace RestoFlow
             this.BackColor = Color.White;
             this.Load += (s, e) => ApplyRoundedCorners(this, 16);
             this.Resize += (s, e) => ApplyRoundedCorners(this, 16);
-
         }
+
         private void ApplyRoundedCorners(Control ctrl, int radius)
         {
             if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-            path.CloseAllFigures();
-            ctrl.Region = new Region(path);
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddArc(0, 0, radius, radius, 180, 90);
+                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+                path.CloseAllFigures();
+                ctrl.Region?.Dispose();
+                ctrl.Region = new Region(path);
+            }
         }
-
 
         public void BindTicket(int orderId, string tableInfo, string waiterName, DateTime createdAt, string itemsText, string status, DataTable dtChefs, int assignedChefId, string assignedChefName)
         {
@@ -46,15 +48,45 @@ namespace RestoFlow
             lblWaiterName.Text = string.IsNullOrWhiteSpace(waiterName) ? "Walk-in" : waiterName;
             lblOrderItems.Text = itemsText;
 
-            int mins = Math.Max(0, (int)(DateTime.Now - createdAt).TotalMinutes);
-            lblElapsedTime.Text = $"{mins} min";
-            if (mins >= 15)
+            // Real-world KDS elapsed timer formatting & SLA color coding
+            TimeSpan elapsed = DateTime.Now - createdAt;
+            int mins = Math.Max(0, (int)elapsed.TotalMinutes);
+
+            if (createdAt.Date < DateTime.Today || mins >= 180)
             {
+                lblElapsedTime.Text = "Delayed";
                 pnlTimerBadge.FillColor = Color.FromArgb(254, 226, 226);
                 lblElapsedTime.ForeColor = Color.Firebrick;
             }
+            else if (mins >= 60)
+            {
+                int hrs = mins / 60;
+                int remMins = mins % 60;
+                lblElapsedTime.Text = remMins > 0 ? $"{hrs}h {remMins}m" : $"{hrs}h";
+                pnlTimerBadge.FillColor = Color.FromArgb(254, 226, 226);
+                lblElapsedTime.ForeColor = Color.Firebrick;
+            }
+            else if (mins >= 15)
+            {
+                lblElapsedTime.Text = $"{mins} min";
+                pnlTimerBadge.FillColor = Color.FromArgb(254, 226, 226);
+                lblElapsedTime.ForeColor = Color.Firebrick;
+            }
+            else if (mins >= 10)
+            {
+                lblElapsedTime.Text = $"{mins} min";
+                pnlTimerBadge.FillColor = Color.FromArgb(254, 243, 199);
+                lblElapsedTime.ForeColor = Color.FromArgb(180, 83, 9);
+            }
+            else if (mins == 0)
+            {
+                lblElapsedTime.Text = "Just now";
+                pnlTimerBadge.FillColor = Color.FromArgb(220, 252, 231);
+                lblElapsedTime.ForeColor = Color.FromArgb(21, 128, 61);
+            }
             else
             {
+                lblElapsedTime.Text = $"{mins} min";
                 pnlTimerBadge.FillColor = Color.FromArgb(243, 244, 246);
                 lblElapsedTime.ForeColor = Color.DimGray;
             }
@@ -87,7 +119,6 @@ namespace RestoFlow
                 btnKitchenAction.FillColor = Color.FromArgb(22, 163, 74);
             }
 
-            // Ensure card height always includes the full button at the bottom
             int extraItemsHeight = Math.Max(0, lblOrderItems.Bottom - 165);
             label4.Top = 185 + extraItemsHeight;
             cmbChef.Top = 180 + extraItemsHeight;

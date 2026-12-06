@@ -19,7 +19,6 @@ namespace RestoFlow
         public ucAdminFoodCard()
         {
             InitializeComponent();
-            this.Load += (s, e) => CardHoverHelper.Attach(this);
 
             this.Cursor = Cursors.Hand;
             this.Click += TriggerClick;
@@ -27,7 +26,13 @@ namespace RestoFlow
             lblFoodName.Click += TriggerClick;
             lblFoodPrice.Click += TriggerClick;
             lblFoodStock.Click += TriggerClick;
-            this.Load += (s, e) => ApplyRoundedCorners(this, 16);
+
+            this.Load += (s, e) =>
+            {
+                CardHoverHelper.Attach(this);
+                ApplyRoundedCorners(this, 16);
+                ArrangeTextOnly();
+            };
             this.Resize += (s, e) =>
             {
                 ApplyRoundedCorners(this, 16);
@@ -42,6 +47,15 @@ namespace RestoFlow
             int pad = 12;
             int w = this.ClientSize.Width;
 
+            // Stretch & round food picture cleanly inside card
+            if (pcbFoodImage != null)
+            {
+                pcbFoodImage.Left = pad;
+                pcbFoodImage.Width = w - (pad * 2);
+                pcbFoodImage.SizeMode = PictureBoxSizeMode.StretchImage;
+                ApplyRoundedCorners(pcbFoodImage, 12);
+            }
+
             // Clear any Designer MaximumSize height limit and use AutoSize so p/y/g never clip
             lblFoodName.MaximumSize = new Size(w - (pad * 2), 0);
             lblFoodName.MinimumSize = Size.Empty;
@@ -52,11 +66,11 @@ namespace RestoFlow
             lblFoodName.Top = pcbFoodImage.Bottom + 6;
             lblFoodName.BringToFront();
 
-            // Price
+            // Price (Deep Emerald Green so it stands out cleanly from Red "Sold out")
             lblFoodPrice.MaximumSize = Size.Empty;
             lblFoodPrice.AutoSize = true;
             lblFoodPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblFoodPrice.ForeColor = Color.FromArgb(194, 65, 12);
+            lblFoodPrice.ForeColor = Color.FromArgb(22, 101, 52);
             lblFoodPrice.Left = pad;
             lblFoodPrice.Top = this.ClientSize.Height - lblFoodPrice.Height - 10;
 
@@ -71,13 +85,16 @@ namespace RestoFlow
         private void ApplyRoundedCorners(Control ctrl, int radius)
         {
             if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            GraphicsPath path = new GraphicsPath();
-            path.AddArc(0, 0, radius, radius, 180, 90);
-            path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-            path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-            path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-            path.CloseAllFigures();
-            ctrl.Region = new Region(path);
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                path.AddArc(0, 0, radius, radius, 180, 90);
+                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
+                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
+                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
+                path.CloseAllFigures();
+                ctrl.Region?.Dispose();
+                ctrl.Region = new Region(path);
+            }
         }
 
         private void TriggerClick(object sender, EventArgs e)

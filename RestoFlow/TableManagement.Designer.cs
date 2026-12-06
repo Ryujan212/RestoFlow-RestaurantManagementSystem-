@@ -238,7 +238,7 @@
             // 
             // flpReservations
             // 
-            this.flpReservations.BackColor = System.Drawing.Color.Gainsboro;
+            this.flpReservations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
             this.flpReservations.Location = new System.Drawing.Point(1027, 146);
             this.flpReservations.Name = "flpReservations";
             this.flpReservations.Size = new System.Drawing.Size(396, 825);
@@ -286,7 +286,7 @@
             // flpTableContainer
             // 
             this.flpTableContainer.AutoScroll = true;
-            this.flpTableContainer.BackColor = System.Drawing.Color.Gainsboro;
+            this.flpTableContainer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
             this.flpTableContainer.Location = new System.Drawing.Point(11, 210);
             this.flpTableContainer.Name = "flpTableContainer";
             this.flpTableContainer.Size = new System.Drawing.Size(1001, 761);

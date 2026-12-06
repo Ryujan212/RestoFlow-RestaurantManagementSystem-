@@ -13,6 +13,11 @@ namespace RestoFlow
         public string Status { get; private set; }
         public string GuestName { get; private set; }
 
+        private Color _baseBorderColor = Color.FromArgb(187, 247, 208);
+        private Color _baseFillColor = Color.FromArgb(240, 253, 244);
+        private Padding _baseMargin = new Padding(8);
+        private bool _isHovered = false;
+
         public event EventHandler<int> OnRemoveClicked;
         public event EventHandler<(int tableId, string nextStatus)> OnStatusChangeClicked;
         public event EventHandler OnCardClicked;
@@ -20,23 +25,70 @@ namespace RestoFlow
         public TableCard()
         {
             InitializeComponent();
-            this.Load += (s, e) => ApplyRoundedCorners(this, 16);
-            this.Resize += (s, e) => ApplyRoundedCorners(this, 16);
-            this.Load += (s, e) => CardHoverHelper.Attach(this);
+            this.Load += (s, e) =>
+            {
+                _baseMargin = this.Margin;
+                ApplyRoundedCorners(this, 16);
+            };
+            this.Resize += (s, e) =>
+            {
+                ApplyRoundedCorners(this, 16);
+                if (btnCardAction != null)
+                {
+                    btnCardAction.Left = 12;
+                    btnCardAction.Width = this.Width - 24;
+                }
+            };
 
-            AttachCardClick(this);
+            AttachCardInteractions(this);
         }
 
-        private void AttachCardClick(Control parent)
+        private void AttachCardInteractions(Control parent)
         {
-            if (parent == btnCardAction) return;
+            if (parent != btnCardAction)
+            {
+                parent.Cursor = Cursors.Hand;
+                parent.Click += (s, e) => OnCardClicked?.Invoke(this, EventArgs.Empty);
+            }
 
-            parent.Cursor = Cursors.Hand;
-            parent.Click += (s, e) => OnCardClicked?.Invoke(this, EventArgs.Empty);
+            parent.MouseEnter += (s, e) => SetHoverState(true);
+            parent.MouseLeave += (s, e) =>
+            {
+                if (!this.ClientRectangle.Contains(this.PointToClient(Cursor.Position)))
+                {
+                    SetHoverState(false);
+                }
+            };
 
             foreach (Control child in parent.Controls)
             {
-                AttachCardClick(child);
+                AttachCardInteractions(child);
+            }
+        }
+
+        private void SetHoverState(bool hovered)
+        {
+            if (pnlCard == null || this.IsDisposed || _isHovered == hovered) return;
+            _isHovered = hovered;
+
+            if (hovered)
+            {
+                this.Margin = new Padding(
+                    _baseMargin.Left,
+                    Math.Max(0, _baseMargin.Top - 4),
+                    _baseMargin.Right,
+                    _baseMargin.Bottom + 4
+                );
+                pnlCard.BorderThickness = 2;
+                pnlCard.BorderColor = Color.FromArgb(249, 115, 22);
+                pnlCard.FillColor = ControlPaint.Light(_baseFillColor, 0.15f);
+            }
+            else
+            {
+                this.Margin = _baseMargin;
+                pnlCard.BorderThickness = 1;
+                pnlCard.BorderColor = _baseBorderColor;
+                pnlCard.FillColor = _baseFillColor;
             }
         }
 
@@ -73,8 +125,8 @@ namespace RestoFlow
 
             if (Status == "available")
             {
-                pnlCard.FillColor = Color.FromArgb(240, 253, 244);
-                pnlCard.BorderColor = Color.FromArgb(187, 247, 208);
+                _baseFillColor = Color.FromArgb(240, 253, 244);
+                _baseBorderColor = Color.FromArgb(187, 247, 208);
                 pnlStatusColor.BackColor = Color.FromArgb(34, 197, 94);
                 lblStatusText.Text = "Available";
                 lblStatusText.ForeColor = Color.FromArgb(21, 128, 61);
@@ -85,8 +137,8 @@ namespace RestoFlow
             }
             else if (Status == "occupied")
             {
-                pnlCard.FillColor = Color.FromArgb(255, 247, 237);
-                pnlCard.BorderColor = Color.FromArgb(254, 215, 170);
+                _baseFillColor = Color.FromArgb(255, 247, 237);
+                _baseBorderColor = Color.FromArgb(254, 215, 170);
                 pnlStatusColor.BackColor = Color.FromArgb(249, 115, 22);
                 lblStatusText.Text = "Occupied";
                 lblStatusText.ForeColor = Color.FromArgb(194, 65, 12);
@@ -112,8 +164,8 @@ namespace RestoFlow
             }
             else if (Status == "reserved")
             {
-                pnlCard.FillColor = Color.FromArgb(239, 246, 255);
-                pnlCard.BorderColor = Color.FromArgb(191, 219, 254);
+                _baseFillColor = Color.FromArgb(239, 246, 255);
+                _baseBorderColor = Color.FromArgb(191, 219, 254);
                 pnlStatusColor.BackColor = Color.FromArgb(59, 130, 246);
                 lblStatusText.Text = "Reserved";
                 lblStatusText.ForeColor = Color.FromArgb(29, 78, 216);
@@ -127,8 +179,8 @@ namespace RestoFlow
             }
             else
             {
-                pnlCard.FillColor = Color.FromArgb(248, 250, 252);
-                pnlCard.BorderColor = Color.FromArgb(226, 232, 240);
+                _baseFillColor = Color.FromArgb(248, 250, 252);
+                _baseBorderColor = Color.FromArgb(226, 232, 240);
                 pnlStatusColor.BackColor = Color.FromArgb(100, 116, 139);
                 lblStatusText.Text = "Cleaning";
                 lblStatusText.ForeColor = Color.FromArgb(71, 85, 105);
@@ -137,6 +189,10 @@ namespace RestoFlow
                 lblWaiterName.ForeColor = Color.Gray;
                 lblWaiterName.Visible = true;
             }
+
+            pnlCard.FillColor = _baseFillColor;
+            pnlCard.BorderColor = _baseBorderColor;
+            pnlCard.BorderThickness = 1;
 
             if (isEditingFloorPlan)
             {
@@ -173,6 +229,12 @@ namespace RestoFlow
                 btnCardAction.ForeColor = Color.FromArgb(29, 78, 216);
                 btnCardAction.BorderThickness = 1;
                 btnCardAction.BorderColor = Color.FromArgb(191, 219, 254);
+            }
+
+            if (btnCardAction != null)
+            {
+                btnCardAction.Left = 12;
+                btnCardAction.Width = this.Width - 24;
             }
 
             btnCardAction.Click -= BtnCardAction_Click;

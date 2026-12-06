@@ -27,6 +27,7 @@ namespace RestoFlow
             }
 
             Color normalBorder = innerPanel != null ? innerPanel.BorderColor : Color.FromArgb(230, 226, 222);
+            Padding baseMargin = card.Margin;
             bool isHovered = false;
 
             void ApplyHover(bool hover)
@@ -34,20 +35,39 @@ namespace RestoFlow
                 if (card.IsDisposed || isHovered == hover) return;
                 isHovered = hover;
 
-                if (innerPanel != null)
+                if (hover)
                 {
-                    if (hover)
+                    card.Margin = new Padding(
+                        baseMargin.Left,
+                        Math.Max(0, baseMargin.Top - 4),
+                        baseMargin.Right,
+                        baseMargin.Bottom + 4
+                    );
+
+                    if (innerPanel != null)
                     {
                         normalBorder = innerPanel.BorderColor;
                         innerPanel.BorderColor = Color.FromArgb(249, 115, 22);
                         innerPanel.BorderThickness = 2;
+                        innerPanel.ShadowDecoration.Enabled = true;
+                        innerPanel.ShadowDecoration.Depth = 18;
+                        innerPanel.ShadowDecoration.Color = Color.FromArgb(70, 0, 0, 0);
+                        innerPanel.ShadowDecoration.Shadow = new Padding(0, 2, 0, 6);
+                        innerPanel.ShadowDecoration.BorderRadius = innerPanel.BorderRadius;
+                        innerPanel.Invalidate();
                     }
-                    else
+                }
+                else
+                {
+                    card.Margin = baseMargin;
+
+                    if (innerPanel != null)
                     {
                         innerPanel.BorderColor = normalBorder;
                         innerPanel.BorderThickness = 1;
+                        innerPanel.ShadowDecoration.Enabled = false;
+                        innerPanel.Invalidate();
                     }
-                    innerPanel.Invalidate();
                 }
             }
 

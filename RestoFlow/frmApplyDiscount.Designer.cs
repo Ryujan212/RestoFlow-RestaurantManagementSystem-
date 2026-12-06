@@ -263,27 +263,30 @@
             // label4
             // 
             this.label4.AutoSize = true;
+            this.label4.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label4.Location = new System.Drawing.Point(32, 72);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(102, 20);
+            this.label4.Size = new System.Drawing.Size(105, 21);
             this.label4.TabIndex = 2;
             this.label4.Text = "Manager PIN";
             // 
             // lblCustomInputTitle
             // 
             this.lblCustomInputTitle.AutoSize = true;
+            this.lblCustomInputTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblCustomInputTitle.Location = new System.Drawing.Point(191, 9);
             this.lblCustomInputTitle.Name = "lblCustomInputTitle";
-            this.lblCustomInputTitle.Size = new System.Drawing.Size(92, 20);
+            this.lblCustomInputTitle.Size = new System.Drawing.Size(92, 21);
             this.lblCustomInputTitle.TabIndex = 1;
             this.lblCustomInputTitle.Text = "Percent (%)";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
+            this.label2.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.label2.Location = new System.Drawing.Point(32, 9);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(43, 20);
+            this.label2.Size = new System.Drawing.Size(45, 21);
             this.label2.TabIndex = 0;
             this.label2.Text = "Type";
             // 
@@ -487,7 +490,7 @@
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
-            this.BackColor = System.Drawing.Color.White;
+            this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
             this.ClientSize = new System.Drawing.Size(418, 619);
             this.Controls.Add(this.guna2Button1);
             this.Controls.Add(this.btnCancel);

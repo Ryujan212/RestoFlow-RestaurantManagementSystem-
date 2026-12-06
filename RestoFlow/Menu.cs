@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Data.SqlClient; // Kon nag-error ni, ilisdi og: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
@@ -8,7 +8,6 @@ namespace RestoFlow
 {
     public partial class Menu : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private int _selectedCategoryId = 0;
         private bool _isAdmin = true;
 
@@ -17,11 +16,11 @@ namespace RestoFlow
             InitializeComponent();
             _isAdmin = isAdmin;
 
-            // Kon Staff ang naka-login, view-only lang ang Menu (itago ang Add/Category buttons)
             btnAddCategory.Visible = _isAdmin;
             btnAddMenu.Visible = _isAdmin;
 
             this.Load += Menu_Load;
+            flpMenuItemSection.Resize += (s, e) => ResizeMenuCards();
             txtSearchMenu.TextChanged += (s, e) => LoadMenuItems();
 
             btnAddCategory.Click += (s, e) =>
@@ -53,6 +52,28 @@ namespace RestoFlow
             LoadMenuItems();
         }
 
+        private int GetFourColumnCardWidth()
+        {
+            int availW = flpMenuItemSection.ClientSize.Width;
+            if (availW <= 200) return 240;
+
+            // Leave room for vertical scrollbar (20px) + 4 cards with 8px left/right margins (8 * 16 = 64px)
+            int cardW = (availW - 22 - 64) / 4;
+            return Math.Max(200, cardW);
+        }
+
+        private void ResizeMenuCards()
+        {
+            int targetW = GetFourColumnCardWidth();
+            foreach (Control c in flpMenuItemSection.Controls)
+            {
+                if (c is ucMenuFoodCard card && card.Width != targetW)
+                {
+                    card.Width = targetW;
+                }
+            }
+        }
+
         public void LoadCategories()
         {
             flpMenuCatSection.Controls.Clear();
@@ -60,7 +81,7 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string query = "SELECT id, name FROM menu_categories ORDER BY sort_order ASC, name ASC";
@@ -118,12 +139,14 @@ namespace RestoFlow
 
         public void LoadMenuItems()
         {
+            flpMenuItemSection.SuspendLayout();
             flpMenuItemSection.Controls.Clear();
             string search = txtSearchMenu.Text.Trim();
+            int cardW = GetFourColumnCardWidth();
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string query = @"
@@ -157,8 +180,9 @@ namespace RestoFlow
                                 string imgUrl = r["image_url"].ToString();
 
                                 ucMenuFoodCard card = new ucMenuFoodCard();
-                                card.BindMenuItem(itemId, itemName, catName, price, stock, imgUrl, _isAdmin);
+                                card.Width = cardW;
                                 card.Margin = new Padding(8);
+                                card.BindMenuItem(itemId, itemName, catName, price, stock, imgUrl, _isAdmin);
 
                                 card.OnDeleteClicked += (s, e) => DeleteMenuItem(itemId, itemName);
                                 card.OnEditClicked += (s, e) =>
@@ -179,6 +203,10 @@ namespace RestoFlow
             {
                 MessageBox.Show("Error loading menu items: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+            finally
+            {
+                flpMenuItemSection.ResumeLayout();
+            }
         }
 
         private void DeleteMenuItem(int id, string itemName)
@@ -187,7 +215,7 @@ namespace RestoFlow
             {
                 try
                 {
-                    using (SqlConnection conn = new SqlConnection(connString))
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
                         using (SqlCommand cmd = new SqlCommand("DELETE FROM menu_items WHERE id = @id", conn))

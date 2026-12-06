@@ -7,8 +7,6 @@ namespace RestoFlow
 {
     public partial class frmLogWaste : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
         public frmLogWaste()
         {
             InitializeComponent();
@@ -30,11 +28,14 @@ namespace RestoFlow
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     SqlDataAdapter da = new SqlDataAdapter(
-                        "SELECT id, name, name + ' (' + CAST(stock_qty AS VARCHAR) + ' ' + unit + ')' AS label FROM ingredients ORDER BY name ASC", conn);
+                        @"SELECT id, name, ISNULL(stock_qty, 0) AS stock_qty, ISNULL(unit, 'pcs') AS unit,
+                                 name + ' (' + CAST(ISNULL(stock_qty, 0) AS VARCHAR) + ' ' + ISNULL(unit, 'pcs') + ')' AS label 
+                          FROM ingredients 
+                          ORDER BY name ASC", conn);
                     DataTable dt = new DataTable();
                     da.Fill(dt);
                     cmbInventoryItem.DisplayMember = "label";
@@ -51,10 +52,42 @@ namespace RestoFlow
 
         private void btnLogWaste_Click(object sender, EventArgs e)
         {
-            if (cmbInventoryItem.SelectedValue == null || numWasteQty.Value <= 0)
+            if (cmbInventoryItem.SelectedValue == null || cmbInventoryItem.SelectedIndex < 0)
             {
-                MessageBox.Show("Please select an item and enter a valid quantity.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select the inventory item to log as waste.", "Inventory Item Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbInventoryItem.Focus();
                 return;
+            }
+
+            if (numWasteQty.Value <= 0)
+            {
+                MessageBox.Show("Please enter a valid waste quantity greater than 0.", "Quantity Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                numWasteQty.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(cmbReason.Text))
+            {
+                MessageBox.Show("Please select a reason for the wastage/spoilage.", "Reason Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                cmbReason.Focus();
+                return;
+            }
+
+            decimal qty = numWasteQty.Value;
+            if (cmbInventoryItem.SelectedItem is DataRowView selectedRow)
+            {
+                decimal currentStock = Convert.ToDecimal(selectedRow["stock_qty"]);
+                string unit = selectedRow["unit"].ToString();
+                if (qty > currentStock)
+                {
+                    MessageBox.Show(
+                        $"Waste quantity ({qty:0.##} {unit}) cannot exceed the current available stock ({currentStock:0.##} {unit}).",
+                        "Exceeds Current Stock",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    numWasteQty.Focus();
+                    return;
+                }
             }
 
             try
@@ -63,18 +96,35 @@ namespace RestoFlow
                 string itemName = (cmbInventoryItem.SelectedItem is DataRowView row)
                     ? row["name"].ToString()
                     : cmbInventoryItem.Text;
-                decimal qty = numWasteQty.Value;
 
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
 
-                    decimal unitCost = Convert.ToDecimal(new SqlCommand($"SELECT ISNULL(unit_cost, 0) FROM ingredients WHERE id = {ingId}", conn).ExecuteScalar());
+                    decimal unitCost = 0m;
+                    using (SqlCommand costCmd = new SqlCommand("SELECT ISNULL(unit_cost, 0) FROM ingredients WHERE id = @id", conn))
+                    {
+                        costCmd.Parameters.AddWithValue("@id", ingId);
+                        unitCost = Convert.ToDecimal(costCmd.ExecuteScalar());
+                    }
                     decimal totalCost = qty * unitCost;
 
-                    // Get a valid INT user ID for logged_by (or NULL if none exists)
-                    object loggedByObj = new SqlCommand("SELECT TOP 1 id FROM dbo.users ORDER BY id ASC", conn).ExecuteScalar();
-                    object loggedByParam = (loggedByObj != null && loggedByObj != DBNull.Value) ? loggedByObj : (object)DBNull.Value;
+                    // Look up the actual logged-in user ID from dbo.users using AppSession.Instance.LoggedInUser
+                    object loggedByParam = DBNull.Value;
+                    using (SqlCommand userCmd = new SqlCommand(
+                        "SELECT TOP 1 id FROM dbo.users WHERE full_name = @uname OR username = @uname ORDER BY id ASC", conn))
+                    {
+                        userCmd.Parameters.AddWithValue("@uname", AppSession.Instance.LoggedInUser ?? "");
+                        object foundId = userCmd.ExecuteScalar();
+                        if (foundId == null || foundId == DBNull.Value)
+                        {
+                            foundId = new SqlCommand("SELECT TOP 1 id FROM dbo.users ORDER BY id ASC", conn).ExecuteScalar();
+                        }
+                        if (foundId != null && foundId != DBNull.Value)
+                        {
+                            loggedByParam = foundId;
+                        }
+                    }
 
                     // 1. Insert into waste_logs
                     string insSql = @"INSERT INTO waste_logs (ingredient_id, item_name, quantity, reason, cost, notes, logged_by, logged_at)
@@ -84,7 +134,7 @@ namespace RestoFlow
                         cmd.Parameters.AddWithValue("@ingId", ingId);
                         cmd.Parameters.AddWithValue("@itemName", itemName);
                         cmd.Parameters.AddWithValue("@qty", qty);
-                        cmd.Parameters.AddWithValue("@reason", cmbReason.Text);
+                        cmd.Parameters.AddWithValue("@reason", cmbReason.Text.Trim());
                         cmd.Parameters.AddWithValue("@cost", totalCost);
                         cmd.Parameters.AddWithValue("@notes", txtNotes.Text.Trim());
                         cmd.Parameters.AddWithValue("@loggedBy", loggedByParam);

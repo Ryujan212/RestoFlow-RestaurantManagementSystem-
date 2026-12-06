@@ -6,30 +6,33 @@ namespace RestoFlow
 {
     public partial class frmAddCategory : Form
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
+        private bool _isSaving = false;
 
         public frmAddCategory()
         {
             InitializeComponent();
             btnCancel.Click += (s, e) => this.Close();
+            btnSaveCategory.Click -= btnSaveCategory_Click;
             btnSaveCategory.Click += btnSaveCategory_Click;
         }
 
         private void btnSaveCategory_Click(object sender, EventArgs e)
         {
-            string catName = txtCategoryName.Text.Trim(); // Replace with your TextBox name
+            if (_isSaving) return;
+
+            string catName = txtCategoryName.Text.Trim();
 
             if (string.IsNullOrWhiteSpace(catName))
             {
                 MessageBox.Show("Please enter a category name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtCategoryName.Focus();
                 return;
             }
 
-            string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
-
+            _isSaving = true;
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
 
@@ -43,14 +46,17 @@ namespace RestoFlow
                         if (count > 0)
                         {
                             MessageBox.Show($"The category '{catName}' already exists.", "Duplicate Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            txtCategoryName.Focus();
+                            txtCategoryName.SelectAll();
+                            _isSaving = false;
                             return;
                         }
                     }
 
                     // 2. Insert new category with automatic next sort_order
                     string insertQuery = @"
-                INSERT INTO menu_categories (name, sort_order) 
-                VALUES (@name, (SELECT ISNULL(MAX(sort_order), 0) + 1 FROM menu_categories))";
+                        INSERT INTO menu_categories (name, sort_order) 
+                        VALUES (@name, (SELECT ISNULL(MAX(sort_order), 0) + 1 FROM menu_categories))";
 
                     using (SqlCommand insertCmd = new SqlCommand(insertQuery, conn))
                     {
@@ -65,9 +71,9 @@ namespace RestoFlow
             }
             catch (Exception ex)
             {
+                _isSaving = false;
                 MessageBox.Show("Error saving category: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
     }
 }

@@ -15,6 +15,8 @@ namespace RestoFlow
             SetProcessDPIAware();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            Application.AddMessageFilter(new GlobalHandCursor());
+            ModalBackdropHelper.EnableGlobalModalBackdrop();
             Application.Run(new LoginPage());
         }
     }

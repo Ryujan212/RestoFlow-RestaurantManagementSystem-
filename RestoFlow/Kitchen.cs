@@ -119,8 +119,8 @@ namespace RestoFlow
                     foreach (DataRow r in _dtChefs.Rows) names.Add(r["full_name"].ToString());
 
                     lblOnDutyChefs.Text = names.Count > 0
-                        ? "On duty: " + string.Join(", ", names)
-                        : "On duty: No staff on duty";
+                        ? "👨‍🍳  On duty: " + string.Join(", ", names)
+                        : "👨‍🍳  On duty: No chef on duty";
                 }
             }
             catch { }

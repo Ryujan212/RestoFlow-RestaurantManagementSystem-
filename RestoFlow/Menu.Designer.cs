@@ -40,7 +40,7 @@
             // flpMenuItemSection
             // 
             this.flpMenuItemSection.AutoScroll = true;
-            this.flpMenuItemSection.BackColor = System.Drawing.Color.Gainsboro;
+            this.flpMenuItemSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
             this.flpMenuItemSection.Location = new System.Drawing.Point(16, 201);
             this.flpMenuItemSection.Name = "flpMenuItemSection";
             this.flpMenuItemSection.Padding = new System.Windows.Forms.Padding(10);
@@ -50,7 +50,7 @@
             // flpMenuCatSection
             // 
             this.flpMenuCatSection.AutoScroll = true;
-            this.flpMenuCatSection.BackColor = System.Drawing.Color.Gainsboro;
+            this.flpMenuCatSection.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(192)))), ((int)(((byte)(128)))));
             this.flpMenuCatSection.Location = new System.Drawing.Point(16, 106);
             this.flpMenuCatSection.Name = "flpMenuCatSection";
             this.flpMenuCatSection.Padding = new System.Windows.Forms.Padding(10);

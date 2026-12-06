@@ -9,7 +9,6 @@ namespace RestoFlow
 {
     public partial class TableManagement : UserControl
     {
-        private string connString = @"Data Source=localhost;Initial Catalog=restoflow_db;Integrated Security=True;";
         private string _statusFilter = "all";
         private bool _isEditingFloorPlan = false;
         private bool _isAdmin = true;
@@ -20,6 +19,7 @@ namespace RestoFlow
             InitializeComponent();
             _isAdmin = isAdmin;
             this.Load += TableManagement_Load;
+            flpTableContainer.Resize += (s, e) => ResizeTableCards();
             WireUpEvents();
 
             // Auto-check every 30 seconds if a reservation is within 45 mins to lock the table
@@ -41,6 +41,28 @@ namespace RestoFlow
             UpdateFilterPills(btnAllTables);
             LoadTables();
             LoadReservations();
+        }
+
+        private int GetFiveColumnTableWidth()
+        {
+            int availW = flpTableContainer.ClientSize.Width;
+            if (availW <= 200) return 150;
+
+            // Leave room for vertical scrollbar (20px) + 5 cards with 8px left/right margins (10 * 8 = 80px)
+            int cardW = (availW - 22 - 80) / 5;
+            return Math.Max(130, cardW);
+        }
+
+        private void ResizeTableCards()
+        {
+            int targetW = GetFiveColumnTableWidth();
+            foreach (Control c in flpTableContainer.Controls)
+            {
+                if (c is TableCard card && card.Width != targetW)
+                {
+                    card.Width = targetW;
+                }
+            }
         }
 
         private void WireUpEvents()
@@ -70,7 +92,7 @@ namespace RestoFlow
             {
                 int nextTableNum = 1;
 
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
 
@@ -153,12 +175,14 @@ namespace RestoFlow
 
         public void LoadTables()
         {
+            flpTableContainer.SuspendLayout();
             flpTableContainer.Controls.Clear();
             int cntAll = 0, cntAvail = 0, cntOcc = 0, cntRes = 0, cntClean = 0;
+            int cardW = GetFiveColumnTableWidth();
 
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     SyncTimeBasedReservations(conn);
@@ -193,8 +217,9 @@ namespace RestoFlow
                             if (_statusFilter != "all" && st != _statusFilter) continue;
 
                             TableCard card = new TableCard();
-                            card.BindData(id, num, seats, st, waiter, guest, orderNo, _isEditingFloorPlan);
+                            card.Width = cardW;
                             card.Margin = new Padding(8);
+                            card.BindData(id, num, seats, st, waiter, guest, orderNo, _isEditingFloorPlan);
 
                             card.OnRemoveClicked += (s, tblId) => RemoveTable(tblId, num);
                             card.OnStatusChangeClicked += (s, args) => UpdateTableStatus(args.tableId, args.nextStatus);
@@ -209,19 +234,20 @@ namespace RestoFlow
             {
                 MessageBox.Show("Error loading tables: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
+            finally
+            {
+                flpTableContainer.ResumeLayout();
+            }
             btnAllTables.Text = $"All tables · {cntAll}";
             btnAvailable.Text = $"Available · {cntAvail}";
             btnOccupied.Text = $"Occupied · {cntOcc}";
             btnReserved.Text = $"Reserved · {cntRes}";
             btnCleaning.Text = $"Cleaning · {cntClean}";
-
             if (lblDiningSummary != null)
             {
                 lblDiningSummary.Text = $"{cntAvail} of {cntAll} tables available";
             }
         }
-
         private void OpenManageTableModal(int tableId, string tableNumber, int seats, string status, string guestName)
         {
             using (frmManageTable dlg = new frmManageTable(tableId, tableNumber, seats, status, guestName))
@@ -240,7 +266,7 @@ namespace RestoFlow
             {
                 try
                 {
-                    using (SqlConnection conn = new SqlConnection(connString))
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
                         using (SqlCommand cmd = new SqlCommand("DELETE FROM dining_tables WHERE id = @id", conn))
@@ -261,7 +287,7 @@ namespace RestoFlow
         {
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = nextStatus == "available"
@@ -310,7 +336,7 @@ AND LOWER(status) = 'confirmed'";
                 return;
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     using (SqlCommand cmd = new SqlCommand("DELETE FROM reservations WHERE id = @id", conn))
@@ -344,7 +370,7 @@ AND LOWER(status) = 'confirmed'";
             int cardWidth = Math.Max(160, flpReservations.ClientSize.Width - 16 - sbSpace);
             try
             {
-                using (SqlConnection conn = new SqlConnection(connString))
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string query = @"
