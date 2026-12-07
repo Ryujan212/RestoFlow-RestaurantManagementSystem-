@@ -245,7 +245,6 @@ namespace RestoFlow
                     cmbCashier.DisplayMember = "full_name";
                     cmbCashier.ValueMember = "id";
                     cmbCashier.DataSource = dtCashier;
-
                     string loggedUser = AppSession.Instance.LoggedInUser;
                     bool matchedCashier = false;
                     foreach (DataRow r in dtCashier.Rows)
@@ -963,11 +962,6 @@ WHERE id = @tid";
         private void btnGCash_Click(object sender, EventArgs e) => SwitchPaymentMethod("GCash");
         private void btnDineIn_Click(object sender, EventArgs e) => SelectOrderType("Dine-in");
         private void btnTakeout_Click(object sender, EventArgs e) => SelectOrderType("Takeout");
-        private void btnHold_Click(object sender, EventArgs e)
-        {
-            if (flpPosCartItem.Controls.Count == 0) return;
-            MessageBox.Show("Current order placed on hold.", "Order Held", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
         private void flpPosCartItem_Paint(object sender, PaintEventArgs e)
         {
         }

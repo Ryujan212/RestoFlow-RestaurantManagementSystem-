@@ -43,7 +43,6 @@
             this.cmbSelectTable = new Guna.UI2.WinForms.Guna2ComboBox();
             this.btnCheckout = new Guna.UI2.WinForms.Guna2Button();
             this.btnClear = new Guna.UI2.WinForms.Guna2Button();
-            this.btnHold = new Guna.UI2.WinForms.Guna2Button();
             this.btnGCash = new Guna.UI2.WinForms.Guna2Button();
             this.btnCard = new Guna.UI2.WinForms.Guna2Button();
             this.btnCash = new Guna.UI2.WinForms.Guna2Button();
@@ -129,7 +128,6 @@
             this.guna2Panel2.Controls.Add(this.cmbSelectTable);
             this.guna2Panel2.Controls.Add(this.btnCheckout);
             this.guna2Panel2.Controls.Add(this.btnClear);
-            this.guna2Panel2.Controls.Add(this.btnHold);
             this.guna2Panel2.Controls.Add(this.btnGCash);
             this.guna2Panel2.Controls.Add(this.btnCard);
             this.guna2Panel2.Controls.Add(this.btnCash);
@@ -303,7 +301,7 @@
             this.btnCheckout.FillColor = System.Drawing.Color.SeaGreen;
             this.btnCheckout.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnCheckout.ForeColor = System.Drawing.Color.White;
-            this.btnCheckout.Location = new System.Drawing.Point(21, 1137);
+            this.btnCheckout.Location = new System.Drawing.Point(22, 1077);
             this.btnCheckout.Name = "btnCheckout";
             this.btnCheckout.Size = new System.Drawing.Size(374, 45);
             this.btnCheckout.TabIndex = 24;
@@ -320,32 +318,13 @@
             this.btnClear.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
             this.btnClear.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
             this.btnClear.FillColor = System.Drawing.Color.White;
-            this.btnClear.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.btnClear.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnClear.ForeColor = System.Drawing.Color.IndianRed;
-            this.btnClear.Location = new System.Drawing.Point(216, 1077);
+            this.btnClear.Location = new System.Drawing.Point(19, 1137);
             this.btnClear.Name = "btnClear";
-            this.btnClear.Size = new System.Drawing.Size(178, 45);
+            this.btnClear.Size = new System.Drawing.Size(375, 45);
             this.btnClear.TabIndex = 23;
             this.btnClear.Text = "Clear";
-            // 
-            // btnHold
-            // 
-            this.btnHold.BorderRadius = 10;
-            this.btnHold.BorderThickness = 1;
-            this.btnHold.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnHold.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnHold.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnHold.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnHold.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnHold.FillColor = System.Drawing.Color.White;
-            this.btnHold.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.btnHold.ForeColor = System.Drawing.Color.DimGray;
-            this.btnHold.Location = new System.Drawing.Point(20, 1077);
-            this.btnHold.Name = "btnHold";
-            this.btnHold.Size = new System.Drawing.Size(178, 45);
-            this.btnHold.TabIndex = 22;
-            this.btnHold.Text = "Hold order";
-            this.btnHold.Click += new System.EventHandler(this.btnHold_Click);
             // 
             // btnGCash
             // 
@@ -647,7 +626,7 @@
             this.ucAdminFoodCard1.Cursor = System.Windows.Forms.Cursors.Hand;
             this.ucAdminFoodCard1.Location = new System.Drawing.Point(5, 5);
             this.ucAdminFoodCard1.Name = "ucAdminFoodCard1";
-            this.ucAdminFoodCard1.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard1.Size = new System.Drawing.Size(266, 315);
             this.ucAdminFoodCard1.TabIndex = 0;
             this.ucAdminFoodCard1.Tag = "HoverAttached";
             // 
@@ -657,7 +636,7 @@
             this.ucAdminFoodCard2.Cursor = System.Windows.Forms.Cursors.Hand;
             this.ucAdminFoodCard2.Location = new System.Drawing.Point(277, 5);
             this.ucAdminFoodCard2.Name = "ucAdminFoodCard2";
-            this.ucAdminFoodCard2.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard2.Size = new System.Drawing.Size(266, 315);
             this.ucAdminFoodCard2.TabIndex = 1;
             this.ucAdminFoodCard2.Tag = "HoverAttached";
             // 
@@ -667,7 +646,7 @@
             this.ucAdminFoodCard3.Cursor = System.Windows.Forms.Cursors.Hand;
             this.ucAdminFoodCard3.Location = new System.Drawing.Point(549, 5);
             this.ucAdminFoodCard3.Name = "ucAdminFoodCard3";
-            this.ucAdminFoodCard3.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard3.Size = new System.Drawing.Size(266, 315);
             this.ucAdminFoodCard3.TabIndex = 2;
             this.ucAdminFoodCard3.Tag = "HoverAttached";
             // 
@@ -675,9 +654,9 @@
             // 
             this.ucAdminFoodCard4.BackColor = System.Drawing.Color.White;
             this.ucAdminFoodCard4.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.ucAdminFoodCard4.Location = new System.Drawing.Point(5, 269);
+            this.ucAdminFoodCard4.Location = new System.Drawing.Point(5, 326);
             this.ucAdminFoodCard4.Name = "ucAdminFoodCard4";
-            this.ucAdminFoodCard4.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard4.Size = new System.Drawing.Size(266, 315);
             this.ucAdminFoodCard4.TabIndex = 3;
             this.ucAdminFoodCard4.Tag = "HoverAttached";
             // 
@@ -685,9 +664,9 @@
             // 
             this.ucAdminFoodCard5.BackColor = System.Drawing.Color.White;
             this.ucAdminFoodCard5.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.ucAdminFoodCard5.Location = new System.Drawing.Point(277, 269);
+            this.ucAdminFoodCard5.Location = new System.Drawing.Point(277, 326);
             this.ucAdminFoodCard5.Name = "ucAdminFoodCard5";
-            this.ucAdminFoodCard5.Size = new System.Drawing.Size(266, 258);
+            this.ucAdminFoodCard5.Size = new System.Drawing.Size(266, 315);
             this.ucAdminFoodCard5.TabIndex = 4;
             this.ucAdminFoodCard5.Tag = "HoverAttached";
             // 
@@ -749,7 +728,6 @@
         private Guna.UI2.WinForms.Guna2Button btnCash;
         private Guna.UI2.WinForms.Guna2Button btnCheckout;
         private Guna.UI2.WinForms.Guna2Button btnClear;
-        private Guna.UI2.WinForms.Guna2Button btnHold;
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.Label label13;
         private Guna.UI2.WinForms.Guna2ComboBox cmbAssignWaiter;
