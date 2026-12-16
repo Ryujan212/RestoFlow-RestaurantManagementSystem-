@@ -327,31 +327,31 @@
   <data name="&gt;&gt;guna2Panel8.ZOrder" xml:space="preserve">
     <value>0</value>
   </data>
-  <data name="guna2DataGridView1.ColumnHeadersHeight" type="System.Int32, mscorlib">
+  <data name="dgvRecentorders.ColumnHeadersHeight" type="System.Int32, mscorlib">
     <value>4</value>
   </data>
-  <data name="guna2DataGridView1.Location" type="System.Drawing.Point, System.Drawing">
+  <data name="dgvRecentorders.Location" type="System.Drawing.Point, System.Drawing">
     <value>20, 49</value>
   </data>
-  <data name="guna2DataGridView1.RowHeadersWidth" type="System.Int32, mscorlib">
+  <data name="dgvRecentorders.RowHeadersWidth" type="System.Int32, mscorlib">
     <value>62</value>
   </data>
-  <data name="guna2DataGridView1.Size" type="System.Drawing.Size, System.Drawing">
+  <data name="dgvRecentorders.Size" type="System.Drawing.Size, System.Drawing">
     <value>829, 322</value>
   </data>
-  <data name="guna2DataGridView1.TabIndex" type="System.Int32, mscorlib">
+  <data name="dgvRecentorders.TabIndex" type="System.Int32, mscorlib">
     <value>26</value>
   </data>
-  <data name="&gt;&gt;guna2DataGridView1.Name" xml:space="preserve">
-    <value>guna2DataGridView1</value>
+  <data name="&gt;&gt;dgvRecentorders.Name" xml:space="preserve">
+    <value>dgvRecentorders</value>
   </data>
-  <data name="&gt;&gt;guna2DataGridView1.Type" xml:space="preserve">
+  <data name="&gt;&gt;dgvRecentorders.Type" xml:space="preserve">
     <value>Guna.UI2.WinForms.Guna2DataGridView, Guna.UI2, Version=2.0.5.1, Culture=neutral, PublicKeyToken=8b9d14aa5142e261</value>
   </data>
-  <data name="&gt;&gt;guna2DataGridView1.Parent" xml:space="preserve">
+  <data name="&gt;&gt;dgvRecentorders.Parent" xml:space="preserve">
     <value>guna2Panel7</value>
   </data>
-  <data name="&gt;&gt;guna2DataGridView1.ZOrder" xml:space="preserve">
+  <data name="&gt;&gt;dgvRecentorders.ZOrder" xml:space="preserve">
     <value>0</value>
   </data>
   <data name="label2.AutoSize" type="System.Boolean, mscorlib">

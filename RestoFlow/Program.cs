@@ -17,7 +17,11 @@ namespace RestoFlow
             Application.SetCompatibleTextRenderingDefault(false);
             Application.AddMessageFilter(new GlobalHandCursor());
             ModalBackdropHelper.EnableGlobalModalBackdrop();
+            ThemeHelper.InstallGlobalNumericFix();
+
             Application.Run(new LoginPage());
+           
+
         }
     }
 }

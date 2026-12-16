@@ -34,7 +34,7 @@
             this.btnPlus = new Guna.UI2.WinForms.Guna2Button();
             this.lblCartQty = new System.Windows.Forms.Label();
             this.lblCartSubtota = new System.Windows.Forms.Label();
-            this.btnRemoveItem = new Guna.UI2.WinForms.Guna2Button();
+            this.btnVoidItem = new Guna.UI2.WinForms.Guna2Button();
             this.SuspendLayout();
             // 
             // lblCartItemName
@@ -116,28 +116,28 @@
             this.lblCartSubtota.TabIndex = 5;
             this.lblCartSubtota.Text = "₱145.00";
             // 
-            // btnRemoveItem
+            // btnVoidItem
             // 
-            this.btnRemoveItem.BackColor = System.Drawing.Color.Transparent;
-            this.btnRemoveItem.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
-            this.btnRemoveItem.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
-            this.btnRemoveItem.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
-            this.btnRemoveItem.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnRemoveItem.FillColor = System.Drawing.Color.White;
-            this.btnRemoveItem.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRemoveItem.ForeColor = System.Drawing.Color.Firebrick;
-            this.btnRemoveItem.Location = new System.Drawing.Point(312, 13);
-            this.btnRemoveItem.Name = "btnRemoveItem";
-            this.btnRemoveItem.Size = new System.Drawing.Size(34, 26);
-            this.btnRemoveItem.TabIndex = 6;
-            this.btnRemoveItem.Text = "🗑";
+            this.btnVoidItem.BackColor = System.Drawing.Color.Transparent;
+            this.btnVoidItem.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnVoidItem.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnVoidItem.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnVoidItem.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnVoidItem.FillColor = System.Drawing.Color.White;
+            this.btnVoidItem.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnVoidItem.ForeColor = System.Drawing.Color.Firebrick;
+            this.btnVoidItem.Location = new System.Drawing.Point(312, 13);
+            this.btnVoidItem.Name = "btnVoidItem";
+            this.btnVoidItem.Size = new System.Drawing.Size(34, 26);
+            this.btnVoidItem.TabIndex = 6;
+            this.btnVoidItem.Text = "🗑";
             // 
             // ucPosCartItem
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(9F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.BackColor = System.Drawing.Color.White;
-            this.Controls.Add(this.btnRemoveItem);
+            this.Controls.Add(this.btnVoidItem);
             this.Controls.Add(this.lblCartSubtota);
             this.Controls.Add(this.lblCartQty);
             this.Controls.Add(this.btnPlus);
@@ -159,6 +159,6 @@
         private Guna.UI2.WinForms.Guna2Button btnPlus;
         private System.Windows.Forms.Label lblCartQty;
         private System.Windows.Forms.Label lblCartSubtota;
-        private Guna.UI2.WinForms.Guna2Button btnRemoveItem;
+        private Guna.UI2.WinForms.Guna2Button btnVoidItem;
     }
 }

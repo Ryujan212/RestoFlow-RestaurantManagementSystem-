@@ -12,6 +12,7 @@ namespace RestoFlow
         {
             InitializeComponent();
             this.Load += Staff_Load;
+            ThemeHelper.ApplyGlobalGlassTheme(this);
 
             txtSearchStaff.TextChanged += (s, e) => LoadStaffList();
             cmbRoleFilter.SelectedIndexChanged += (s, e) => LoadStaffList();
@@ -66,7 +67,7 @@ namespace RestoFlow
         private void Staff_Load(object sender, EventArgs e)
         {
             cmbRoleFilter.Items.Clear();
-            cmbRoleFilter.Items.AddRange(new object[] { "All roles", "Cashier", "Waiter", "Chef", "Manager" });
+            cmbRoleFilter.Items.AddRange(new object[] { "All roles", "Cashier", "Waiter", "Chef" });
             cmbRoleFilter.SelectedIndex = 0;
 
             SetupColumnsIfNeeded();
@@ -137,7 +138,7 @@ namespace RestoFlow
                             SUM(CASE WHEN status = 'Off today' THEN 1 ELSE 0 END) AS off_duty,
                             SUM(CASE WHEN status = 'On leave' THEN 1 ELSE 0 END) AS on_leave
                         FROM users
-                        WHERE LOWER(role) IN ('cashier', 'waiter', 'chef', 'manager')";
+                        WHERE LOWER(role) IN ('cashier', 'waiter', 'chef')";
 
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     using (SqlDataReader r = cmd.ExecuteReader())
@@ -174,7 +175,7 @@ namespace RestoFlow
                                ISNULL(NULLIF(contact_number, ''), '—') AS contact, 
                                ISNULL(status, 'On duty') AS status
                         FROM users
-                        WHERE LOWER(role) IN ('cashier', 'waiter', 'chef', 'manager')
+                        WHERE LOWER(role) IN ('cashier', 'waiter', 'chef')
                           AND (@search = '' OR full_name LIKE '%' + @search + '%' OR role LIKE '%' + @search + '%' OR ISNULL(username, '') LIKE '%' + @search + '%')
                           AND (@role = 'All roles' OR LOWER(role) = LOWER(@role))
                         ORDER BY full_name ASC";
@@ -275,6 +276,7 @@ namespace RestoFlow
                 e.Handled = true;
             }
         }
+
         private void dgvStaff_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -316,6 +318,7 @@ namespace RestoFlow
                 }
             }
         }
+
         private void AnimateNumber(Label lbl, int targetValue)
         {
             if (targetValue == 0) { lbl.Text = "0"; return; }

@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
+using Guna.UI2.WinForms;
 
 namespace RestoFlow
 {
@@ -11,42 +13,287 @@ namespace RestoFlow
         public int MenuItemId { get; private set; }
         public event EventHandler OnEditClicked;
         public event EventHandler OnDeleteClicked;
+        public event EventHandler OnSelectionToggled;
+
+        private bool _multiSelectMode = false;
+        private bool _isSelected = false;
+        private Label _customCheckBadge;
+        private int _lastWidth = -1;
+
+        private static readonly Dictionary<string, Image> _menuThumbCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object _cacheLock = new object();
 
         public ucMenuFoodCard()
         {
             InitializeComponent();
-            btnEdit.Click += (s, e) => OnEditClicked?.Invoke(this, EventArgs.Empty);
-            btnDelete.Click += (s, e) => OnDeleteClicked?.Invoke(this, EventArgs.Empty);
+            this.DoubleBuffered = true;
+            this.BackColor = Color.White;
+
+            if (lblCategory != null)
+            {
+                lblCategory.UseMnemonic = false;
+            }
+            if (lblFoodName != null)
+            {
+                lblFoodName.UseMnemonic = false;
+            }
+
+            HideDesignerCheckBoxes(this);
+
+            btnEdit.Click += (s, e) =>
+            {
+                if (_multiSelectMode)
+                {
+                    OnSelectionToggled?.Invoke(this, EventArgs.Empty);
+                    return;
+                }
+                OnEditClicked?.Invoke(this, EventArgs.Empty);
+            };
+
+            btnDelete.Click += (s, e) =>
+            {
+                if (_multiSelectMode)
+                {
+                    OnSelectionToggled?.Invoke(this, EventArgs.Empty);
+                    return;
+                }
+                OnDeleteClicked?.Invoke(this, EventArgs.Empty);
+            };
+
+            WireCardSelectionClicks(this);
 
             this.Load += (s, e) =>
             {
                 CardHoverHelper.Attach(this);
                 LayoutCardElements();
+                SyncCheckBoxVisuals();
             };
-            this.Resize += (s, e) => LayoutCardElements();
+            this.Resize += (s, e) =>
+            {
+                if (this.Width != _lastWidth)
+                {
+                    _lastWidth = this.Width;
+                    LayoutCardElements();
+                }
+            };
+        }
+
+        // Thread-safe thumbnail preloader (called inside Task.Run so UI thread never freezes)
+        public static Image PreloadMenuThumbnail(string imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath)) return null;
+
+            lock (_cacheLock)
+            {
+                if (_menuThumbCache.TryGetValue(imagePath, out Image cached))
+                {
+                    return cached;
+                }
+            }
+
+            if (!File.Exists(imagePath)) return null;
+
+            try
+            {
+                using (var fs = new FileStream(imagePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var rawImg = Image.FromStream(fs))
+                {
+                    Bitmap thumb = new Bitmap(240, 140);
+                    using (Graphics g = Graphics.FromImage(thumb))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(rawImg, 0, 0, 240, 140);
+                    }
+                    lock (_cacheLock)
+                    {
+                        if (!_menuThumbCache.ContainsKey(imagePath))
+                            _menuThumbCache[imagePath] = thumb;
+                        else
+                            thumb.Dispose();
+
+                        return _menuThumbCache[imagePath];
+                    }
+                }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private void HideDesignerCheckBoxes(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is Guna2CheckBox || c is CheckBox)
+                {
+                    c.Visible = false;
+                }
+                if (c.HasChildren)
+                {
+                    HideDesignerCheckBoxes(c);
+                }
+            }
+        }
+
+        private void WireCardSelectionClicks(Control parent)
+        {
+            if (parent == this)
+            {
+                this.MouseDown += (s, e) =>
+                {
+                    if (_multiSelectMode && e.Button == MouseButtons.Left)
+                        OnSelectionToggled?.Invoke(this, EventArgs.Empty);
+                };
+            }
+
+            foreach (Control child in parent.Controls)
+            {
+                if (child == btnEdit || child == btnDelete)
+                    continue;
+
+                child.MouseDown += (s, e) =>
+                {
+                    if (_multiSelectMode && e.Button == MouseButtons.Left)
+                        OnSelectionToggled?.Invoke(this, EventArgs.Empty);
+                };
+
+                if (child.HasChildren)
+                {
+                    WireCardSelectionClicks(child);
+                }
+            }
+        }
+
+        private void SyncCheckBoxVisuals()
+        {
+            HideDesignerCheckBoxes(this);
+
+            Control cardSurface = this;
+            foreach (Control c in this.Controls)
+            {
+                if (c is Guna2Panel gp && gp.Width >= this.Width - 10)
+                {
+                    cardSurface = gp;
+                    break;
+                }
+            }
+
+            if (_customCheckBadge == null || _customCheckBadge.IsDisposed)
+            {
+                _customCheckBadge = new Label
+                {
+                    AutoSize = false,
+                    Size = new Size(24, 24),
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Cursor = Cursors.Hand
+                };
+                _customCheckBadge.Paint += CustomCheckBadge_Paint;
+                _customCheckBadge.MouseDown += (s, e) =>
+                {
+                    if (_multiSelectMode && e.Button == MouseButtons.Left)
+                        OnSelectionToggled?.Invoke(this, EventArgs.Empty);
+                };
+                cardSurface.Controls.Add(_customCheckBadge);
+            }
+            else if (_customCheckBadge.Parent != cardSurface)
+            {
+                _customCheckBadge.Parent = cardSurface;
+            }
+
+            _customCheckBadge.Location = new Point(cardSurface.ClientSize.Width - 36, 9);
+            _customCheckBadge.Text = _isSelected ? "✓" : "";
+            _customCheckBadge.ForeColor = Color.White;
+            _customCheckBadge.BackColor = _isSelected ? Color.FromArgb(249, 115, 22) : Color.White;
+            _customCheckBadge.Visible = _multiSelectMode;
+
+            if (_multiSelectMode)
+            {
+                _customCheckBadge.BringToFront();
+                _customCheckBadge.Invalidate();
+            }
+        }
+
+        private void CustomCheckBadge_Paint(object sender, PaintEventArgs e)
+        {
+            if (!(sender is Label lbl)) return;
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (Pen borderPen = new Pen(_isSelected ? Color.FromArgb(234, 88, 12) : Color.FromArgb(170, 165, 160), 2f))
+            {
+                e.Graphics.DrawRectangle(borderPen, 1, 1, lbl.Width - 3, lbl.Height - 3);
+            }
+        }
+
+        public void SetMultiSelectState(bool multiSelectMode, bool isSelected)
+        {
+            _multiSelectMode = multiSelectMode;
+            _isSelected = multiSelectMode && isSelected;
+
+            this.BackColor = _isSelected ? Color.FromArgb(255, 237, 213) : Color.White;
+
+            foreach (Control c in this.Controls)
+            {
+                if (c is Guna2Panel gp)
+                {
+                    gp.FillColor = _isSelected ? Color.FromArgb(255, 237, 213) : Color.White;
+                    gp.BorderColor = _isSelected ? Color.FromArgb(249, 115, 22) : Color.FromArgb(230, 226, 222);
+                    gp.BorderThickness = _isSelected ? 2 : 1;
+                }
+            }
+
+            SyncCheckBoxVisuals();
+
+            this.Cursor = _multiSelectMode ? Cursors.Hand : Cursors.Default;
+            this.Invalidate(true);
         }
 
         private void LayoutCardElements()
         {
-            ApplyRoundedCorners(this, 16);
+            int contentWidth = Math.Max(120, this.Width - 28);
+
+            if (lblCategory != null)
+            {
+                lblCategory.UseMnemonic = false;
+                lblCategory.AutoSize = false;
+                lblCategory.Left = 14;
+                lblCategory.Width = Math.Max(80, contentWidth - 30);
+                lblCategory.Height = 20;
+                lblCategory.AutoEllipsis = true;
+            }
 
             if (picFood != null)
             {
                 picFood.Left = 14;
-                picFood.Width = this.Width - 28;
+                picFood.Width = contentWidth;
                 picFood.SizeMode = PictureBoxSizeMode.StretchImage;
                 ApplyRoundedCorners(picFood, 12);
+            }
+
+            if (lblFoodName != null)
+            {
+                lblFoodName.UseMnemonic = false;
+                lblFoodName.AutoSize = false;
+                lblFoodName.Left = 14;
+                lblFoodName.Width = contentWidth;
+                lblFoodName.Height = Math.Max(36, (lblPrice != null ? lblPrice.Top - lblFoodName.Top - 6 : 38));
+                lblFoodName.AutoEllipsis = true;
+                lblFoodName.TextAlign = ContentAlignment.TopLeft;
             }
 
             if (btnEdit != null && btnDelete != null)
             {
                 int gap = 10;
-                int btnW = (this.Width - 28 - gap) / 2;
+                int btnW = (contentWidth - gap) / 2;
                 btnEdit.Left = 14;
                 btnEdit.Width = btnW;
+
                 btnDelete.Left = btnEdit.Right + gap;
                 btnDelete.Width = btnW;
             }
+
+            ApplyRoundedCorners(this, 16);
+            SyncCheckBoxVisuals();
         }
 
         private void ApplyRoundedCorners(Control ctrl, int radius)
@@ -67,12 +314,15 @@ namespace RestoFlow
         public void BindMenuItem(int id, string name, string category, decimal price, int stock, string imagePath, bool isAdmin)
         {
             MenuItemId = id;
+            this.BackColor = Color.White;
+            lblFoodName.UseMnemonic = false;
+            lblCategory.UseMnemonic = false;
+
             lblFoodName.Text = name;
             lblCategory.Text = category;
             lblPrice.Text = $"₱{price:N2}";
             lblStock.Text = stock.ToString();
 
-            // Red when 0 stock, Amber when low (1-5), Blue when healthy (6+)
             lblStock.ForeColor = stock <= 0
                 ? Color.FromArgb(220, 38, 38)
                 : (stock <= 5
@@ -82,9 +332,10 @@ namespace RestoFlow
             btnEdit.Visible = isAdmin;
             btnDelete.Visible = isAdmin;
 
-            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            Image thumb = PreloadMenuThumbnail(imagePath);
+            if (thumb != null)
             {
-                picFood.Image = Image.FromFile(imagePath);
+                picFood.Image = thumb;
             }
 
             LayoutCardElements();

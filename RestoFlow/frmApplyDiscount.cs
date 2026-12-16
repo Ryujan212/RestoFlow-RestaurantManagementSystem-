@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
@@ -11,63 +12,130 @@ namespace RestoFlow
         public decimal DiscountAmount { get; private set; } = 0m;
         public decimal VatAmount { get; private set; } = 0m;
         public decimal FinalTotal { get; private set; } = 0m;
-        public bool IsVatExempt { get; private set; } = false;
+        public bool IsVatExempt { get; private set; } = true;
 
         private decimal _subtotal;
         private string _mode = "None";
+        private string _validOwnerPin = "1234";
 
-        // Store original positions from Designer (when pnlCustomRow is visible)
-        private int _origVatTop;
-        private int _origSummaryTop;
-        private int _origCancelTop;
-        private int _origApplyTop;
-        private int _origFormHeight;
+        private int _baseSummaryTop;
+        private int _baseCancelTop;
+        private int _baseApplyTop;
+        private int _baseFormHeight;
 
         public frmApplyDiscount(decimal subtotal)
         {
             InitializeComponent();
             _subtotal = subtotal;
+            _validOwnerPin = LoadOwnerPinFromDb();
 
-            // Capture the Designer Y positions before collapsing pnlCustomRow
-            _origVatTop = pnlVatBox.Top;
-            _origSummaryTop = pnlSummaryBox.Top;
-            _origCancelTop = btnCancel.Top;
-            _origApplyTop = guna2Button1.Top;
-            _origFormHeight = this.Height;
+            if (pnlVatBox != null) pnlVatBox.Visible = false;
+            if (lblModalVat != null) lblModalVat.Visible = false;
+            HideVatLabelsInSummary();
 
-            if (cmbCustomType.Items.Count > 0) cmbCustomType.SelectedIndex = 0;
+            ModalBackdropHelper.MaskPasswordBox(txtManagerPin);
 
-            SetMode("None", false);
+            cmbCustomType.Items.Clear();
+            cmbCustomType.Items.AddRange(new object[]
+            {
+                "Promo / Voucher (%)",
+                "VIP / Loyalty Card (%)",
+                "Gift Voucher / Fixed Off (₱)",
+                "Store Owner Discount (%) [PIN]",
+                "Service Recovery / Comp (₱) [PIN]"
+            });
 
-            btnNoDiscount.Click += (s, e) => SetMode("None", false);
-            btnSenior.Click += (s, e) => SetMode("Senior Citizen 20%", true);
-            btnPwd.Click += (s, e) => SetMode("PWD 20%", true);
+            int vatShift = (pnlVatBox != null && pnlSummaryBox != null)
+                ? Math.Max(0, pnlSummaryBox.Top - pnlVatBox.Top)
+                : 0;
+
+            _baseSummaryTop = pnlSummaryBox.Top - vatShift;
+            _baseCancelTop = btnCancel.Top - vatShift;
+            _baseApplyTop = guna2Button1.Top - vatShift;
+            _baseFormHeight = this.Height - vatShift;
+
+            cmbCustomType.SelectedIndex = 0;
+
+            SetMode("None");
+
+            btnNoDiscount.Click += (s, e) => SetMode("None");
+            btnSenior.Click += (s, e) => SetMode("Senior Citizen 20%");
+            btnPwd.Click += (s, e) => SetMode("PWD 20%");
             btnCustom.Click += (s, e) =>
             {
                 txtManagerPin.Clear();
-                SetMode("Custom", tglVatExempt.Checked);
+                SetMode("Custom");
             };
 
             cmbCustomType.SelectedIndexChanged += (s, e) =>
             {
-                lblCustomInputTitle.Text = cmbCustomType.SelectedIndex == 0 ? "Percent (%)" : "Amount (₱)";
+                bool isPercent = IsSelectedCustomPercent();
+                lblCustomInputTitle.Text = isPercent ? "Percent (%)" : "Amount (₱)";
+                numCustomValue.Maximum = isPercent ? 100 : Math.Max(100000, _subtotal);
+                if (isPercent && numCustomValue.Value > 100) numCustomValue.Value = 100;
+                txtManagerPin.Clear();
                 Recalculate();
             };
 
             numCustomValue.ValueChanged += (s, e) => Recalculate();
             txtManagerPin.TextChanged += (s, e) => Recalculate();
-            tglVatExempt.CheckedChanged += (s, e) => Recalculate();
 
             btnCancel.Click += (s, e) => this.Close();
             guna2Button1.Click += (s, e) => { this.DialogResult = DialogResult.OK; this.Close(); };
         }
 
-        private void SetMode(string mode, bool vatExempt)
+        private string LoadOwnerPinFromDb()
+        {
+            try
+            {
+                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                {
+                    conn.Open();
+                    object val = new SqlCommand("SELECT TOP 1 manager_pin FROM dbo.restaurant_settings WHERE id = 1", conn).ExecuteScalar();
+                    string pin = val?.ToString().Trim();
+                    if (!string.IsNullOrEmpty(pin)) return pin;
+                }
+            }
+            catch { }
+            return "1234";
+        }
+
+        private void HideVatLabelsInSummary()
+        {
+            if (pnlSummaryBox == null) return;
+            foreach (Control c in pnlSummaryBox.Controls)
+            {
+                if (c is Label lbl && !string.IsNullOrWhiteSpace(lbl.Text) &&
+                    lbl.Text.IndexOf("VAT", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    lbl.Visible = false;
+                }
+            }
+        }
+
+        private bool IsSelectedCustomPercent()
+        {
+            string sel = cmbCustomType.SelectedItem?.ToString() ?? "";
+            return sel.Contains("(%)");
+        }
+
+        private bool RequiresManagerPin()
+        {
+            string sel = cmbCustomType.SelectedItem?.ToString() ?? "";
+            return sel.Contains("[PIN]") || sel.Contains("Owner") || sel.Contains("Comp");
+        }
+
+        private string GetShortCustomCategory()
+        {
+            string sel = cmbCustomType.SelectedItem?.ToString() ?? "Custom";
+            int idx = sel.IndexOf('(');
+            return idx > 0 ? sel.Substring(0, idx).Trim() : sel;
+        }
+
+        private void SetMode(string mode)
         {
             _mode = mode;
-            tglVatExempt.Checked = vatExempt;
 
-            // Highlight only the active option card (Base44 style)
             StyleOptionCard(btnNoDiscount, mode == "None");
             StyleOptionCard(btnSenior, mode == "Senior Citizen 20%");
             StyleOptionCard(btnPwd, mode == "PWD 20%");
@@ -76,14 +144,12 @@ namespace RestoFlow
             bool showCustom = (mode == "Custom");
             pnlCustomRow.Visible = showCustom;
 
-            // Calculate how much vertical space to collapse when Custom row is hidden
-            int offset = showCustom ? 0 : (_origVatTop - pnlCustomRow.Top);
+            int customHeight = showCustom ? 0 : Math.Max(0, (pnlVatBox != null ? pnlVatBox.Top : _baseSummaryTop) - pnlCustomRow.Top);
 
-            pnlVatBox.Top = _origVatTop - offset;
-            pnlSummaryBox.Top = _origSummaryTop - offset;
-            btnCancel.Top = _origCancelTop - offset;
-            guna2Button1.Top = _origApplyTop - offset;
-            this.Height = _origFormHeight - offset;
+            pnlSummaryBox.Top = _baseSummaryTop - customHeight;
+            btnCancel.Top = _baseCancelTop - customHeight;
+            guna2Button1.Top = _baseApplyTop - customHeight;
+            this.Height = _baseFormHeight - customHeight;
 
             Recalculate();
         }
@@ -98,8 +164,6 @@ namespace RestoFlow
 
         private void Recalculate()
         {
-            IsVatExempt = tglVatExempt.Checked;
-
             if (_mode == "Senior Citizen 20%" || _mode == "PWD 20%")
             {
                 DiscountAmount = Math.Round(_subtotal * 0.20m, 2);
@@ -108,21 +172,26 @@ namespace RestoFlow
             }
             else if (_mode == "Custom")
             {
-                bool isPinValid = (txtManagerPin.Text.Trim() == "1234");
-                guna2Button1.Enabled = isPinValid;
+                bool pinRequired = RequiresManagerPin();
+                txtManagerPin.Enabled = pinRequired;
+                txtManagerPin.PlaceholderText = pinRequired ? "Required PIN" : "No PIN needed";
 
-                if (isPinValid)
+                bool isAuthorized = !pinRequired || (txtManagerPin.Text.Trim() == _validOwnerPin);
+                guna2Button1.Enabled = isAuthorized;
+
+                if (isAuthorized)
                 {
-                    if (cmbCustomType.SelectedIndex == 0)
+                    string catName = GetShortCustomCategory();
+                    if (IsSelectedCustomPercent())
                     {
                         decimal pct = Math.Min(100m, numCustomValue.Value);
                         DiscountAmount = Math.Round(_subtotal * (pct / 100m), 2);
-                        SelectedDiscountLabel = $"Custom ({pct:0.##}%)";
+                        SelectedDiscountLabel = $"{catName} ({pct:0.##}%)";
                     }
                     else
                     {
                         DiscountAmount = Math.Min(_subtotal, numCustomValue.Value);
-                        SelectedDiscountLabel = $"Custom (-₱{DiscountAmount:N2})";
+                        SelectedDiscountLabel = $"{catName} (-₱{DiscountAmount:N2})";
                     }
                 }
                 else
@@ -138,14 +207,13 @@ namespace RestoFlow
                 guna2Button1.Enabled = true;
             }
 
-            decimal netAmount = Math.Max(0m, _subtotal - DiscountAmount);
-            VatAmount = IsVatExempt ? 0m : Math.Round(netAmount * 0.12m, 2);
-            FinalTotal = netAmount + VatAmount;
+            IsVatExempt = true;
+            VatAmount = 0m;
+            FinalTotal = Math.Max(0m, _subtotal - DiscountAmount);
 
             lblModalSubtotal.Text = $"₱{_subtotal:N2}";
             lblModalDiscount.Text = $"-₱{DiscountAmount:N2}";
             lblModalDiscount.ForeColor = DiscountAmount > 0 ? Color.Firebrick : Color.DimGray;
-            lblModalVat.Text = IsVatExempt ? "Exempt" : $"₱{VatAmount:N2}";
             lblModalTotal.Text = $"₱{FinalTotal:N2}";
         }
     }

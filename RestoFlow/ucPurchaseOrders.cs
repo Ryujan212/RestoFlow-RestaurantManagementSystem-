@@ -15,6 +15,8 @@ namespace RestoFlow
         public ucPurchaseOrders()
         {
             InitializeComponent();
+            ThemeHelper.ApplyGlobalGlassTheme(this);
+
             this.Load += UcPurchaseOrders_Load;
         }
 

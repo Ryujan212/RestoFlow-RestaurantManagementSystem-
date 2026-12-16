@@ -1,18 +1,29 @@
 ﻿using System;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace RestoFlow
 {
     public partial class RegisterPage : Form
     {
+        private bool _isRegistering = false;
+
         public RegisterPage()
         {
             InitializeComponent();
 
+            // Mask both password fields with ••••
+            ModalBackdropHelper.MaskPasswordBox(txtRegisterPassword);
+            ModalBackdropHelper.MaskPasswordBox(txtConfirmedpass);
+
+            btnCreateAccount.Click -= btnCreateAccount_Click;
             btnCreateAccount.Click += btnCreateAccount_Click;
             lbLogin.Cursor = Cursors.Hand;
-            lbLogin.Click += (s, e) => this.Close();
+            lbLogin.Click += (s, e) =>
+            {
+                if (!_isRegistering) this.Close();
+            };
         }
 
         private void EnsureAccountsTable(SqlConnection conn)
@@ -35,8 +46,10 @@ namespace RestoFlow
             }
         }
 
-        private void btnCreateAccount_Click(object sender, EventArgs e)
+        private async void btnCreateAccount_Click(object sender, EventArgs e)
         {
+            if (_isRegistering) return;
+
             string user = txtRegisteruser.Text.Trim();
             string pass = txtRegisterPassword.Text.Trim();
             string confirm = txtConfirmedpass.Text.Trim();
@@ -53,8 +66,23 @@ namespace RestoFlow
                 return;
             }
 
+            _isRegistering = true;
+            string origText = btnCreateAccount.Text;
+            btnCreateAccount.Text = "Creating account...";
+            btnCreateAccount.Enabled = false;
+            this.Cursor = Cursors.WaitCursor;
+
             try
             {
+                await Task.Delay(3000);
+                if (this.IsDisposed) return;
+
+                string displayName = user.Length > 1
+                    ? char.ToUpper(user[0]) + user.Substring(1)
+                    : user.ToUpper();
+
+                string hashedPass = ModalBackdropHelper.HashPassword(pass);
+
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
@@ -68,14 +96,11 @@ namespace RestoFlow
                         chk.Parameters.AddWithValue("@u", user);
                         if (Convert.ToInt32(chk.ExecuteScalar()) > 0)
                         {
+                            ResetRegisterButton(origText);
                             MessageBox.Show("Username is already taken. Please choose another.", "Duplicate Username", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             return;
                         }
                     }
-
-                    string displayName = user.Length > 1
-                        ? char.ToUpper(user[0]) + user.Substring(1)
-                        : user.ToUpper();
 
                     string sql = @"INSERT INTO dbo.registered_accounts (full_name, username, password_hash, role)
                                    VALUES (@name, @user, @pass, 'Staff')";
@@ -83,18 +108,31 @@ namespace RestoFlow
                     {
                         cmd.Parameters.AddWithValue("@name", displayName);
                         cmd.Parameters.AddWithValue("@user", user);
-                        cmd.Parameters.AddWithValue("@pass", pass);
+                        cmd.Parameters.AddWithValue("@pass", hashedPass);
                         cmd.ExecuteNonQuery();
                     }
                 }
 
+                ResetRegisterButton(origText);
+                ModalBackdropHelper.SpeakFemaleAi($"Registration successful, {displayName}. Your account has been created. You can now log in.", interruptPrevious: true);
+
                 MessageBox.Show("Account created successfully! You can now log in.", "Registration Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                this.Close();
+                if (!this.IsDisposed) this.Close();
             }
             catch (Exception ex)
             {
+                ResetRegisterButton(origText);
                 MessageBox.Show("Error creating account: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void ResetRegisterButton(string origText)
+        {
+            if (this.IsDisposed) return;
+            _isRegistering = false;
+            btnCreateAccount.Text = origText;
+            btnCreateAccount.Enabled = true;
+            this.Cursor = Cursors.Default;
         }
     }
 }

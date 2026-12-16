@@ -22,6 +22,7 @@ namespace RestoFlow
             this.Load += TableManagement_Load;
             flpTableContainer.Resize += (s, e) => ResizeTableCards();
             WireUpEvents();
+            ThemeHelper.ApplyGlobalGlassTheme(this);
 
             // Auto-check every 30 seconds if a reservation is within 45 mins to lock the table
             _reservationSyncTimer = new Timer { Interval = 30000 };
@@ -40,9 +41,13 @@ namespace RestoFlow
         {
             SetEditMode(false);
             UpdateFilterPills(btnAllTables);
-            LoadTables();
-            LoadReservations();
+            ThemeHelper.ShowPageLoading(this, () =>
+            {
+                LoadTables();
+                LoadReservations();
+            }, "Loading tables...");
         }
+
 
         private int GetFiveColumnTableWidth()
         {
@@ -96,7 +101,6 @@ namespace RestoFlow
                 {
                     conn.Open();
 
-                    // Real-life restaurant logic: find the lowest available table number starting from 1 (fills gaps like Table 3 if deleted)
                     HashSet<int> usedNumbers = new HashSet<int>();
                     string numQuery = "SELECT TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) FROM dbo.dining_tables";
                     using (SqlCommand numCmd = new SqlCommand(numQuery, conn))
@@ -233,6 +237,8 @@ namespace RestoFlow
                             card.Width = cardW;
                             card.Margin = new Padding(8);
                             card.BindData(id, num, seats, st, waiter, guest, orderNo, _isEditingFloorPlan);
+                            ThemeHelper.StyleGlassCard(card);
+
                             card.OnRemoveClicked += (s, tblId) => RemoveTable(tblId, num);
                             card.OnStatusChangeClicked += (s, args) => UpdateTableStatus(args.tableId, args.nextStatus);
                             card.OnCardClicked += (s, e) => OpenManageTableModal(id, num, seats, st, guest);
@@ -259,6 +265,7 @@ namespace RestoFlow
                 lblDiningSummary.Text = $"{cntAvail} of {cntAll} tables available";
             }
         }
+
         private void OpenManageTableModal(int tableId, string tableNumber, int seats, string status, string guestName)
         {
             using (frmManageTable dlg = new frmManageTable(tableId, tableNumber, seats, status, guestName))
@@ -270,6 +277,7 @@ namespace RestoFlow
                 }
             }
         }
+
         private void RemoveTable(int tableId, string tableNumber)
         {
             if (!_isAdmin) return;
@@ -295,6 +303,7 @@ namespace RestoFlow
                 }
             }
         }
+
         private void UpdateTableStatus(int tableId, string nextStatus)
         {
             try
@@ -303,8 +312,8 @@ namespace RestoFlow
                 {
                     conn.Open();
                     string sql = nextStatus == "available"
-                    ? "UPDATE dining_tables SET status = 'available', waiter_id = NULL, guest_name = NULL WHERE id = @id"
-                    : "UPDATE dining_tables SET status = @st WHERE id = @id";
+                        ? "UPDATE dining_tables SET status = 'available', waiter_id = NULL, guest_name = NULL WHERE id = @id"
+                        : "UPDATE dining_tables SET status = @st WHERE id = @id";
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@st", nextStatus);
@@ -332,6 +341,7 @@ AND LOWER(status) = 'confirmed'";
                 MessageBox.Show("Error updating table status: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void ShowNewReservationModal()
         {
             using (frmNewReservation dlg = new frmNewReservation())
@@ -342,6 +352,7 @@ AND LOWER(status) = 'confirmed'";
                 LoadReservations();
             }
         }
+
         private void DeleteReservation(int resId, int? tableId, string guestName)
         {
             if (MessageBox.Show($"Cancel and remove reservation for {guestName}?", "Remove Reservation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
@@ -374,6 +385,7 @@ AND LOWER(status) = 'confirmed'";
                 MessageBox.Show("Error removing reservation: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         public void LoadReservations()
         {
             if (flpReservations == null) return;
@@ -401,21 +413,26 @@ ORDER BY r.reserved_for ASC, r.reservation_time ASC";
                             int resId = Convert.ToInt32(r["id"]);
                             int? tblId = r["table_id"] != DBNull.Value ? (int?)Convert.ToInt32(r["table_id"]) : null;
                             string guestName = r["guest_name"].ToString();
-                            Color cardBg = Color.FromArgb(250, 248, 246);
+                            Color cardBg = Color.FromArgb(242, 255, 253, 250);
                             Guna2Panel rowCard = new Guna2Panel
                             {
                                 Size = new Size(cardWidth, 62),
-                                BorderRadius = 10,
+                                BorderRadius = 12,
                                 BorderThickness = 1,
-                                BorderColor = Color.Gainsboro,
+                                BorderColor = Color.FromArgb(255, 245, 235),
                                 FillColor = cardBg,
                                 Margin = new Padding(0, 0, 0, 8)
                             };
+                            rowCard.ShadowDecoration.Enabled = true;
+                            rowCard.ShadowDecoration.Depth = 5;
+                            rowCard.ShadowDecoration.Color = Color.FromArgb(190, 140, 95);
+                            rowCard.ShadowDecoration.BorderRadius = 12;
+
                             Label lblGuest = new Label
                             {
                                 Text = $"{guestName} ({r["party_size"]} pax)",
                                 Font = new Font("Segoe UI", 9, FontStyle.Bold),
-                                BackColor = cardBg,
+                                BackColor = Color.Transparent,
                                 Location = new Point(12, 9),
                                 Size = new Size(cardWidth - 54, 22),
                                 AutoEllipsis = true
@@ -425,7 +442,7 @@ ORDER BY r.reserved_for ASC, r.reservation_time ASC";
                                 Text = $"{(r["table_num"] != DBNull.Value ? "Table " + r["table_num"] : "Unassigned")} · {r["reservation_time"]}",
                                 Font = new Font("Segoe UI", 8),
                                 ForeColor = Color.DimGray,
-                                BackColor = cardBg,
+                                BackColor = Color.Transparent,
                                 Location = new Point(12, 33),
                                 Size = new Size(cardWidth - 54, 18),
                                 AutoEllipsis = true
@@ -435,7 +452,7 @@ ORDER BY r.reserved_for ASC, r.reservation_time ASC";
                                 Text = "✕",
                                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                                 ForeColor = Color.Gray,
-                                BackColor = cardBg,
+                                BackColor = Color.Transparent,
                                 Size = new Size(22, 22),
                                 TextAlign = ContentAlignment.MiddleCenter,
                                 Location = new Point(rowCard.Width - 36, 19),
@@ -454,6 +471,11 @@ ORDER BY r.reserved_for ASC, r.reservation_time ASC";
                 }
             }
             catch { }
+        }
+
+        private void panel1_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

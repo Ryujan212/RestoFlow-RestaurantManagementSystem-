@@ -16,6 +16,9 @@ namespace RestoFlow
         public ucInventory()
         {
             InitializeComponent();
+            this.BackColor = Color.FromArgb(255, 224, 192);
+            ThemeHelper.ApplyGlobalGlassTheme(this);
+
             this.VisibleChanged += (s, e) =>
             {
                 if (this.Visible && _isInitialized)
@@ -26,6 +29,12 @@ namespace RestoFlow
                     LoadWasteLog();
                 }
             };
+        }
+
+        private void ShowInventoryNotification(string message)
+        {
+            ToastNotification.Show(this, message);
+            ModalBackdropHelper.SpeakFemaleAi(message, interruptPrevious: true);
         }
 
         private void ucInventory_Load(object sender, EventArgs e)
@@ -216,13 +225,13 @@ namespace RestoFlow
                                     r["sku"].ToString(),
                                     r["category"].ToString(),
                                     qty.ToString("0.##"),
-r["unit"].ToString(),
-reorder.ToString("0.##"),
-status,
-"Restock",
-"Edit",
-"Delete"
-);
+                                    r["unit"].ToString(),
+                                    reorder.ToString("0.##"),
+                                    status,
+                                    "Restock",
+                                    "Edit",
+                                    "Delete"
+                                );
                                 dgvStockOnHand.Rows[rowIdx].Tag = ingId;
                             }
                         }
@@ -234,6 +243,7 @@ status,
                 MessageBox.Show("Error loading stock items: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void dgvStockOnHand_CellClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || dgvStockOnHand.CurrentCell == null || dgvStockOnHand.CurrentRow == null) return;
@@ -271,7 +281,7 @@ status,
                         LoadTopKPIs();
                         LoadStockOnHand();
                         (this.FindForm() as Form1)?.CheckSystemNotifications();
-                        ToastNotification.Show(this, "Stock item deleted.");
+                        ShowInventoryNotification("Stock item deleted.");
                     }
                     catch (Exception ex)
                     {
@@ -280,6 +290,7 @@ status,
                 }
             }
         }
+
         private void ShowRestockModal(int ingId, string itemName, string unit, decimal curQty, decimal reorderLvl)
         {
             using (Form modal = new Form())
@@ -369,7 +380,7 @@ status,
                         LoadTopKPIs();
                         LoadStockOnHand();
                         (this.FindForm() as Form1)?.CheckSystemNotifications();
-                        ToastNotification.Show(this, $"Added {addQty:0.##} {unit} to {itemName}.");
+                        ShowInventoryNotification($"Added {addQty:0.##} {unit} to {itemName}.");
                     }
                     catch (Exception ex)
                     {
@@ -380,6 +391,7 @@ status,
                 modal.ShowDialog(this);
             }
         }
+
         private void ShowEditStockModal(int ingId)
         {
             string name = "", sku = "", cat = "", unit = "kg";
@@ -466,7 +478,7 @@ status,
                         LoadTopKPIs();
                         LoadStockOnHand();
                         (this.FindForm() as Form1)?.CheckSystemNotifications();
-                        ToastNotification.Show(this, "Stock item updated.");
+                        ShowInventoryNotification("Stock item updated.");
                     }
                     catch (Exception ex)
                     {
@@ -477,10 +489,28 @@ status,
                 modal.ShowDialog(this);
             }
         }
+
         public void LoadWasteLog()
         {
             if (dgvWasteLog == null) return;
             Base44GridStyler.Apply(dgvWasteLog);
+
+            // Himuong clean white card ang Waste log panel parehas sa Stock on hand panel (dili ma-usab ang warm peach background)
+            if (dgvWasteLog.Parent != null && dgvWasteLog.Parent != this)
+            {
+                if (dgvWasteLog.Parent is Guna2Panel gp)
+                {
+                    gp.FillColor = Color.FromArgb(255, 253, 250);
+                    gp.BorderColor = Color.FromArgb(238, 215, 192);
+                    gp.BorderThickness = 1;
+                    gp.BorderRadius = 16;
+                }
+                else
+                {
+                    dgvWasteLog.Parent.BackColor = Color.FromArgb(255, 253, 250);
+                }
+            }
+
             if (dgvWasteLog.Columns.Count == 0)
             {
                 dgvWasteLog.Columns.Add("colDate", "DATE");
@@ -526,6 +556,7 @@ ORDER BY w.logged_at DESC";
                 MessageBox.Show("Error loading waste logs: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         private void dgvStockOnHand_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.Value == null) return;
@@ -553,6 +584,7 @@ ORDER BY w.logged_at DESC";
                 e.CellStyle.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             }
         }
+
         private void btnExportCsv_Click(object sender, EventArgs e)
         {
             if (dgvStockOnHand == null) return;
@@ -580,10 +612,11 @@ ORDER BY w.logged_at DESC";
                         }
                     }
                     File.WriteAllText(sfd.FileName, sb.ToString(), Encoding.UTF8);
-                    ToastNotification.Show(this, "Inventory exported to CSV.");
+                    ShowInventoryNotification("Inventory exported to CSV.");
                 }
             }
         }
+
         private void AnimateNumber(Label lbl, decimal targetValue, bool isCurrency)
         {
             if (lbl == null) return;
@@ -600,6 +633,7 @@ ORDER BY w.logged_at DESC";
             };
             t.Start();
         }
+
         private void btnTabStockOnHand_Click(object sender, EventArgs e)
         {
             btnTabStockOnHand.FillColor = Color.White;
@@ -614,6 +648,7 @@ ORDER BY w.logged_at DESC";
             LoadStockOnHand();
             LoadWasteLog();
         }
+
         private void btnTabPurchaseOrders_Click(object sender, EventArgs e)
         {
             if (this.FindForm() is Form1 mainForm)
@@ -621,6 +656,7 @@ ORDER BY w.logged_at DESC";
                 mainForm.ShowView(new ucPurchaseOrders());
             }
         }
+
         private void btnLogWaste_Click(object sender, EventArgs e)
         {
             using (frmLogWaste modal = new frmLogWaste())
@@ -631,10 +667,11 @@ ORDER BY w.logged_at DESC";
                     LoadStockOnHand();
                     LoadWasteLog();
                     (this.FindForm() as Form1)?.CheckSystemNotifications();
-                    ToastNotification.Show(this, "Waste logged.");
+                    ShowInventoryNotification("Waste logged.");
                 }
             }
         }
+
         private void btnAddStockItem_Click(object sender, EventArgs e)
         {
             using (frmAddInventoryItem modal = new frmAddInventoryItem())
@@ -645,10 +682,11 @@ ORDER BY w.logged_at DESC";
                     LoadTopKPIs();
                     LoadStockOnHand();
                     (this.FindForm() as Form1)?.CheckSystemNotifications();
-                    ToastNotification.Show(this, "Stock item saved.");
+                    ShowInventoryNotification("Stock item saved.");
                 }
             }
         }
+
         private void SetInventoryTabState(bool isPurchaseOrdersActive)
         {
             Color orange = Color.FromArgb(249, 115, 22);

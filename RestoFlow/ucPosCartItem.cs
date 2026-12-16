@@ -17,9 +17,15 @@ namespace RestoFlow
         public event EventHandler OnCartUpdated;
         public event EventHandler OnItemRemoved;
 
+        private TextBox _txtQty;
+        private bool _updatingQtyText = false;
+
         public ucPosCartItem()
         {
             InitializeComponent();
+            this.DoubleBuffered = true;
+
+            BuildTypeableQuantityBox();
 
             this.Load += (s, e) => { AdjustInnerLayout(); ApplyRoundedCorners(this, 12); };
             this.Resize += (s, e) => { AdjustInnerLayout(); ApplyRoundedCorners(this, 12); };
@@ -52,7 +58,114 @@ namespace RestoFlow
                 }
             };
 
-            btnRemoveItem.Click += (s, e) => OnItemRemoved?.Invoke(this, EventArgs.Empty);
+            btnVoidItem.Click += (s, e) => OnItemRemoved?.Invoke(this, EventArgs.Empty);
+        }
+
+        private void BuildTypeableQuantityBox()
+        {
+            if (lblCartQty == null) return;
+
+            lblCartQty.Visible = false;
+
+            _txtQty = new TextBox
+            {
+                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(30, 28, 26),
+                BackColor = Color.FromArgb(245, 243, 240),
+                BorderStyle = BorderStyle.None,
+                TextAlign = HorizontalAlignment.Center,
+                MaxLength = 4,
+                Size = new Size(42, 18),
+                Text = "1",
+                Cursor = Cursors.IBeam
+            };
+
+            _txtQty.Enter += (s, e) => _txtQty.SelectAll();
+            _txtQty.MouseUp += (s, e) =>
+            {
+                if (_txtQty.SelectionLength == 0) _txtQty.SelectAll();
+            };
+
+            _txtQty.KeyPress += (s, e) =>
+            {
+                if (e.KeyChar == (char)Keys.Enter)
+                {
+                    e.Handled = true;
+                    CommitTypedQuantity(finalCommit: true);
+                    this.Parent?.Focus();
+                    return;
+                }
+                if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                {
+                    e.Handled = true;
+                }
+            };
+
+            _txtQty.TextChanged += (s, e) =>
+            {
+                if (_updatingQtyText) return;
+                CommitTypedQuantity(finalCommit: false);
+            };
+
+            _txtQty.Leave += (s, e) =>
+            {
+                CommitTypedQuantity(finalCommit: true);
+            };
+
+            this.Controls.Add(_txtQty);
+            _txtQty.BringToFront();
+        }
+
+        private void CommitTypedQuantity(bool finalCommit)
+        {
+            if (_txtQty == null) return;
+            string raw = _txtQty.Text.Trim();
+
+            if (string.IsNullOrEmpty(raw))
+            {
+                if (finalCommit)
+                {
+                    Quantity = 1;
+                    RefreshLabels();
+                    OnCartUpdated?.Invoke(this, EventArgs.Empty);
+                }
+                return;
+            }
+
+            if (int.TryParse(raw, out int typedQty))
+            {
+                if (typedQty <= 0)
+                {
+                    if (finalCommit)
+                    {
+                        Quantity = 1;
+                        RefreshLabels();
+                        OnCartUpdated?.Invoke(this, EventArgs.Empty);
+                    }
+                    return;
+                }
+
+                if (typedQty > MaxStock)
+                {
+                    typedQty = Math.Max(1, MaxStock);
+                    _updatingQtyText = true;
+                    _txtQty.Text = typedQty.ToString();
+                    _txtQty.SelectionStart = _txtQty.Text.Length;
+                    _updatingQtyText = false;
+                    ModalBackdropHelper.ShowToast($"Max available stock is {MaxStock}.", isWarning: true);
+                }
+
+                if (Quantity != typedQty)
+                {
+                    Quantity = typedQty;
+                    lblCartSubtota.Text = $"₱{LineSubtotal:N2}";
+                    OnCartUpdated?.Invoke(this, EventArgs.Empty);
+                }
+                else if (finalCommit)
+                {
+                    RefreshLabels();
+                }
+            }
         }
 
         private void AdjustInnerLayout()
@@ -62,14 +175,12 @@ namespace RestoFlow
 
             int rightPad = 8;
 
-            // 1. Pin red trash button at the far right
-            if (btnRemoveItem != null)
+            if (btnVoidItem != null)
             {
-                btnRemoveItem.Left = w - btnRemoveItem.Width - rightPad;
+                btnVoidItem.Left = w - btnVoidItem.Width - rightPad;
             }
 
-            // 2. Wide subtotal label (84px) so ₱4,950.00 / ₱99,999.00 NEVER clips the .00
-            int priceRightEdge = btnRemoveItem != null ? btnRemoveItem.Left - 4 : (w - rightPad);
+            int priceRightEdge = btnVoidItem != null ? btnVoidItem.Left - 4 : (w - rightPad);
             if (lblCartSubtota != null)
             {
                 lblCartSubtota.AutoSize = false;
@@ -78,19 +189,31 @@ namespace RestoFlow
                 lblCartSubtota.Left = priceRightEdge - lblCartSubtota.Width;
             }
 
-            // 3. Place +, qty (34px wide for 100+ digits), and - buttons to the left of subtotal
             int subtotalLeft = lblCartSubtota != null ? lblCartSubtota.Left : priceRightEdge;
-            if (btnPlus != null && lblCartQty != null && btnMinus != null)
+            if (btnPlus != null && btnMinus != null)
             {
                 btnPlus.Left = subtotalLeft - btnPlus.Width - 4;
-                lblCartQty.AutoSize = false;
-                lblCartQty.Width = 34;
-                lblCartQty.TextAlign = ContentAlignment.MiddleCenter;
-                lblCartQty.Left = btnPlus.Left - lblCartQty.Width - 1;
-                btnMinus.Left = lblCartQty.Left - btnMinus.Width - 1;
+
+                int qtyW = 42;
+                int qtyLeft = btnPlus.Left - qtyW - 2;
+                int qtyTop = btnPlus.Top + Math.Max(0, (btnPlus.Height - 18) / 2);
+
+                if (lblCartQty != null)
+                {
+                    lblCartQty.AutoSize = false;
+                    lblCartQty.Width = qtyW;
+                    lblCartQty.Left = qtyLeft;
+                }
+
+                if (_txtQty != null)
+                {
+                    _txtQty.Size = new Size(qtyW, 18);
+                    _txtQty.Location = new Point(qtyLeft, qtyTop);
+                }
+
+                btnMinus.Left = qtyLeft - btnMinus.Width - 2;
             }
 
-            // 4. Trim item name cleanly before the minus button
             int controlsLeft = btnMinus != null ? btnMinus.Left : subtotalLeft;
             if (lblCartItemName != null)
             {
@@ -140,7 +263,11 @@ namespace RestoFlow
 
         private void RefreshLabels()
         {
-            lblCartQty.Text = Quantity.ToString();
+            _updatingQtyText = true;
+            if (lblCartQty != null) lblCartQty.Text = Quantity.ToString();
+            if (_txtQty != null) _txtQty.Text = Quantity.ToString();
+            _updatingQtyText = false;
+
             lblCartSubtota.Text = $"₱{LineSubtotal:N2}";
         }
     }

@@ -52,7 +52,7 @@
             this.btnDelete.FillColor = System.Drawing.Color.White;
             this.btnDelete.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnDelete.ForeColor = System.Drawing.Color.Red;
-            this.btnDelete.Location = new System.Drawing.Point(178, 316);
+            this.btnDelete.Location = new System.Drawing.Point(173, 361);
             this.btnDelete.Name = "btnDelete";
             this.btnDelete.Size = new System.Drawing.Size(143, 33);
             this.btnDelete.TabIndex = 39;
@@ -70,7 +70,7 @@
             this.btnEdit.FillColor = System.Drawing.Color.White;
             this.btnEdit.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnEdit.ForeColor = System.Drawing.Color.Black;
-            this.btnEdit.Location = new System.Drawing.Point(16, 316);
+            this.btnEdit.Location = new System.Drawing.Point(11, 361);
             this.btnEdit.Name = "btnEdit";
             this.btnEdit.Size = new System.Drawing.Size(143, 33);
             this.btnEdit.TabIndex = 38;
@@ -79,7 +79,7 @@
             // label2
             // 
             this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(25, 279);
+            this.label2.Location = new System.Drawing.Point(25, 317);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(48, 20);
             this.label2.TabIndex = 37;
@@ -110,7 +110,7 @@
             // 
             this.label5.AutoSize = true;
             this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label5.Location = new System.Drawing.Point(206, 277);
+            this.label5.Location = new System.Drawing.Point(206, 315);
             this.label5.Name = "label5";
             this.label5.Size = new System.Drawing.Size(66, 22);
             this.label5.TabIndex = 34;
@@ -121,7 +121,7 @@
             this.lblStock.AutoSize = true;
             this.lblStock.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblStock.ForeColor = System.Drawing.Color.Blue;
-            this.lblStock.Location = new System.Drawing.Point(278, 279);
+            this.lblStock.Location = new System.Drawing.Point(278, 317);
             this.lblStock.Name = "lblStock";
             this.lblStock.Size = new System.Drawing.Size(21, 22);
             this.lblStock.TabIndex = 33;
@@ -131,7 +131,7 @@
             // 
             this.lblPrice.AutoSize = true;
             this.lblPrice.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPrice.Location = new System.Drawing.Point(79, 277);
+            this.lblPrice.Location = new System.Drawing.Point(79, 315);
             this.lblPrice.Name = "lblPrice";
             this.lblPrice.Size = new System.Drawing.Size(62, 22);
             this.lblPrice.TabIndex = 32;
@@ -160,7 +160,7 @@
             this.Controls.Add(this.lblPrice);
             this.Controls.Add(this.picFood);
             this.Name = "ucMenuFoodCard";
-            this.Size = new System.Drawing.Size(334, 362);
+            this.Size = new System.Drawing.Size(334, 414);
             ((System.ComponentModel.ISupportInitialize)(this.picFood)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

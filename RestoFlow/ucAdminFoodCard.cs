@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -16,9 +17,19 @@ namespace RestoFlow
 
         public event EventHandler OnFoodClicked;
 
+        private bool _isArranging = false;
+        private int _lastArrangedWidth = -1;
+
+        // Shared static fonts & downscaled 240x196 thumbnail cache (0ms load, zero lag on scroll)
+        private static readonly Font _nameFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        private static readonly Font _priceFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        private static readonly Font _stockFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+        private static readonly Dictionary<string, Image> _posThumbCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+
         public ucAdminFoodCard()
         {
             InitializeComponent();
+            this.DoubleBuffered = true;
             this.MinimumSize = Size.Empty;
             this.MaximumSize = Size.Empty;
 
@@ -29,76 +40,118 @@ namespace RestoFlow
             lblFoodPrice.Click += TriggerClick;
             lblFoodStock.Click += TriggerClick;
 
+            lblFoodName.Font = _nameFont;
+            lblFoodName.ForeColor = Color.FromArgb(30, 28, 26);
+            lblFoodName.UseCompatibleTextRendering = true;
+
+            lblFoodPrice.Font = _priceFont;
+            lblFoodPrice.ForeColor = Color.FromArgb(22, 101, 52);
+
+            lblFoodStock.Font = _stockFont;
+
             this.Load += (s, e) =>
             {
                 CardHoverHelper.Attach(this);
-                ArrangeTextOnly();
-                ApplyRoundedCorners(this, 16);
+                ArrangeLayoutIfNeeded(force: true);
             };
             this.Resize += (s, e) =>
             {
-                ArrangeTextOnly();
-                ApplyRoundedCorners(this, 16);
+                ArrangeLayoutIfNeeded(force: false);
             };
         }
 
-        private void ArrangeTextOnly()
+        private static Image GetCachedPosThumbnail(string imagePath)
         {
-            if (lblFoodName == null || lblFoodPrice == null || lblFoodStock == null) return;
+            if (string.IsNullOrWhiteSpace(imagePath)) return null;
+            if (_posThumbCache.TryGetValue(imagePath, out Image cached))
+            {
+                return cached;
+            }
 
-            int pad = 12;
+            if (!File.Exists(imagePath)) return null;
+
+            try
+            {
+                using (var fs = new FileStream(imagePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (var rawImg = Image.FromStream(fs))
+                {
+                    Bitmap thumb = new Bitmap(240, 196);
+                    using (Graphics g = Graphics.FromImage(thumb))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(rawImg, 0, 0, 240, 196);
+                    }
+                    _posThumbCache[imagePath] = thumb;
+                    return thumb;
+                }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public static void ClearThumbnailCache()
+        {
+            foreach (var img in _posThumbCache.Values)
+            {
+                try { img?.Dispose(); } catch { }
+            }
+            _posThumbCache.Clear();
+        }
+
+        private void ArrangeLayoutIfNeeded(bool force)
+        {
+            if (_isArranging || lblFoodName == null || lblFoodPrice == null || lblFoodStock == null) return;
+
             int w = this.ClientSize.Width;
-            int innerW = Math.Max(80, w - (pad * 2));
+            if (!force && w == _lastArrangedWidth && this.Height == 315) return;
 
-            this.MinimumSize = Size.Empty;
-            this.MaximumSize = Size.Empty;
-            if (this.Height != 315)
+            _isArranging = true;
+            try
             {
-                this.Height = 315;
-            }
+                _lastArrangedWidth = w;
+                int pad = 12;
+                int innerW = Math.Max(80, w - (pad * 2));
 
-            if (pcbFoodImage != null)
+                if (this.Height != 315)
+                {
+                    this.Height = 315;
+                }
+
+                if (pcbFoodImage != null)
+                {
+                    pcbFoodImage.Left = 0;
+                    pcbFoodImage.Top = 0;
+                    pcbFoodImage.Width = w;
+                    pcbFoodImage.Height = 196;
+                    pcbFoodImage.SizeMode = PictureBoxSizeMode.StretchImage;
+                }
+
+                lblFoodName.AutoSize = false;
+                lblFoodName.AutoEllipsis = false;
+                lblFoodName.TextAlign = ContentAlignment.TopLeft;
+                lblFoodName.Location = new Point(pad, 208);
+                lblFoodName.Size = new Size(innerW, 50);
+
+                int bottomRowTop = 276;
+
+                lblFoodPrice.AutoSize = false;
+                lblFoodPrice.TextAlign = ContentAlignment.MiddleLeft;
+                lblFoodPrice.Size = new Size(Math.Max(70, (w / 2) - pad), 24);
+                lblFoodPrice.Location = new Point(pad, bottomRowTop);
+
+                lblFoodStock.AutoSize = false;
+                lblFoodStock.TextAlign = ContentAlignment.MiddleRight;
+                lblFoodStock.Size = new Size(Math.Max(85, (w / 2) - pad), 24);
+                lblFoodStock.Location = new Point(w - pad - lblFoodStock.Width, bottomRowTop);
+
+                ApplyRoundedCorners(this, 16);
+            }
+            finally
             {
-                pcbFoodImage.Left = pad;
-                pcbFoodImage.Top = pad;
-                pcbFoodImage.Width = innerW;
-                pcbFoodImage.Height = 186;
-                pcbFoodImage.SizeMode = PictureBoxSizeMode.StretchImage;
-                ApplyRoundedCorners(pcbFoodImage, 12);
+                _isArranging = false;
             }
-
-            lblFoodName.MaximumSize = Size.Empty;
-            lblFoodName.MinimumSize = Size.Empty;
-            lblFoodName.AutoSize = false;
-            lblFoodName.AutoEllipsis = false;
-            lblFoodName.UseCompatibleTextRendering = true;
-            lblFoodName.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblFoodName.ForeColor = Color.FromArgb(30, 28, 26);
-            lblFoodName.TextAlign = ContentAlignment.TopLeft;
-            lblFoodName.Location = new Point(pad, 208);
-            lblFoodName.Size = new Size(innerW, 50);
-            lblFoodName.BringToFront();
-
-            int bottomRowTop = 276;
-
-            lblFoodPrice.MaximumSize = Size.Empty;
-            lblFoodPrice.MinimumSize = Size.Empty;
-            lblFoodPrice.AutoSize = false;
-            lblFoodPrice.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblFoodPrice.ForeColor = Color.FromArgb(22, 101, 52);
-            lblFoodPrice.TextAlign = ContentAlignment.MiddleLeft;
-            lblFoodPrice.Size = new Size(Math.Max(70, (w / 2) - pad), 24);
-            lblFoodPrice.Location = new Point(pad, bottomRowTop);
-            lblFoodPrice.BringToFront();
-
-            lblFoodStock.MaximumSize = Size.Empty;
-            lblFoodStock.MinimumSize = Size.Empty;
-            lblFoodStock.AutoSize = false;
-            lblFoodStock.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblFoodStock.TextAlign = ContentAlignment.MiddleRight;
-            lblFoodStock.Size = new Size(Math.Max(85, (w / 2) - pad), 24);
-            lblFoodStock.Location = new Point(w - pad - lblFoodStock.Width, bottomRowTop);
-            lblFoodStock.BringToFront();
         }
 
         private void ApplyRoundedCorners(Control ctrl, int radius)
@@ -137,11 +190,12 @@ namespace RestoFlow
             lblFoodName.Text = name;
             lblFoodPrice.Text = $"₱{price:N2}";
             UpdateLiveStock(stock);
-            ArrangeTextOnly();
+            ArrangeLayoutIfNeeded(force: true);
 
-            if (!string.IsNullOrEmpty(imagePath) && File.Exists(imagePath))
+            Image thumb = GetCachedPosThumbnail(imagePath);
+            if (thumb != null)
             {
-                pcbFoodImage.Image = Image.FromFile(imagePath);
+                pcbFoodImage.Image = thumb;
             }
         }
 
@@ -160,7 +214,6 @@ namespace RestoFlow
                 lblFoodStock.ForeColor = Color.FromArgb(107, 114, 128);
                 this.BackColor = Color.White;
             }
-            ArrangeTextOnly();
         }
     }
 }

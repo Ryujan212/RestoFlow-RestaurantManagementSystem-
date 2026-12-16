@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Text;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
 
@@ -13,49 +15,407 @@ namespace RestoFlow
         private int _selectedCategoryId = 0;
         private string _orderType = "Dine-in";
         private string _paymentMethod = "Cash";
-
+        private Guna2HScrollBar _posCatHScroll;
+        private Panel _posCatTrack;
+        private Panel _posCatViewport;
         private decimal _subtotal = 0m;
         private decimal _discountAmount = 0m;
-        private decimal _vatAmount = 0m;
         private decimal _grandTotal = 0m;
-        private bool _isVatExempt = false;
         private string _discountLabel = "None";
+        private bool _layoutAdjusted = false;
+        private bool _isLoadingGrid = false;
+        private bool _posLoadedOnce = false;
+        private readonly Timer _searchDebounceTimer;
+        private Timer _posGridScrollTimer;
+        private int _posGridTargetY = 0;
+        private readonly Font _cartRowFont = new Font("Segoe UI", 8.5F, FontStyle.Regular);
 
-        // Dynamic settings loaded from dbo.restaurant_settings via AppSession Singleton
-        private decimal _vatRatePercent = 12m;
-        private string _restaurantName = "RESTOFLOW KITCHEN";
-        private string _receiptFooter = "Thank you!";
+        private string _restaurantName = "RESTOFLOW STORE";
+        private string _restaurantAddress = "";
+        private string _restaurantContact = "";
+        private string _receiptFooter = "Thank you for your purchase!";
+
+        private class PosFoodDto
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+            public decimal Price { get; set; }
+            public int Stock { get; set; }
+            public string ImageUrl { get; set; }
+        }
 
         public PointofSale()
         {
             InitializeComponent();
+            this.DoubleBuffered = true;
+            ThemeHelper.EnableDoubleBuffer(this);
+            ThemeHelper.EnableDoubleBuffer(flpPosMenuGrid);
+            ThemeHelper.EnableDoubleBuffer(flpPosCartItem);
+
+            ConfigurePosCategoryBar();
+            ApplyNonVatAndAccountabilityLayout();
+            EnableSmoothPosGridScroll();
+
+            _searchDebounceTimer = new Timer { Interval = 250 };
+            _searchDebounceTimer.Tick += (s, e) =>
+            {
+                _searchDebounceTimer.Stop();
+                LoadMenuGridAsync();
+            };
+
             this.Load += PointofSale_Load;
+            this.SizeChanged += (s, e) => FitPosBoundsToViewport();
             flpPosMenuGrid.Resize += (s, e) => ResizePosMenuCards();
             WireUpEvents();
             this.VisibleChanged += (s, e) =>
             {
-                if (this.Visible)
+                if (this.Visible && _posLoadedOnce)
                 {
-                    LoadRestaurantSettings();
-                    LoadDropdowns();
-                    LoadCategories();
-                    LoadMenuGrid();
-                    SyncCustomerLockWithSelectedTable();
-                    RecalculateTotals();
+                    FitPosBoundsToViewport();
+                    LoadRestaurantSettingsAsync();
+                    LoadNextOrderNumberAsync();
+                    LoadMenuGridAsync();
                 }
             };
         }
 
+        private void EnableSmoothPosGridScroll()
+        {
+            if (flpPosMenuGrid == null) return;
+
+            _posGridScrollTimer = new Timer { Interval = 15 };
+            _posGridScrollTimer.Tick += (s, e) =>
+            {
+                if (this.IsDisposed || flpPosMenuGrid == null || !flpPosMenuGrid.VerticalScroll.Visible)
+                {
+                    _posGridScrollTimer.Stop();
+                    return;
+                }
+
+                int currentY = -flpPosMenuGrid.AutoScrollPosition.Y;
+                int diff = _posGridTargetY - currentY;
+                if (Math.Abs(diff) <= 1)
+                {
+                    flpPosMenuGrid.AutoScrollPosition = new Point(0, _posGridTargetY);
+                    _posGridScrollTimer.Stop();
+                    return;
+                }
+
+                int step = (int)Math.Round(diff * 0.28);
+                if (step == 0) step = diff > 0 ? 1 : -1;
+                flpPosMenuGrid.AutoScrollPosition = new Point(0, currentY + step);
+            };
+
+            flpPosMenuGrid.MouseWheel += PosGrid_MouseWheel;
+        }
+
+        private void PosGrid_MouseWheel(object sender, MouseEventArgs e)
+        {
+            if (flpPosMenuGrid == null || !flpPosMenuGrid.VerticalScroll.Visible) return;
+
+            if (!_posGridScrollTimer.Enabled)
+            {
+                _posGridTargetY = -flpPosMenuGrid.AutoScrollPosition.Y;
+            }
+
+            int maxScroll = Math.Max(0, flpPosMenuGrid.VerticalScroll.Maximum - flpPosMenuGrid.VerticalScroll.LargeChange + 1);
+            _posGridTargetY = Math.Max(0, Math.Min(maxScroll, _posGridTargetY - (e.Delta * 2 / 3)));
+
+            if (!_posGridScrollTimer.Enabled)
+            {
+                _posGridScrollTimer.Start();
+            }
+
+            if (e is HandledMouseEventArgs hme) hme.Handled = true;
+        }
+
+        private void AttachPosGridWheelRecursive(Control target)
+        {
+            if (target == null) return;
+            target.MouseWheel -= PosGrid_MouseWheel;
+            target.MouseWheel += PosGrid_MouseWheel;
+            foreach (Control child in target.Controls)
+            {
+                AttachPosGridWheelRecursive(child);
+            }
+        }
+
+        private void EnsureRestaurantMenuOrder(SqlConnection conn)
+        {
+            try
+            {
+                string sql = @"
+IF COL_LENGTH('dbo.menu_categories', 'sort_order') IS NULL
+    ALTER TABLE dbo.menu_categories ADD sort_order INT NOT NULL DEFAULT 50;
+
+UPDATE dbo.menu_categories SET sort_order = 1 WHERE sort_order = 50 AND (name LIKE '%Appetizer%' OR name LIKE '%Starter%');
+UPDATE dbo.menu_categories SET sort_order = 2 WHERE sort_order = 50 AND (name LIKE '%Main%');
+UPDATE dbo.menu_categories SET sort_order = 3 WHERE sort_order = 50 AND (name LIKE '%Platter%' OR name LIKE '%Boodle%');
+UPDATE dbo.menu_categories SET sort_order = 4 WHERE sort_order = 50 AND (name LIKE '%Pasta%' OR name LIKE '%Noodle%');
+UPDATE dbo.menu_categories SET sort_order = 5 WHERE sort_order = 50 AND (name LIKE '%Rice%' OR name LIKE '%Breakfast%');
+UPDATE dbo.menu_categories SET sort_order = 6 WHERE sort_order = 50 AND (name LIKE '%Dessert%');
+UPDATE dbo.menu_categories SET sort_order = 7 WHERE sort_order = 50 AND (name LIKE '%Coffee%' OR name LIKE '%Frappe%');
+UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR name LIKE '%Drink%');";
+                using (SqlCommand cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.ExecuteNonQuery();
+                }
+            }
+            catch { }
+        }
+
+        private void FitPosBoundsToViewport()
+        {
+            if (this.Parent == null) return;
+            int visibleH = this.Parent.ClientSize.Height;
+            if (visibleH <= 200) return;
+
+            if (this.Height != visibleH)
+                this.Height = visibleH;
+
+            if (flpPosMenuGrid != null)
+            {
+                int gridBottomMargin = 16;
+                flpPosMenuGrid.Height = Math.Max(220, visibleH - flpPosMenuGrid.Top - gridBottomMargin);
+            }
+
+            Control rightPanel = flpPosCartItem?.Parent;
+            if (rightPanel != null && rightPanel != this)
+            {
+                int targetRightH = visibleH - rightPanel.Top - 14;
+                int diff = rightPanel.Height - targetRightH;
+                if (diff > 4 && flpPosCartItem != null)
+                {
+                    rightPanel.Height = targetRightH;
+                    foreach (Control c in rightPanel.Controls)
+                    {
+                        if (c.Top > flpPosCartItem.Bottom - diff)
+                        {
+                            c.Top -= diff;
+                        }
+                    }
+                    flpPosCartItem.Height = Math.Max(90, flpPosCartItem.Height - diff);
+                }
+            }
+        }
+
+        private void ApplyNonVatAndAccountabilityLayout()
+        {
+            FitPosBoundsToViewport();
+
+            if (lblVatpercentage != null) lblVatpercentage.Visible = false;
+            if (lblVat != null) lblVat.Visible = false;
+
+            if (flpPosCartItem != null)
+            {
+                flpPosCartItem.BackColor = Color.White;
+                ThemeHelper.EnableDoubleBuffer(flpPosCartItem);
+            }
+
+            Control rightPanel = flpPosCartItem?.Parent;
+            if (rightPanel != null)
+            {
+                foreach (Control c in rightPanel.Controls)
+                {
+                    if (c is Label lbl && !string.IsNullOrWhiteSpace(lbl.Text))
+                    {
+                        string t = lbl.Text.Trim().ToLower();
+                        if (t.Contains("table") || t.Contains("waiter") || t.Contains("vat") || t.Contains("cashier"))
+                        {
+                            lbl.Visible = false;
+                        }
+                    }
+                }
+
+                if (!_layoutAdjusted && txtCustomerName != null && flpPosCartItem != null)
+                {
+                    int targetCartTop = txtCustomerName.Bottom + 10;
+                    int delta = flpPosCartItem.Top - targetCartTop;
+                    if (delta > 6)
+                    {
+                        _layoutAdjusted = true;
+                        flpPosCartItem.Top = targetCartTop;
+                        flpPosCartItem.Height += delta;
+                    }
+                }
+
+                if (label2 != null && flpPosCartItem != null)
+                {
+                    label2.BackColor = Color.White;
+                    label2.Top = flpPosCartItem.Top + (flpPosCartItem.Height / 2) - (label2.Height / 2);
+                    label2.Left = flpPosCartItem.Left + (flpPosCartItem.Width / 2) - (label2.Width / 2);
+                    label2.BringToFront();
+                }
+            }
+        }
+
+        private void ShowPosToast(string message)
+        {
+            ToastNotification.Show(this, message);
+        }
+
+        private void ConfigurePosCategoryBar()
+        {
+            flpPosCategories.WrapContents = false;
+            flpPosCategories.AutoScroll = false;
+            flpPosCategories.Height = 42;
+            flpPosCategories.Padding = new Padding(0);
+            flpPosCategories.MouseWheel -= PosCategoryBar_MouseWheel;
+            flpPosCategories.MouseWheel += PosCategoryBar_MouseWheel;
+
+            if (_posCatViewport == null || _posCatViewport.IsDisposed)
+            {
+                _posCatViewport = new Panel
+                {
+                    Width = flpPosCategories.ClientSize.Width,
+                    Height = 42,
+                    Margin = new Padding(0),
+                    BackColor = Color.Transparent
+                };
+                EnableDoubleBuffer(_posCatViewport);
+                flpPosCategories.Controls.Clear();
+                flpPosCategories.Controls.Add(_posCatViewport);
+                _posCatViewport.MouseWheel += PosCategoryBar_MouseWheel;
+            }
+            else
+            {
+                _posCatViewport.Width = flpPosCategories.ClientSize.Width;
+            }
+
+            if (_posCatTrack == null || _posCatTrack.IsDisposed)
+            {
+                _posCatTrack = new Panel
+                {
+                    Location = new Point(4, 0),
+                    Height = 42,
+                    BackColor = Color.Transparent
+                };
+                EnableDoubleBuffer(_posCatTrack);
+                _posCatViewport.Controls.Add(_posCatTrack);
+                _posCatTrack.MouseWheel += PosCategoryBar_MouseWheel;
+            }
+            else if (!_posCatViewport.Controls.Contains(_posCatTrack))
+            {
+                _posCatViewport.Controls.Add(_posCatTrack);
+            }
+
+            if (_posCatHScroll == null && flpPosCategories.Parent != null)
+            {
+                _posCatHScroll = new Guna2HScrollBar
+                {
+                    Height = 8,
+                    FillColor = Color.FromArgb(245, 224, 200),
+                    ThumbColor = Color.FromArgb(249, 115, 22),
+                    BorderRadius = 4,
+                    RightToLeft = RightToLeft.No,
+                    Minimum = 0,
+                    Maximum = 100,
+                    SmallChange = 25,
+                    LargeChange = 70,
+                    Cursor = Cursors.Hand
+                };
+                flpPosCategories.Parent.Controls.Add(_posCatHScroll);
+                _posCatHScroll.Scroll += (s, e) => SyncPosPillsToScrollBar();
+                _posCatHScroll.ValueChanged += (s, e) => SyncPosPillsToScrollBar();
+            }
+
+            if (_posCatHScroll != null)
+            {
+                _posCatHScroll.Location = new Point(flpPosCategories.Left, flpPosCategories.Bottom + 3);
+                _posCatHScroll.Width = flpPosCategories.Width;
+                _posCatHScroll.BringToFront();
+                UpdatePosCategoryScrollRange();
+            }
+
+            int desiredGridTop = flpPosCategories.Bottom + 10;
+            int diffY = flpPosMenuGrid.Top - desiredGridTop;
+            if (diffY != 0)
+            {
+                flpPosMenuGrid.Top = desiredGridTop;
+            }
+            FitPosBoundsToViewport();
+        }
+
+        private void EnableDoubleBuffer(Control ctrl)
+        {
+            if (ctrl == null) return;
+            try
+            {
+                typeof(Control).InvokeMember("DoubleBuffered",
+                    System.Reflection.BindingFlags.SetProperty |
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.NonPublic,
+                    null, ctrl, new object[] { true });
+            }
+            catch { }
+        }
+
+        private void SyncPosPillsToScrollBar()
+        {
+            if (_posCatTrack == null) return;
+            int offset = (_posCatHScroll != null && _posCatHScroll.Visible) ? _posCatHScroll.Value : 0;
+            _posCatTrack.Left = 4 - offset;
+        }
+
+        private void PosCategoryBar_MouseWheel(object sender, MouseEventArgs e)
+        {
+            if (e is HandledMouseEventArgs he) he.Handled = true;
+            if (_posCatHScroll == null || !_posCatHScroll.Visible) return;
+
+            int maxScroll = Math.Max(0, _posCatHScroll.Maximum - _posCatHScroll.LargeChange);
+            int nextVal = _posCatHScroll.Value - (e.Delta / 2);
+            _posCatHScroll.Value = Math.Max(0, Math.Min(maxScroll, nextVal));
+            SyncPosPillsToScrollBar();
+        }
+
+        private void UpdatePosCategoryScrollRange()
+        {
+            if (_posCatTrack == null || _posCatViewport == null) return;
+
+            int x = 4;
+            foreach (Control pill in _posCatTrack.Controls)
+            {
+                int textW = TextRenderer.MeasureText(pill.Text.Replace("&&", "&"), pill.Font).Width + 28;
+                int w = Math.Max(46, Math.Max(pill.PreferredSize.Width, textW));
+                pill.AutoSize = false;
+                pill.Size = new Size(w, 32);
+                pill.Location = new Point(x, (_posCatViewport.Height - pill.Height) / 2);
+                x += w + 8;
+            }
+            _posCatTrack.Width = Math.Max(_posCatViewport.ClientSize.Width, x + 6);
+
+            if (_posCatHScroll == null) return;
+
+            int overflow = Math.Max(0, _posCatTrack.Width - _posCatViewport.ClientSize.Width);
+            _posCatHScroll.Visible = (overflow > 0);
+            if (overflow > 0)
+            {
+                _posCatHScroll.Minimum = 0;
+                _posCatHScroll.Maximum = overflow + _posCatHScroll.LargeChange;
+                _posCatHScroll.Value = Math.Min(_posCatHScroll.Value, overflow);
+                _posCatHScroll.BringToFront();
+            }
+            else
+            {
+                _posCatHScroll.Value = 0;
+            }
+            SyncPosPillsToScrollBar();
+        }
+
         private void PointofSale_Load(object sender, EventArgs e)
         {
-            LoadRestaurantSettings();
-            LoadNextOrderNumber();
-            LoadDropdowns();
+            FitPosBoundsToViewport();
+            ConfigurePosCategoryBar();
+            ApplyNonVatAndAccountabilityLayout();
+            LoadRestaurantSettingsAsync();
+            LoadNextOrderNumberAsync();
             LoadCategories();
-            LoadMenuGrid();
+            LoadMenuGridAsync();
             SelectOrderType("Dine-in");
             SwitchPaymentMethod("Cash");
+            UpdateDiscountButtonUI();
             RecalculateTotals();
+            _posLoadedOnce = true;
         }
 
         private int GetFourColumnPosCardWidth()
@@ -70,6 +430,7 @@ namespace RestoFlow
         private void ResizePosMenuCards()
         {
             int targetW = GetFourColumnPosCardWidth();
+            flpPosMenuGrid.SuspendLayout();
             foreach (Control c in flpPosMenuGrid.Controls)
             {
                 if (c is ucAdminFoodCard card && card.Width != targetW)
@@ -77,34 +438,89 @@ namespace RestoFlow
                     card.Width = targetW;
                 }
             }
+            flpPosMenuGrid.ResumeLayout(false);
+            ConfigurePosCategoryBar();
         }
 
-        private void LoadRestaurantSettings()
+        private async void LoadRestaurantSettingsAsync()
         {
-            AppSession.Instance.RefreshSettings();
-            _restaurantName = AppSession.Instance.RestaurantName;
-            _vatRatePercent = AppSession.Instance.VatRatePercent;
-            _receiptFooter = AppSession.Instance.ReceiptFooter;
+            try
+            {
+                var info = await Task.Run(() =>
+                {
+                    AppSession.Instance.RefreshSettings();
+                    string name = string.IsNullOrWhiteSpace(AppSession.Instance.RestaurantName) ? "RESTOFLOW STORE" : AppSession.Instance.RestaurantName;
+                    string footer = string.IsNullOrWhiteSpace(AppSession.Instance.ReceiptFooter) ? "Thank you for your purchase!" : AppSession.Instance.ReceiptFooter;
+                    string addr = "";
+                    string contact = "";
+
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                    {
+                        conn.Open();
+                        using (SqlCommand cmd = new SqlCommand("SELECT TOP 1 ISNULL(address, '') AS address, ISNULL(contact_number, '') AS contact_number FROM dbo.restaurant_settings WHERE id = 1", conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                addr = r["address"].ToString().Trim();
+                                contact = r["contact_number"].ToString().Trim();
+                            }
+                        }
+                    }
+                    return (name, addr, contact, footer);
+                });
+
+                if (!this.IsDisposed)
+                {
+                    _restaurantName = info.name;
+                    _restaurantAddress = info.addr;
+                    _restaurantContact = info.contact;
+                    _receiptFooter = info.footer;
+                }
+            }
+            catch { }
         }
 
         private void WireUpEvents()
         {
-            txtSearchItems.TextChanged += (s, e) => LoadMenuGrid();
+            txtSearchItems.TextChanged += (s, e) =>
+            {
+                _searchDebounceTimer.Stop();
+                _searchDebounceTimer.Start();
+            };
             lblDiscountBadge.Click += (s, e) => OpenDiscountModal();
+
+            txtRefNumber.KeyPress += (s, e) =>
+            {
+                if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+                {
+                    e.Handled = true;
+                }
+            };
 
             flpPosCartItem.SizeChanged += (s, e) => FitCartItemsWidth();
             flpPosCartItem.Layout += (s, e) => FitCartItemsWidth();
 
-            numAmountReceived.Maximum = 100000;
+            numAmountReceived.Maximum = 99999999m;
             numAmountReceived.DecimalPlaces = 0;
+
             numAmountReceived.ValueChanged += (s, e) => ValidateCashPayment();
 
             numAmountReceived.KeyUp += (s, e) =>
             {
                 if (decimal.TryParse(numAmountReceived.Text, out decimal typedVal))
                 {
+                    ValidateCashPaymentWithAmount(Math.Min(numAmountReceived.Maximum, Math.Max(0, typedVal)));
+                }
+            };
+
+            numAmountReceived.Leave += (s, e) =>
+            {
+                if (decimal.TryParse(numAmountReceived.Text, out decimal typedVal))
+                {
                     numAmountReceived.Value = Math.Min(numAmountReceived.Maximum, Math.Max(0, typedVal));
                 }
+                ValidateCashPayment();
             };
 
             btnClear.Click += (s, e) => ClearOrder();
@@ -127,79 +543,6 @@ namespace RestoFlow
                 if (sc1.Parent is ScrollableControl sc2 && sc2 != this)
                     sc2.AutoScroll = false;
             }
-
-            cmbSelectTable.SelectedIndexChanged += (s, e) => SyncCustomerLockWithSelectedTable();
-        }
-
-        private void SyncCustomerLockWithSelectedTable()
-        {
-            if (_orderType != "Dine-in")
-            {
-                SetCustomerFieldLocked(false);
-                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
-                return;
-            }
-
-            if (cmbSelectTable.SelectedItem is DataRowView row)
-            {
-                string st = row["status"].ToString().Trim();
-                string guest = row["guest_name"].ToString().Trim();
-
-                if ((st.Equals("occupied", StringComparison.OrdinalIgnoreCase) ||
-                     st.Equals("reserved", StringComparison.OrdinalIgnoreCase)) &&
-                    !string.IsNullOrEmpty(guest))
-                {
-                    SetCustomerFieldLocked(true, guest);
-                    if (row["waiter_id"] != DBNull.Value)
-                        cmbAssignWaiter.SelectedValue = Convert.ToInt32(row["waiter_id"]);
-
-                    if (btnCheckout != null)
-                        btnCheckout.Text = st.Equals("occupied", StringComparison.OrdinalIgnoreCase)
-                            ? "Send Add-On Order"
-                            : "Seat && Checkout";
-                }
-                else
-                {
-                    SetCustomerFieldLocked(false);
-                    txtCustomerName.Clear();
-                    cmbAssignWaiter.SelectedIndex = -1;
-                    if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
-                }
-            }
-            else
-            {
-                SetCustomerFieldLocked(false);
-                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
-            }
-        }
-
-        private void SetCustomerFieldLocked(bool isLocked, string prefillName = "")
-        {
-            if (txtCustomerName == null) return;
-
-            if (isLocked)
-            {
-                txtCustomerName.Text = prefillName;
-                txtCustomerName.ReadOnly = true;
-                txtCustomerName.Cursor = Cursors.No;
-                txtCustomerName.FillColor = Color.FromArgb(243, 244, 246);
-                txtCustomerName.ForeColor = Color.FromArgb(75, 85, 99);
-                foreach (Control child in txtCustomerName.Controls)
-                {
-                    child.Cursor = Cursors.No;
-                }
-            }
-            else
-            {
-                txtCustomerName.ReadOnly = false;
-                txtCustomerName.Cursor = Cursors.IBeam;
-                txtCustomerName.FillColor = Color.White;
-                txtCustomerName.ForeColor = Color.Black;
-                foreach (Control child in txtCustomerName.Controls)
-                {
-                    child.Cursor = Cursors.IBeam;
-                }
-            }
         }
 
         private void FitCartItemsWidth()
@@ -209,106 +552,138 @@ namespace RestoFlow
             int targetW = Math.Max(160, flpPosCartItem.ClientSize.Width - sbSpace - 8);
             foreach (Control c in flpPosCartItem.Controls)
             {
-                if (c is ucPosCartItem && c.Width != targetW)
+                if (c is ucPosCartItem row)
                 {
-                    c.Width = targetW;
+                    if (row.Width != targetW)
+                        row.Width = targetW;
+
+                    AdjustCartRowTextLayout(row);
                 }
             }
         }
 
-        private void LoadNextOrderNumber()
+        private void AdjustCartRowTextLayout(Control row)
+        {
+            if (row == null || row.IsDisposed) return;
+
+            int firstRightControlX = row.Width - 110;
+            void FindControls(Control parent)
+            {
+                foreach (Control child in parent.Controls)
+                {
+                    string txt = (child.Text ?? "").Trim();
+                    if (txt == "-" || txt == "+" || child is PictureBox)
+                    {
+                        int relX = row.PointToClient(child.PointToScreen(Point.Empty)).X;
+                        if (relX > 40 && relX < firstRightControlX)
+                            firstRightControlX = relX;
+                    }
+                    if (child.HasChildren) FindControls(child);
+                }
+            }
+            FindControls(row);
+            void FixLabels(Control parent)
+            {
+                foreach (Control child in parent.Controls)
+                {
+                    if (child is Label lbl && !lbl.Text.StartsWith("₱") && !int.TryParse(lbl.Text.Trim(), out _))
+                    {
+                        int relX = row.PointToClient(lbl.PointToScreen(Point.Empty)).X;
+                        if (relX < firstRightControlX)
+                        {
+                            int maxTextW = Math.Max(55, firstRightControlX - relX - 8);
+                            if (Math.Abs(lbl.Font.Size - 8.5F) > 0.1f)
+                            {
+                                lbl.Font = _cartRowFont;
+                            }
+                            lbl.AutoEllipsis = true;
+                            lbl.AutoSize = false;
+                            lbl.Width = maxTextW;
+                        }
+                    }
+                    if (child.HasChildren) FixLabels(child);
+                }
+            }
+            FixLabels(row);
+        }
+
+        private async void LoadNextOrderNumberAsync()
         {
             try
             {
-                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                int nextId = await Task.Run(() =>
                 {
-                    conn.Open();
-                    int nextId = Convert.ToInt32(new SqlCommand("SELECT ISNULL(MAX(id), 1000) + 1 FROM orders", conn).ExecuteScalar());
-                    lblOrderNumber.Text = $"#{nextId}";
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                    {
+                        conn.Open();
+                        return Convert.ToInt32(new SqlCommand("SELECT ISNULL(MAX(id), 1000) + 1 FROM orders", conn).ExecuteScalar());
+                    }
+                });
+
+                if (!this.IsDisposed)
+                {
+                    foreach (Control c in this.Controls)
+                    {
+                        UpdateOrderNumberLabelRecursive(c, "#" + nextId);
+                    }
                 }
             }
             catch { }
         }
 
-        private void LoadDropdowns()
+        private void UpdateOrderNumberLabelRecursive(Control parent, string formattedId)
         {
-            try
+            foreach (Control c in parent.Controls)
             {
-                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                if (c is Label lbl && string.Equals(lbl.Name, "lblOrderNumber", StringComparison.OrdinalIgnoreCase))
                 {
-                    conn.Open();
-
-                    SqlDataAdapter daCashier = new SqlDataAdapter(
-                        "SELECT id, full_name FROM dbo.users WHERE LOWER(role) = 'cashier' AND status = 'On duty' ORDER BY full_name ASC", conn);
-                    DataTable dtCashier = new DataTable();
-                    daCashier.Fill(dtCashier);
-                    cmbCashier.DisplayMember = "full_name";
-                    cmbCashier.ValueMember = "id";
-                    cmbCashier.DataSource = dtCashier;
-                    string loggedUser = AppSession.Instance.LoggedInUser;
-                    bool matchedCashier = false;
-                    foreach (DataRow r in dtCashier.Rows)
-                    {
-                        if (r["full_name"].ToString().Trim().Equals(loggedUser, StringComparison.OrdinalIgnoreCase))
-                        {
-                            cmbCashier.SelectedValue = Convert.ToInt32(r["id"]);
-                            matchedCashier = true;
-                            break;
-                        }
-                    }
-                    bool lockCashier = matchedCashier && !AppSession.Instance.IsAdmin;
-                    cmbCashier.Enabled = !lockCashier;
-                    cmbCashier.Cursor = lockCashier ? Cursors.No : Cursors.Hand;
-
-                    SqlDataAdapter daWaiter = new SqlDataAdapter(
-                    "SELECT id, full_name FROM dbo.users WHERE LOWER(role) = 'waiter' AND status = 'On duty' ORDER BY full_name ASC", conn);
-                    DataTable dtWaiter = new DataTable();
-                    daWaiter.Fill(dtWaiter);
-                    cmbAssignWaiter.DisplayMember = "full_name";
-                    cmbAssignWaiter.ValueMember = "id";
-                    cmbAssignWaiter.DataSource = dtWaiter;
-                    SqlDataAdapter daTables = new SqlDataAdapter(
-                    @"SELECT id,
-'Table ' + REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') + ' (' + CAST(seats AS VARCHAR) + ' seats) - ' + status AS table_label,
-status,
-ISNULL(guest_name, '') AS guest_name,
-waiter_id
-FROM dbo.dining_tables
-WHERE LOWER(status) IN ('available', 'occupied', 'reserved')
-ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC", conn);
-                    DataTable dtTables = new DataTable();
-                    daTables.Fill(dtTables);
-                    cmbSelectTable.DisplayMember = "table_label";
-                    cmbSelectTable.ValueMember = "id";
-                    cmbSelectTable.DataSource = dtTables;
+                    lbl.Text = formattedId;
+                    return;
+                }
+                if (c.HasChildren)
+                {
+                    UpdateOrderNumberLabelRecursive(c, formattedId);
                 }
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Error loading POS dropdowns: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            }
         }
+
         private void LoadCategories()
         {
-            flpPosCategories.Controls.Clear();
-            flpPosCategories.Controls.Add(CreateCategoryPill(0, "All"));
+            ConfigurePosCategoryBar();
+            _posCatTrack.SuspendLayout();
+            while (_posCatTrack.Controls.Count > 0)
+            {
+                Control oldPill = _posCatTrack.Controls[0];
+                _posCatTrack.Controls.RemoveAt(0);
+                oldPill.Dispose();
+            }
+            _posCatTrack.Controls.Add(CreateCategoryPill(0, "All"));
             try
             {
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
-                    using (SqlCommand cmd = new SqlCommand("SELECT id, name FROM menu_categories ORDER BY name ASC", conn))
+                    EnsureRestaurantMenuOrder(conn);
+
+                    string query = "SELECT id, name FROM menu_categories ORDER BY ISNULL(sort_order, 50) ASC, id ASC";
+                    using (SqlCommand cmd = new SqlCommand(query, conn))
                     using (SqlDataReader r = cmd.ExecuteReader())
                     {
                         while (r.Read())
                         {
-                            flpPosCategories.Controls.Add(CreateCategoryPill(Convert.ToInt32(r["id"]), r["name"].ToString()));
+                            _posCatTrack.Controls.Add(CreateCategoryPill(Convert.ToInt32(r["id"]), r["name"].ToString()));
                         }
                     }
                 }
             }
             catch { }
+            finally
+            {
+                _posCatTrack.ResumeLayout(true);
+                UpdatePosCategoryScrollRange();
+            }
         }
+
         private Guna2Button CreateCategoryPill(int catId, string name)
         {
             Guna2Button btn = new Guna2Button
@@ -324,69 +699,124 @@ ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC
                 ForeColor = Color.DimGray,
                 BorderThickness = 1,
                 BorderColor = Color.Gainsboro,
-                Margin = new Padding(0, 3, 6, 3),
+                Margin = new Padding(0),
                 Cursor = Cursors.Hand
             };
             btn.CheckedState.FillColor = Color.FromArgb(249, 115, 22);
             btn.CheckedState.ForeColor = Color.White;
             btn.CheckedState.BorderColor = Color.FromArgb(249, 115, 22);
+            btn.MouseWheel += PosCategoryBar_MouseWheel;
             btn.Click += (s, e) =>
             {
-                _selectedCategoryId = catId;
-                LoadMenuGrid();
+                if (_selectedCategoryId != catId)
+                {
+                    _selectedCategoryId = catId;
+                    LoadMenuGridAsync();
+                }
             };
             return btn;
         }
-        private void LoadMenuGrid()
+
+        private async void LoadMenuGridAsync()
         {
-            flpPosMenuGrid.SuspendLayout();
-            flpPosMenuGrid.Controls.Clear();
-            flpPosMenuGrid.Padding = new Padding(8, 8, 8, 8);
+            if (_isLoadingGrid || this.IsDisposed) return;
+            _isLoadingGrid = true;
+
+            int catId = _selectedCategoryId;
             string search = txtSearchItems.Text.Trim();
             int cardW = GetFourColumnPosCardWidth();
+
             try
             {
-                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                var foods = await Task.Run(() =>
                 {
-                    conn.Open();
-                    string query = @"
-SELECT id, name, price, ISNULL(stock, 0) AS stock, image_url
-FROM menu_items
-WHERE (@catId = 0 OR category_id = @catId)
-AND (@search = '' OR name LIKE '%' + @search + '%')
-ORDER BY name ASC";
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
+                    var list = new List<PosFoodDto>();
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
-                        cmd.Parameters.AddWithValue("@catId", _selectedCategoryId);
-                        cmd.Parameters.AddWithValue("@search", search);
-                        using (SqlDataReader r = cmd.ExecuteReader())
+                        conn.Open();
+                        string query = @"
+SELECT m.id, m.name, m.price, ISNULL(m.stock, 0) AS stock, m.image_url
+FROM menu_items m
+LEFT JOIN menu_categories c ON m.category_id = c.id
+WHERE (@catId = 0 OR m.category_id = @catId)
+AND (@search = '' OR m.name LIKE '%' + @search + '%')
+ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
+                        using (SqlCommand cmd = new SqlCommand(query, conn))
                         {
-                            while (r.Read())
+                            cmd.Parameters.AddWithValue("@catId", catId);
+                            cmd.Parameters.AddWithValue("@search", search);
+                            using (SqlDataReader r = cmd.ExecuteReader())
                             {
-                                ucAdminFoodCard card = new ucAdminFoodCard();
-                                card.Width = cardW;
-                                card.Height = 315;
-                                card.Margin = new Padding(6);
-                                card.BindPosFood(
-                                Convert.ToInt32(r["id"]),
-                                r["name"].ToString(),
-                                Convert.ToDecimal(r["price"]),
-                                Convert.ToInt32(r["stock"]),
-                                r["image_url"] != DBNull.Value ? r["image_url"].ToString() : ""
-                                );
-                                card.OnFoodClicked += (s, e) => AddItemToCart(card);
-                                flpPosMenuGrid.Controls.Add(card);
+                                while (r.Read())
+                                {
+                                    list.Add(new PosFoodDto
+                                    {
+                                        Id = Convert.ToInt32(r["id"]),
+                                        Name = r["name"].ToString(),
+                                        Price = Convert.ToDecimal(r["price"]),
+                                        Stock = Convert.ToInt32(r["stock"]),
+                                        ImageUrl = r["image_url"] != DBNull.Value ? r["image_url"].ToString() : ""
+                                    });
+                                }
                             }
                         }
                     }
+                    return list;
+                });
+
+                if (this.IsDisposed) return;
+
+                _posGridScrollTimer?.Stop();
+                _posGridTargetY = 0;
+
+                flpPosMenuGrid.SuspendLayout();
+
+                while (flpPosMenuGrid.Controls.Count > 0)
+                {
+                    Control oldCard = flpPosMenuGrid.Controls[0];
+                    flpPosMenuGrid.Controls.RemoveAt(0);
+                    oldCard.Dispose();
                 }
+
+                flpPosMenuGrid.AutoScrollPosition = new Point(0, 0);
+                flpPosMenuGrid.Padding = new Padding(8, 8, 8, 32);
+                flpPosMenuGrid.AutoScroll = true;
+
+                var newCards = new Control[foods.Count];
+                for (int i = 0; i < foods.Count; i++)
+                {
+                    var dto = foods[i];
+                    ucAdminFoodCard card = new ucAdminFoodCard
+                    {
+                        Width = cardW,
+                        Height = 315,
+                        Margin = new Padding(6)
+                    };
+                    card.BindPosFood(dto.Id, dto.Name, dto.Price, dto.Stock, dto.ImageUrl);
+                    card.OnFoodClicked += (s, e) => AddItemToCart(card);
+                    AttachPosGridWheelRecursive(card);
+                    newCards[i] = card;
+                }
+
+                flpPosMenuGrid.Controls.AddRange(newCards);
+                flpPosMenuGrid.ResumeLayout(true);
+                RecalculateTotals();
             }
             catch { }
             finally
             {
-                flpPosMenuGrid.ResumeLayout();
+                _isLoadingGrid = false;
             }
         }
+
+        private bool ConfirmVoidCartItem(string itemName, int qty)
+        {
+            using (frmVoidItemModal modal = new frmVoidItemModal(itemName, qty))
+            {
+                return modal.ShowDialog(this) == DialogResult.OK;
+            }
+        }
+
         private void AddItemToCart(ucAdminFoodCard food)
         {
             foreach (Control ctrl in flpPosCartItem.Controls)
@@ -398,23 +828,71 @@ ORDER BY name ASC";
                     return;
                 }
             }
-            ucPosCartItem cartRow = new ucPosCartItem();
             int sbSpace = flpPosCartItem.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 2;
-            cartRow.Width = Math.Max(160, flpPosCartItem.ClientSize.Width - sbSpace - 8);
-            cartRow.Margin = new Padding(2, 2, 2, 5);
+            ucPosCartItem cartRow = new ucPosCartItem
+            {
+                Width = Math.Max(160, flpPosCartItem.ClientSize.Width - sbSpace - 8),
+                Margin = new Padding(2, 2, 2, 5)
+            };
             cartRow.SetCartItem(food.MenuItemId, food.ItemName, food.Price, 1, food.Stock);
             cartRow.OnCartUpdated += (s, e) => RecalculateTotals();
             cartRow.OnItemRemoved += (s, e) =>
             {
+                if (!ConfirmVoidCartItem(cartRow.ItemName, cartRow.Quantity)) return;
                 flpPosCartItem.Controls.Remove(cartRow);
                 cartRow.Dispose();
                 FitCartItemsWidth();
                 RecalculateTotals();
+                ShowPosToast(cartRow.ItemName + " was voided from the order.");
             };
             flpPosCartItem.Controls.Add(cartRow);
             FitCartItemsWidth();
             RecalculateTotals();
         }
+
+        private void UpdateDiscountButtonUI()
+        {
+            if (btnAddDiscount == null || lblDiscountBadge == null) return;
+
+            if (_discountAmount > 0)
+            {
+                string cleanTitle = _discountLabel ?? "Discount";
+                int parenIdx = cleanTitle.IndexOf("(-₱", StringComparison.OrdinalIgnoreCase);
+                if (parenIdx > 0) cleanTitle = cleanTitle.Substring(0, parenIdx).Trim();
+
+                if (cleanTitle.Contains("Senior")) cleanTitle = "Senior Citizen (20%)";
+                else if (cleanTitle.Contains("PWD")) cleanTitle = "PWD (20%)";
+                else if (cleanTitle.StartsWith("Gift Voucher", StringComparison.OrdinalIgnoreCase)) cleanTitle = "Gift Voucher";
+                else if (cleanTitle.StartsWith("Service Recovery", StringComparison.OrdinalIgnoreCase)) cleanTitle = "Service Comp";
+
+                lblDiscountBadge.Visible = false;
+                btnAddDiscount.Text = cleanTitle + " (-₱" + _discountAmount.ToString("N2") + ")";
+                btnAddDiscount.TextAlign = HorizontalAlignment.Center;
+                btnAddDiscount.TextOffset = new Point(0, 0);
+                btnAddDiscount.ForeColor = Color.FromArgb(194, 65, 12);
+                btnAddDiscount.FillColor = Color.FromArgb(255, 247, 237);
+                btnAddDiscount.BorderColor = Color.FromArgb(249, 115, 22);
+            }
+            else
+            {
+                btnAddDiscount.Text = "Add discount";
+                btnAddDiscount.TextAlign = HorizontalAlignment.Left;
+                btnAddDiscount.TextOffset = new Point(6, 0);
+                btnAddDiscount.ForeColor = Color.FromArgb(30, 28, 26);
+                btnAddDiscount.FillColor = Color.White;
+                btnAddDiscount.BorderColor = Color.FromArgb(55, 50, 46);
+
+                lblDiscountBadge.Text = "None";
+                lblDiscountBadge.ForeColor = Color.DimGray;
+                lblDiscountBadge.BackColor = Color.White;
+                lblDiscountBadge.AutoSize = true;
+                lblDiscountBadge.Left = btnAddDiscount.Right - lblDiscountBadge.Width - 14;
+                lblDiscountBadge.Top = btnAddDiscount.Top + (btnAddDiscount.Height - lblDiscountBadge.Height) / 2;
+                lblDiscountBadge.Visible = true;
+                lblDiscountBadge.BringToFront();
+            }
+        }
+
         private void RecalculateTotals()
         {
             _subtotal = 0m;
@@ -427,26 +905,32 @@ ORDER BY name ASC";
                     itemCount++;
                 }
             }
-            if (label2 != null) label2.Visible = (itemCount == 0);
+            if (label2 != null)
+            {
+                label2.Visible = (itemCount == 0);
+                if (itemCount == 0) label2.BringToFront();
+            }
             if (itemCount == 0)
             {
                 _discountAmount = 0m;
-                _isVatExempt = false;
                 _discountLabel = "None";
-                btnAddDiscount.Text = "Add discount";
-                lblDiscountBadge.Text = "None";
-                lblDiscountBadge.ForeColor = Color.DimGray;
-                lblDiscountBadge.Left = btnAddDiscount.Right - lblDiscountBadge.Width - 14;
             }
-            decimal netAmount = Math.Max(0m, _subtotal - _discountAmount);
-            _vatAmount = _isVatExempt ? 0m : Math.Round(netAmount * (_vatRatePercent / 100m), 2);
-            _grandTotal = netAmount + _vatAmount;
-            lblSubtotal.Text = $"₱{_subtotal:N2}";
-            if (lblVatpercentage != null)
-                lblVatpercentage.Text = $"VAT({_vatRatePercent:0.##}%)";
-            lblVat.Text = _isVatExempt ? "Exempt" : $"₱{_vatAmount:N2}";
-            lblGrandTotal.Text = $"₱{_grandTotal:N2}";
+
+            if (_discountAmount > _subtotal)
+                _discountAmount = _subtotal;
+
+            UpdateDiscountButtonUI();
+
+            _grandTotal = Math.Max(0m, _subtotal - _discountAmount);
+
+            lblSubtotal.Text = "₱" + _subtotal.ToString("N2");
+            if (lblVatpercentage != null) lblVatpercentage.Visible = false;
+            if (lblVat != null) lblVat.Visible = false;
+            lblGrandTotal.Text = "₱" + _grandTotal.ToString("N2");
+
             ValidateCashPayment();
+
+            flpPosMenuGrid.SuspendLayout();
             foreach (Control cardCtrl in flpPosMenuGrid.Controls)
             {
                 if (cardCtrl is ucAdminFoodCard foodCard)
@@ -464,7 +948,9 @@ ORDER BY name ASC";
                     foodCard.UpdateLiveStock(remaining);
                 }
             }
+            flpPosMenuGrid.ResumeLayout(false);
         }
+
         private void OpenDiscountModal()
         {
             if (_subtotal <= 0)
@@ -477,30 +963,19 @@ ORDER BY name ASC";
                 if (modal.ShowDialog(this) == DialogResult.OK)
                 {
                     _discountAmount = modal.DiscountAmount;
-                    _vatAmount = modal.VatAmount;
-                    _isVatExempt = modal.IsVatExempt;
                     _discountLabel = modal.SelectedDiscountLabel;
-                    string shortLabel = _discountLabel.Contains("Senior") ? "Senior (20%)" :
-                    _discountLabel.Contains("PWD") ? "PWD (20%)" :
-                    _discountLabel;
-                    lblDiscountBadge.Text = _discountAmount > 0
-                    ? $"{shortLabel} (-₱{_discountAmount:N0})"
-                    : (_isVatExempt ? "VAT Exempt" : "None");
-                    lblDiscountBadge.ForeColor = (_discountAmount > 0 || _isVatExempt)
-                    ? Color.FromArgb(249, 115, 22)
-                    : Color.DimGray;
-                    lblDiscountBadge.AutoSize = true;
-                    lblDiscountBadge.Left = btnAddDiscount.Right - lblDiscountBadge.Width - 14;
                     RecalculateTotals();
                 }
             }
         }
+
         private void SwitchPaymentMethod(string method)
         {
             _paymentMethod = method;
             btnCash.Checked = false;
             btnCard.Checked = false;
             btnGCash.Checked = false;
+
             btnCash.FillColor = (method == "Cash") ? Color.FromArgb(30, 21, 14) : Color.White;
             btnCash.ForeColor = (method == "Cash") ? Color.White : Color.Black;
             btnCard.FillColor = (method == "Card") ? Color.FromArgb(30, 21, 14) : Color.White;
@@ -524,16 +999,31 @@ ORDER BY name ASC";
                 lblInsufficient.Visible = false;
                 txtRefNumber.Location = numAmountReceived.Location;
                 txtRefNumber.Size = numAmountReceived.Size;
-                txtRefNumber.PlaceholderText = "Enter last 4-6 digits of ref no.";
                 txtRefNumber.Clear();
+
+                if (method == "GCash")
+                {
+                    txtRefNumber.MaxLength = 13;
+                    txtRefNumber.PlaceholderText = "GCash 13-digit Ref No. (e.g. 0012345678901)";
+                }
+                else
+                {
+                    txtRefNumber.MaxLength = 6;
+                    txtRefNumber.PlaceholderText = "Card 6-digit Approval Code (e.g. 482910)";
+                }
+
                 txtRefNumber.Visible = true;
                 txtRefNumber.BringToFront();
+                txtRefNumber.Focus();
                 btnCheckout.Enabled = (_grandTotal > 0);
             }
         }
+
         private void SelectOrderType(string type)
         {
             _orderType = type;
+            if (btnCheckout != null) btnCheckout.Text = "Complete Checkout";
+
             if (type == "Dine-in")
             {
                 btnDineIn.FillColor = Color.FromArgb(255, 247, 237);
@@ -542,9 +1032,6 @@ ORDER BY name ASC";
                 btnTakeout.FillColor = Color.White;
                 btnTakeout.BorderColor = Color.Gainsboro;
                 btnTakeout.ForeColor = Color.DimGray;
-                cmbSelectTable.Visible = true;
-                cmbAssignWaiter.Visible = true;
-                SyncCustomerLockWithSelectedTable();
             }
             else
             {
@@ -554,15 +1041,16 @@ ORDER BY name ASC";
                 btnDineIn.FillColor = Color.White;
                 btnDineIn.BorderColor = Color.Gainsboro;
                 btnDineIn.ForeColor = Color.DimGray;
-                cmbSelectTable.SelectedIndex = -1;
-                cmbSelectTable.Visible = false;
-                cmbAssignWaiter.Visible = false;
-                SetCustomerFieldLocked(false);
-                txtCustomerName.Clear();
-                if (btnCheckout != null) btnCheckout.Text = "Checkout && Send to Kitchen";
             }
         }
+
         private void ValidateCashPayment()
+        {
+            decimal received = decimal.TryParse(numAmountReceived.Text, out decimal parsed) ? parsed : numAmountReceived.Value;
+            ValidateCashPaymentWithAmount(received);
+        }
+
+        private void ValidateCashPaymentWithAmount(decimal received)
         {
             if (_grandTotal <= 0 || _paymentMethod != "Cash")
             {
@@ -572,11 +1060,10 @@ ORDER BY name ASC";
                 btnCheckout.Enabled = (_grandTotal > 0);
                 return;
             }
-            decimal received = numAmountReceived.Value;
             if (received < _grandTotal)
             {
                 decimal shortAmt = _grandTotal - received;
-                lblChange.Text = $"₱{shortAmt:N2} short";
+                lblChange.Text = "₱" + shortAmt.ToString("N2") + " short";
                 lblChange.ForeColor = Color.Firebrick;
                 lblInsufficient.Visible = true;
                 btnCheckout.Enabled = false;
@@ -584,14 +1071,16 @@ ORDER BY name ASC";
             else
             {
                 decimal change = received - _grandTotal;
-                lblChange.Text = $"₱{change:N2}";
+                lblChange.Text = "₱" + change.ToString("N2");
                 lblChange.ForeColor = Color.ForestGreen;
                 lblInsufficient.Visible = false;
                 btnCheckout.Enabled = true;
             }
         }
+
         private void ClearOrder()
         {
+            flpPosCartItem.SuspendLayout();
             for (int i = flpPosCartItem.Controls.Count - 1; i >= 0; i--)
             {
                 if (flpPosCartItem.Controls[i] is ucPosCartItem row)
@@ -600,91 +1089,89 @@ ORDER BY name ASC";
                     row.Dispose();
                 }
             }
-            if (!txtCustomerName.ReadOnly)
-            {
-                txtCustomerName.Clear();
-            }
+            flpPosCartItem.ResumeLayout(false);
+            txtCustomerName.Clear();
             numAmountReceived.Value = 0;
             txtRefNumber.Clear();
+            _discountAmount = 0m;
+            _discountLabel = "None";
             RecalculateTotals();
         }
+
         private void btnCheckout_Click(object sender, EventArgs e)
         {
+            if (decimal.TryParse(numAmountReceived.Text, out decimal finalTyped))
+            {
+                numAmountReceived.Value = Math.Min(numAmountReceived.Maximum, Math.Max(0, finalTyped));
+            }
+
             if (_grandTotal <= 0) return;
-            if (cmbCashier.SelectedValue == null)
+
+            string enteredRef = txtRefNumber.Text.Trim();
+            if (_paymentMethod == "GCash" && enteredRef.Length != 13)
             {
-                MessageBox.Show("Please assign a Cashier before completing checkout.", "Cashier Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbCashier.Focus();
+                MessageBox.Show("Please enter the 13-digit GCash Reference Number from the customer's GCash receipt (e.g., 0012345678901).", "Invalid GCash Reference", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRefNumber.Focus();
                 return;
             }
-            if (_orderType == "Dine-in" && cmbSelectTable.SelectedValue == null)
+            if (_paymentMethod == "Card" && enteredRef.Length != 6)
             {
-                MessageBox.Show("Please select a table for Dine-in orders.", "Table Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter the 6-digit Approval / Trace Code from the POS card terminal slip (e.g., 482910).", "Invalid Card Approval Code", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRefNumber.Focus();
                 return;
             }
-            if (_orderType == "Dine-in" && cmbAssignWaiter.SelectedValue == null)
-            {
-                MessageBox.Show("Please assign a Waiter for Dine-in orders before completing checkout.", "Waiter Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbAssignWaiter.Focus();
-                return;
-            }
-            if (_paymentMethod != "Cash" && string.IsNullOrWhiteSpace(txtRefNumber.Text))
-            {
-                MessageBox.Show($"Please enter the {_paymentMethod} reference number.", "Reference Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
+
             StringBuilder itemsBuilder = new StringBuilder();
-            string[] tableParts = cmbSelectTable.Text.Split('-');
-            string tableLabel = (_orderType == "Dine-in" && tableParts.Length > 0) ? tableParts[0].Trim() : "Takeout";
-            string cashierName = cmbCashier.Text;
+            string processedBy = "Store Owner";
             string custName = txtCustomerName.Text.Trim();
             decimal cashReceived = numAmountReceived.Value;
+            string refNo = _paymentMethod == "Cash" ? "CASH-" + DateTime.Now.ToString("HHmmss") : enteredRef;
+
             try
             {
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
-                    string recipeQtyCol = "";
-                    if (new SqlCommand("SELECT CASE WHEN OBJECT_ID('dbo.recipes', 'U') IS NOT NULL THEN 1 ELSE 0 END", conn).ExecuteScalar().ToString() == "1")
+
+                    string schemaSql = @"
+IF COL_LENGTH('dbo.orders', 'discount_type') IS NULL
+    ALTER TABLE dbo.orders ADD discount_type NVARCHAR(100) NULL;
+IF COL_LENGTH('dbo.orders', 'processed_by') IS NULL
+    ALTER TABLE dbo.orders ADD processed_by NVARCHAR(120) NULL;";
+                    using (SqlCommand cmdCol = new SqlCommand(schemaSql, conn))
                     {
-                        string[] candidates = { "quantity_required", "qty_required", "quantity", "qty", "amount" };
-                        foreach (string col in candidates)
-                        {
-                            object exists = new SqlCommand($"SELECT COL_LENGTH('dbo.recipes', '{col}')", conn).ExecuteScalar();
-                            if (exists != null && exists != DBNull.Value)
-                            {
-                                recipeQtyCol = col;
-                                break;
-                            }
-                        }
+                        cmdCol.ExecuteNonQuery();
                     }
+
                     using (SqlTransaction trans = conn.BeginTransaction())
                     {
                         try
                         {
+                            string appliedDiscountType = _discountAmount > 0 ? _discountLabel : "None";
                             string orderSql = @"
-INSERT INTO orders (table_id, cashier_id, waiter_id, customer_name, order_type, subtotal, discount_amount, vat_amount, total_amount, status, created_at)
-VALUES (@tblId, @cashierId, @waiterId, @cust, @type, @sub, @disc, @vat, @total, 'new', GETDATE());
+INSERT INTO orders (table_id, cashier_id, waiter_id, customer_name, order_type, subtotal, discount_type, discount_amount, vat_amount, total_amount, processed_by, status, created_at)
+VALUES (NULL, NULL, NULL, @cust, @type, @sub, @discType, @disc, 0, @total, @procBy, 'completed', GETDATE());
 SELECT SCOPE_IDENTITY();";
                             int orderId = 0;
                             using (SqlCommand cmd = new SqlCommand(orderSql, conn, trans))
                             {
-                                cmd.Parameters.AddWithValue("@tblId", cmbSelectTable.SelectedValue ?? (object)DBNull.Value);
-                                cmd.Parameters.AddWithValue("@cashierId", cmbCashier.SelectedValue ?? (object)DBNull.Value);
-                                cmd.Parameters.AddWithValue("@waiterId", cmbAssignWaiter.SelectedValue ?? (object)DBNull.Value);
                                 cmd.Parameters.AddWithValue("@cust", custName);
                                 cmd.Parameters.AddWithValue("@type", _orderType);
                                 cmd.Parameters.AddWithValue("@sub", _subtotal);
+                                cmd.Parameters.AddWithValue("@discType", appliedDiscountType);
                                 cmd.Parameters.AddWithValue("@disc", _discountAmount);
-                                cmd.Parameters.AddWithValue("@vat", _vatAmount);
                                 cmd.Parameters.AddWithValue("@total", _grandTotal);
+                                cmd.Parameters.AddWithValue("@procBy", processedBy);
                                 orderId = Convert.ToInt32(cmd.ExecuteScalar());
                             }
+
                             foreach (Control ctrl in flpPosCartItem.Controls)
                             {
                                 if (ctrl is ucPosCartItem item)
                                 {
-                                    itemsBuilder.AppendLine($"{item.Quantity}x {item.ItemName,-18} ₱{item.LineSubtotal:N2}");
+                                    string safeReceiptName = item.ItemName.Length > 18 ? item.ItemName.Substring(0, 16) + ".." : item.ItemName;
+                                    itemsBuilder.AppendLine(string.Format("{0}x {1,-18} ₱{2:N2}", item.Quantity, safeReceiptName, item.LineSubtotal));
+
                                     string itemSql = "INSERT INTO order_items (order_id, menu_item_id, name, quantity, unit_price) VALUES (@oid, @mid, @name, @qty, @price)";
                                     using (SqlCommand cmdItem = new SqlCommand(itemSql, conn, trans))
                                     {
@@ -695,6 +1182,7 @@ SELECT SCOPE_IDENTITY();";
                                         cmdItem.Parameters.AddWithValue("@price", item.UnitPrice);
                                         cmdItem.ExecuteNonQuery();
                                     }
+
                                     string stockSql = "UPDATE menu_items SET stock = CASE WHEN stock >= @qty THEN stock - @qty ELSE 0 END WHERE id = @mid";
                                     using (SqlCommand cmdStock = new SqlCommand(stockSql, conn, trans))
                                     {
@@ -702,27 +1190,9 @@ SELECT SCOPE_IDENTITY();";
                                         cmdStock.Parameters.AddWithValue("@mid", item.MenuItemId);
                                         cmdStock.ExecuteNonQuery();
                                     }
-                                    if (!string.IsNullOrEmpty(recipeQtyCol))
-                                    {
-                                        string ingDeductSql = $@"
-UPDATE ing
-SET ing.stock_qty = CASE
-WHEN ing.stock_qty >= (rec.[{recipeQtyCol}] * @qty)
-THEN ing.stock_qty - (rec.[{recipeQtyCol}] * @qty)
-ELSE 0
-END
-FROM dbo.ingredients ing
-JOIN dbo.recipes rec ON rec.ingredient_id = ing.id
-WHERE rec.menu_item_id = @mid;";
-                                        using (SqlCommand cmdIng = new SqlCommand(ingDeductSql, conn, trans))
-                                        {
-                                            cmdIng.Parameters.AddWithValue("@qty", item.Quantity);
-                                            cmdIng.Parameters.AddWithValue("@mid", item.MenuItemId);
-                                            cmdIng.ExecuteNonQuery();
-                                        }
-                                    }
                                 }
                             }
+
                             string paySql = @"
 INSERT INTO payments (order_id, payment_method, amount_paid, reference_number, paid_at)
 VALUES (@oid, @method, @paid, @ref, GETDATE())";
@@ -731,27 +1201,13 @@ VALUES (@oid, @method, @paid, @ref, GETDATE())";
                                 cmdPay.Parameters.AddWithValue("@oid", orderId);
                                 cmdPay.Parameters.AddWithValue("@method", _paymentMethod);
                                 cmdPay.Parameters.AddWithValue("@paid", _paymentMethod == "Cash" ? cashReceived : _grandTotal);
-                                cmdPay.Parameters.AddWithValue("@ref", _paymentMethod == "Cash" ? (object)DBNull.Value : txtRefNumber.Text.Trim());
+                                cmdPay.Parameters.AddWithValue("@ref", refNo);
                                 cmdPay.ExecuteNonQuery();
                             }
-                            if (_orderType == "Dine-in" && cmbSelectTable.SelectedValue != null)
-                            {
-                                string tblSql = @"
-UPDATE dining_tables
-SET status = 'occupied',
-waiter_id = COALESCE(@wid, waiter_id),
-guest_name = CASE WHEN @guest = '' THEN guest_name ELSE @guest END
-WHERE id = @tid";
-                                using (SqlCommand cmdTbl = new SqlCommand(tblSql, conn, trans))
-                                {
-                                    cmdTbl.Parameters.AddWithValue("@wid", cmbAssignWaiter.SelectedValue ?? (object)DBNull.Value);
-                                    cmdTbl.Parameters.AddWithValue("@guest", custName);
-                                    cmdTbl.Parameters.AddWithValue("@tid", Convert.ToInt32(cmbSelectTable.SelectedValue));
-                                    cmdTbl.ExecuteNonQuery();
-                                }
-                            }
+
                             trans.Commit();
-                            ShowReceiptModal(orderId, tableLabel, cashierName, custName, itemsBuilder.ToString(), _subtotal, _discountAmount, _vatAmount, _grandTotal, _paymentMethod, cashReceived);
+                            ShowPosToast("Order #" + orderId + " completed by Store Owner.");
+                            ShowReceiptModal(orderId, _orderType, processedBy, custName, itemsBuilder.ToString(), _subtotal, _discountAmount, _grandTotal, _paymentMethod, cashReceived, refNo);
                         }
                         catch
                         {
@@ -761,41 +1217,42 @@ WHERE id = @tid";
                     }
                 }
                 ClearOrder();
-                LoadNextOrderNumber();
-                LoadDropdowns();
-                LoadMenuGrid();
-                SyncCustomerLockWithSelectedTable();
-                (this.FindForm() as Form1)?.CheckSystemNotifications();
+                LoadNextOrderNumberAsync();
+                LoadMenuGridAsync();
             }
             catch (Exception ex)
             {
                 MessageBox.Show("Checkout error: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-        private void ShowReceiptModal(int orderId, string typeLabel, string cashier, string customer, string formattedItems, decimal sub, decimal disc, decimal vat, decimal total, string method, decimal received)
+
+        private void ShowReceiptModal(int orderId, string typeLabel, string processedBy, string customer, string formattedItems, decimal sub, decimal disc, decimal total, string method, decimal received, string refNo)
         {
             using (Form rcp = new Form())
             {
                 rcp.AutoScaleMode = AutoScaleMode.None;
                 rcp.FormBorderStyle = FormBorderStyle.None;
                 rcp.StartPosition = FormStartPosition.CenterParent;
-                rcp.ClientSize = new Size(510, 640);
-                rcp.BackColor = Color.White;
+                rcp.ClientSize = new Size(510, 650);
+                rcp.BackColor = Color.FromArgb(192, 255, 192);
+
                 Guna2Panel pnlOuter = new Guna2Panel
                 {
                     Dock = DockStyle.Fill,
                     BorderRadius = 18,
-                    BorderThickness = 1,
-                    BorderColor = Color.FromArgb(230, 226, 222),
-                    FillColor = Color.White,
+                    BorderThickness = 2,
+                    BorderColor = Color.FromArgb(34, 139, 34),
+                    FillColor = Color.FromArgb(192, 255, 192),
                     Padding = new Padding(24)
                 };
                 rcp.Controls.Add(pnlOuter);
+
                 Label lblHead = new Label
                 {
-                    Text = $"Order #{orderId}",
+                    Text = "Order Receipt — #" + orderId,
                     Font = new Font("Segoe UI", 13F, FontStyle.Bold),
-                    ForeColor = Color.FromArgb(30, 28, 26),
+                    ForeColor = Color.FromArgb(20, 45, 25),
+                    BackColor = Color.Transparent,
                     Location = new Point(24, 20),
                     AutoSize = true
                 };
@@ -803,7 +1260,8 @@ WHERE id = @tid";
                 {
                     Text = "✕",
                     Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                    ForeColor = Color.Gray,
+                    ForeColor = Color.FromArgb(35, 70, 40),
+                    BackColor = Color.Transparent,
                     Location = new Point(462, 20),
                     AutoSize = true,
                     Cursor = Cursors.Hand
@@ -811,28 +1269,31 @@ WHERE id = @tid";
                 lblCloseX.Click += (s, e) => rcp.Close();
                 pnlOuter.Controls.Add(lblHead);
                 pnlOuter.Controls.Add(lblCloseX);
+
                 Guna2Panel pnlReceiptBox = new Guna2Panel
                 {
                     Location = new Point(24, 60),
-                    Size = new Size(462, 490),
+                    Size = new Size(462, 500),
                     BorderRadius = 12,
                     BorderThickness = 1,
-                    BorderColor = Color.FromArgb(242, 238, 234),
-                    FillColor = Color.FromArgb(252, 250, 248)
+                    BorderColor = Color.FromArgb(140, 180, 140),
+                    FillColor = Color.White
                 };
                 pnlOuter.Controls.Add(pnlReceiptBox);
+
                 RichTextBox rtb = new RichTextBox
                 {
                     Location = new Point(20, 16),
-                    Size = new Size(422, 458),
+                    Size = new Size(422, 468),
                     Font = new Font("Consolas", 9F),
-                    ForeColor = Color.FromArgb(45, 42, 40),
-                    BackColor = Color.FromArgb(252, 250, 248),
+                    ForeColor = Color.FromArgb(30, 28, 26),
+                    BackColor = Color.White,
                     BorderStyle = BorderStyle.None,
                     WordWrap = false,
                     ScrollBars = RichTextBoxScrollBars.Vertical,
                     ReadOnly = true
                 };
+
                 string FormatLine(string left, string right)
                 {
                     int width = 38;
@@ -846,18 +1307,25 @@ WHERE id = @tid";
                     int pad = (width - text.Length) / 2;
                     return new string(' ', pad) + text;
                 }
+
                 decimal change = method == "Cash" ? Math.Max(0, received - total) : 0m;
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine(CenterText(_restaurantName));
+                if (!string.IsNullOrWhiteSpace(_restaurantAddress))
+                    sb.AppendLine(CenterText(_restaurantAddress));
+                if (!string.IsNullOrWhiteSpace(_restaurantContact))
+                    sb.AppendLine(CenterText("Tel: " + _restaurantContact));
+                sb.AppendLine(CenterText("ACKNOWLEDGEMENT RECEIPT"));
                 sb.AppendLine("--------------------------------------");
-                sb.AppendLine(FormatLine("Order", $"#{orderId}"));
-                sb.AppendLine(FormatLine("Date", DateTime.Now.ToString("MMM dd · hh:mm tt")));
-                sb.AppendLine(FormatLine("Type", typeLabel));
-                sb.AppendLine(FormatLine("Cashier", cashier));
+                sb.AppendLine(FormatLine("Order No.", "#" + orderId));
+                sb.AppendLine(FormatLine(method == "Card" ? "Approval Code" : "Ref No.", refNo));
+                sb.AppendLine(FormatLine("Date/Time", DateTime.Now.ToString("MMM dd, yyyy · hh:mm tt")));
+                sb.AppendLine(FormatLine("Order Type", typeLabel));
+                sb.AppendLine(FormatLine("Processed By", processedBy));
                 if (!string.IsNullOrWhiteSpace(customer))
                     sb.AppendLine(FormatLine("Customer", customer));
                 sb.AppendLine("--------------------------------------");
-                foreach (string rawLine in formattedItems.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+                foreach (string rawLine in formattedItems.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries))
                 {
                     int pesoIdx = rawLine.LastIndexOf('₱');
                     if (pesoIdx > 0)
@@ -872,31 +1340,38 @@ WHERE id = @tid";
                     }
                 }
                 sb.AppendLine("--------------------------------------");
-                sb.AppendLine(FormatLine("Subtotal", $"₱{sub:N2}"));
-                if (disc > 0) sb.AppendLine(FormatLine("Discount", $"-₱{disc:N2}"));
-                sb.AppendLine(FormatLine($"VAT ({_vatRatePercent:0.##}%)", _isVatExempt ? "Exempt" : $"₱{vat:N2}"));
-                sb.AppendLine(FormatLine("TOTAL", $"₱{total:N2}"));
-                sb.AppendLine(FormatLine("Payment", method.ToUpper()));
+                sb.AppendLine(FormatLine("Subtotal", "₱" + sub.ToString("N2")));
+                if (disc > 0)
+                {
+                    string shortDisc = (_discountLabel == "None" || string.IsNullOrWhiteSpace(_discountLabel))
+                        ? "Discount"
+                        : (_discountLabel.Length > 20 ? _discountLabel.Substring(0, 18) + ".." : _discountLabel);
+                    sb.AppendLine(FormatLine(shortDisc, "-₱" + disc.ToString("N2")));
+                }
+                sb.AppendLine(FormatLine("TOTAL AMOUNT", "₱" + total.ToString("N2")));
+                sb.AppendLine(FormatLine("Payment Mode", method.ToUpper()));
                 if (method == "Cash")
                 {
-                    sb.AppendLine(FormatLine("Received", $"₱{received:N2}"));
-                    sb.AppendLine(FormatLine("Change", $"₱{change:N2}"));
+                    sb.AppendLine(FormatLine("Cash Received", "₱" + received.ToString("N2")));
+                    sb.AppendLine(FormatLine("Change", "₱" + change.ToString("N2")));
                 }
                 sb.AppendLine("--------------------------------------");
+                sb.AppendLine(CenterText("Accountable: " + processedBy));
                 sb.AppendLine(CenterText(this._receiptFooter));
                 rtb.Text = sb.ToString();
                 pnlReceiptBox.Controls.Add(rtb);
+
                 Guna2Button btnClose = new Guna2Button
                 {
                     Text = "Close",
-                    Location = new Point(24, 570),
+                    Location = new Point(24, 580),
                     Size = new Size(205, 42),
                     BorderRadius = 10,
                     FillColor = Color.White,
                     ForeColor = Color.FromArgb(40, 35, 30),
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                     BorderThickness = 1,
-                    BorderColor = Color.FromArgb(225, 221, 217),
+                    BorderColor = Color.FromArgb(140, 180, 140),
                     Cursor = Cursors.Hand
                 };
                 Bitmap printBmp = new Bitmap(18, 18);
@@ -917,7 +1392,7 @@ WHERE id = @tid";
                     Image = printBmp,
                     ImageSize = new Size(18, 18),
                     ImageOffset = new Point(-4, 0),
-                    Location = new Point(241, 570),
+                    Location = new Point(241, 580),
                     Size = new Size(245, 42),
                     BorderRadius = 10,
                     FillColor = Color.FromArgb(13, 128, 122),
@@ -929,8 +1404,8 @@ WHERE id = @tid";
                 btnPrint.Click += (s, e) =>
                 {
                     System.Drawing.Printing.PrintDocument pd = new System.Drawing.Printing.PrintDocument();
-                    pd.DocumentName = $"RestoFlow_Order{orderId}";
-                    int lineCount = rtb.Text.Split(new[] { '\r', '\n' }, StringSplitOptions.None).Length;
+                    pd.DocumentName = "RestoFlow_Order" + orderId;
+                    int lineCount = rtb.Lines.Length;
                     int paperHeight = Math.Max(520, (lineCount * 19) + 60);
                     pd.DefaultPageSettings.PaperSize = new System.Drawing.Printing.PaperSize("Thermal80mm", 345, paperHeight);
                     pd.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(12, 12, 16, 16);
@@ -944,7 +1419,7 @@ WHERE id = @tid";
                     using (PrintPreviewDialog preview = new PrintPreviewDialog())
                     {
                         preview.Document = pd;
-                        preview.Text = $"Order #{orderId} - Print Preview";
+                        preview.Text = "Order #" + orderId + " - Print Preview";
                         preview.StartPosition = FormStartPosition.CenterParent;
                         preview.Size = new Size(460, 720);
                         preview.PrintPreviewControl.Zoom = 1.0;
@@ -956,6 +1431,7 @@ WHERE id = @tid";
                 rcp.ShowDialog(this);
             }
         }
+
         private void btnAddDiscount_Click(object sender, EventArgs e) => OpenDiscountModal();
         private void btnCash_Click(object sender, EventArgs e) => SwitchPaymentMethod("Cash");
         private void btnCard_Click(object sender, EventArgs e) => SwitchPaymentMethod("Card");

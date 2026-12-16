@@ -366,9 +366,9 @@
             this.pnlDatePill.BorderThickness = 1;
             this.pnlDatePill.Controls.Add(this.lblLiveDate);
             this.pnlDatePill.FillColor = System.Drawing.Color.White;
-            this.pnlDatePill.Location = new System.Drawing.Point(576, 27);
+            this.pnlDatePill.Location = new System.Drawing.Point(571, 27);
             this.pnlDatePill.Name = "pnlDatePill";
-            this.pnlDatePill.Size = new System.Drawing.Size(264, 38);
+            this.pnlDatePill.Size = new System.Drawing.Size(269, 38);
             this.pnlDatePill.TabIndex = 1;
             // 
             // lblLiveDate
@@ -376,7 +376,7 @@
             this.lblLiveDate.AutoSize = true;
             this.lblLiveDate.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblLiveDate.ForeColor = System.Drawing.Color.DimGray;
-            this.lblLiveDate.Location = new System.Drawing.Point(14, 9);
+            this.lblLiveDate.Location = new System.Drawing.Point(14, 8);
             this.lblLiveDate.Name = "lblLiveDate";
             this.lblLiveDate.Size = new System.Drawing.Size(238, 21);
             this.lblLiveDate.TabIndex = 0;
@@ -397,7 +397,7 @@
             this.btnNotifications.FillColor = System.Drawing.Color.White;
             this.btnNotifications.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnNotifications.ForeColor = System.Drawing.Color.Black;
-            this.btnNotifications.Location = new System.Drawing.Point(518, 28);
+            this.btnNotifications.Location = new System.Drawing.Point(515, 28);
             this.btnNotifications.Name = "btnNotifications";
             this.btnNotifications.Size = new System.Drawing.Size(40, 38);
             this.btnNotifications.TabIndex = 2;
@@ -452,7 +452,7 @@
             this.pnlNotifDropdown.Controls.Add(this.label2);
             this.pnlNotifDropdown.Controls.Add(this.label1);
             this.pnlNotifDropdown.FillColor = System.Drawing.Color.White;
-            this.pnlNotifDropdown.Location = new System.Drawing.Point(268, 5);
+            this.pnlNotifDropdown.Location = new System.Drawing.Point(259, 5);
             this.pnlNotifDropdown.Name = "pnlNotifDropdown";
             this.pnlNotifDropdown.ShadowDecoration.Enabled = true;
             this.pnlNotifDropdown.Size = new System.Drawing.Size(290, 175);

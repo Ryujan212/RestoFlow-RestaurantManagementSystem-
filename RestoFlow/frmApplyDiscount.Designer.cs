@@ -98,9 +98,9 @@
             this.btnNoDiscount.FillColor = System.Drawing.Color.White;
             this.btnNoDiscount.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnNoDiscount.ForeColor = System.Drawing.Color.Black;
-            this.btnNoDiscount.Location = new System.Drawing.Point(33, 65);
+            this.btnNoDiscount.Location = new System.Drawing.Point(11, 65);
             this.btnNoDiscount.Name = "btnNoDiscount";
-            this.btnNoDiscount.Size = new System.Drawing.Size(148, 59);
+            this.btnNoDiscount.Size = new System.Drawing.Size(218, 59);
             this.btnNoDiscount.TabIndex = 1;
             this.btnNoDiscount.Text = "No discount\r\nFull price\r\n";
             this.btnNoDiscount.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
@@ -123,9 +123,9 @@
             this.btnSenior.FillColor = System.Drawing.Color.White;
             this.btnSenior.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnSenior.ForeColor = System.Drawing.Color.Black;
-            this.btnSenior.Location = new System.Drawing.Point(207, 65);
+            this.btnSenior.Location = new System.Drawing.Point(307, 65);
             this.btnSenior.Name = "btnSenior";
-            this.btnSenior.Size = new System.Drawing.Size(148, 59);
+            this.btnSenior.Size = new System.Drawing.Size(217, 59);
             this.btnSenior.TabIndex = 2;
             this.btnSenior.Text = "Senior Citizen\r\n20%\r\n";
             this.btnSenior.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
@@ -148,9 +148,9 @@
             this.btnPwd.FillColor = System.Drawing.Color.White;
             this.btnPwd.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnPwd.ForeColor = System.Drawing.Color.Black;
-            this.btnPwd.Location = new System.Drawing.Point(33, 135);
+            this.btnPwd.Location = new System.Drawing.Point(12, 135);
             this.btnPwd.Name = "btnPwd";
-            this.btnPwd.Size = new System.Drawing.Size(148, 59);
+            this.btnPwd.Size = new System.Drawing.Size(217, 59);
             this.btnPwd.TabIndex = 3;
             this.btnPwd.Text = "PWD\r\n20%\r\n";
             this.btnPwd.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
@@ -173,9 +173,9 @@
             this.btnCustom.FillColor = System.Drawing.Color.White;
             this.btnCustom.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnCustom.ForeColor = System.Drawing.Color.Black;
-            this.btnCustom.Location = new System.Drawing.Point(207, 135);
+            this.btnCustom.Location = new System.Drawing.Point(307, 135);
             this.btnCustom.Name = "btnCustom";
-            this.btnCustom.Size = new System.Drawing.Size(148, 59);
+            this.btnCustom.Size = new System.Drawing.Size(217, 59);
             this.btnCustom.TabIndex = 4;
             this.btnCustom.Text = "Custom\r\nPercent/amount\r\n";
             this.btnCustom.TextAlign = System.Windows.Forms.HorizontalAlignment.Left;
@@ -195,7 +195,7 @@
             this.pnlCustomRow.FillColor = System.Drawing.Color.WhiteSmoke;
             this.pnlCustomRow.Location = new System.Drawing.Point(12, 206);
             this.pnlCustomRow.Name = "pnlCustomRow";
-            this.pnlCustomRow.Size = new System.Drawing.Size(385, 160);
+            this.pnlCustomRow.Size = new System.Drawing.Size(512, 160);
             this.pnlCustomRow.TabIndex = 5;
             this.pnlCustomRow.Visible = false;
             // 
@@ -213,6 +213,7 @@
             // txtManagerPin
             // 
             this.txtManagerPin.BorderColor = System.Drawing.Color.DarkGray;
+            this.txtManagerPin.BorderRadius = 10;
             this.txtManagerPin.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.txtManagerPin.DefaultText = "";
             this.txtManagerPin.DisabledState.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(208)))), ((int)(((byte)(208)))), ((int)(((byte)(208)))));
@@ -235,9 +236,10 @@
             // 
             this.numCustomValue.BackColor = System.Drawing.Color.Transparent;
             this.numCustomValue.BorderColor = System.Drawing.Color.DarkGray;
+            this.numCustomValue.BorderRadius = 10;
             this.numCustomValue.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.numCustomValue.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.numCustomValue.Location = new System.Drawing.Point(195, 32);
+            this.numCustomValue.Location = new System.Drawing.Point(348, 34);
             this.numCustomValue.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.numCustomValue.Name = "numCustomValue";
             this.numCustomValue.Size = new System.Drawing.Size(143, 36);
@@ -248,6 +250,7 @@
             // 
             this.cmbCustomType.BackColor = System.Drawing.Color.Transparent;
             this.cmbCustomType.BorderColor = System.Drawing.Color.DarkGray;
+            this.cmbCustomType.BorderRadius = 10;
             this.cmbCustomType.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbCustomType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbCustomType.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
@@ -255,9 +258,9 @@
             this.cmbCustomType.Font = new System.Drawing.Font("Segoe UI", 10F);
             this.cmbCustomType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(68)))), ((int)(((byte)(88)))), ((int)(((byte)(112)))));
             this.cmbCustomType.ItemHeight = 30;
-            this.cmbCustomType.Location = new System.Drawing.Point(36, 32);
+            this.cmbCustomType.Location = new System.Drawing.Point(36, 36);
             this.cmbCustomType.Name = "cmbCustomType";
-            this.cmbCustomType.Size = new System.Drawing.Size(133, 36);
+            this.cmbCustomType.Size = new System.Drawing.Size(260, 36);
             this.cmbCustomType.TabIndex = 3;
             // 
             // label4
@@ -274,7 +277,7 @@
             // 
             this.lblCustomInputTitle.AutoSize = true;
             this.lblCustomInputTitle.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCustomInputTitle.Location = new System.Drawing.Point(191, 9);
+            this.lblCustomInputTitle.Location = new System.Drawing.Point(344, 6);
             this.lblCustomInputTitle.Name = "lblCustomInputTitle";
             this.lblCustomInputTitle.Size = new System.Drawing.Size(92, 21);
             this.lblCustomInputTitle.TabIndex = 1;
@@ -302,7 +305,7 @@
             this.pnlVatBox.FillColor = System.Drawing.Color.White;
             this.pnlVatBox.Location = new System.Drawing.Point(12, 372);
             this.pnlVatBox.Name = "pnlVatBox";
-            this.pnlVatBox.Size = new System.Drawing.Size(385, 56);
+            this.pnlVatBox.Size = new System.Drawing.Size(512, 56);
             this.pnlVatBox.TabIndex = 6;
             // 
             // tglVatExempt
@@ -312,7 +315,7 @@
             this.tglVatExempt.CheckedState.InnerBorderColor = System.Drawing.Color.White;
             this.tglVatExempt.CheckedState.InnerColor = System.Drawing.Color.White;
             this.tglVatExempt.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.tglVatExempt.Location = new System.Drawing.Point(317, 21);
+            this.tglVatExempt.Location = new System.Drawing.Point(442, 21);
             this.tglVatExempt.Name = "tglVatExempt";
             this.tglVatExempt.Size = new System.Drawing.Size(35, 20);
             this.tglVatExempt.TabIndex = 2;
@@ -357,7 +360,7 @@
             this.pnlSummaryBox.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(253)))), ((int)(((byte)(246)))), ((int)(((byte)(240)))));
             this.pnlSummaryBox.Location = new System.Drawing.Point(12, 434);
             this.pnlSummaryBox.Name = "pnlSummaryBox";
-            this.pnlSummaryBox.Size = new System.Drawing.Size(385, 115);
+            this.pnlSummaryBox.Size = new System.Drawing.Size(512, 115);
             this.pnlSummaryBox.TabIndex = 7;
             // 
             // lblModalTotal
@@ -365,7 +368,7 @@
             this.lblModalTotal.AutoSize = true;
             this.lblModalTotal.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblModalTotal.ForeColor = System.Drawing.Color.DimGray;
-            this.lblModalTotal.Location = new System.Drawing.Point(313, 84);
+            this.lblModalTotal.Location = new System.Drawing.Point(426, 84);
             this.lblModalTotal.Name = "lblModalTotal";
             this.lblModalTotal.Size = new System.Drawing.Size(51, 21);
             this.lblModalTotal.TabIndex = 7;
@@ -376,7 +379,7 @@
             this.lblModalVat.AutoSize = true;
             this.lblModalVat.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblModalVat.ForeColor = System.Drawing.Color.DimGray;
-            this.lblModalVat.Location = new System.Drawing.Point(313, 58);
+            this.lblModalVat.Location = new System.Drawing.Point(426, 58);
             this.lblModalVat.Name = "lblModalVat";
             this.lblModalVat.Size = new System.Drawing.Size(51, 21);
             this.lblModalVat.TabIndex = 6;
@@ -387,7 +390,7 @@
             this.lblModalDiscount.AutoSize = true;
             this.lblModalDiscount.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblModalDiscount.ForeColor = System.Drawing.Color.DimGray;
-            this.lblModalDiscount.Location = new System.Drawing.Point(311, 37);
+            this.lblModalDiscount.Location = new System.Drawing.Point(420, 36);
             this.lblModalDiscount.Name = "lblModalDiscount";
             this.lblModalDiscount.Size = new System.Drawing.Size(57, 21);
             this.lblModalDiscount.TabIndex = 5;
@@ -398,7 +401,7 @@
             this.lblModalSubtotal.AutoSize = true;
             this.lblModalSubtotal.Font = new System.Drawing.Font("Segoe UI Semibold", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblModalSubtotal.ForeColor = System.Drawing.Color.DimGray;
-            this.lblModalSubtotal.Location = new System.Drawing.Point(313, 10);
+            this.lblModalSubtotal.Location = new System.Drawing.Point(426, 10);
             this.lblModalSubtotal.Name = "lblModalSubtotal";
             this.lblModalSubtotal.Size = new System.Drawing.Size(51, 21);
             this.lblModalSubtotal.TabIndex = 4;
@@ -491,7 +494,7 @@
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.AutoScroll = true;
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(192)))));
-            this.ClientSize = new System.Drawing.Size(418, 619);
+            this.ClientSize = new System.Drawing.Size(540, 642);
             this.Controls.Add(this.guna2Button1);
             this.Controls.Add(this.btnCancel);
             this.Controls.Add(this.pnlSummaryBox);

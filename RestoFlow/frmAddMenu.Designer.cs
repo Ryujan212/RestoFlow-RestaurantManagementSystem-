@@ -121,7 +121,7 @@
             // label7
             // 
             this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(536, 41);
+            this.label7.Location = new System.Drawing.Point(526, 51);
             this.label7.Name = "label7";
             this.label7.Size = new System.Drawing.Size(92, 20);
             this.label7.TabIndex = 29;
@@ -130,7 +130,7 @@
             // picPreview
             // 
             this.picPreview.BackColor = System.Drawing.Color.White;
-            this.picPreview.Location = new System.Drawing.Point(526, 83);
+            this.picPreview.Location = new System.Drawing.Point(530, 83);
             this.picPreview.Name = "picPreview";
             this.picPreview.Size = new System.Drawing.Size(206, 184);
             this.picPreview.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -304,6 +304,7 @@
             // cmbIngredient
             // 
             this.cmbIngredient.BackColor = System.Drawing.Color.Transparent;
+            this.cmbIngredient.BorderRadius = 10;
             this.cmbIngredient.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
             this.cmbIngredient.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.cmbIngredient.FocusedColor = System.Drawing.Color.FromArgb(((int)(((byte)(94)))), ((int)(((byte)(148)))), ((int)(((byte)(255)))));
@@ -319,9 +320,10 @@
             // numIngredientQty
             // 
             this.numIngredientQty.BackColor = System.Drawing.Color.Transparent;
+            this.numIngredientQty.BorderRadius = 10;
             this.numIngredientQty.Cursor = System.Windows.Forms.Cursors.IBeam;
             this.numIngredientQty.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.numIngredientQty.Location = new System.Drawing.Point(210, 373);
+            this.numIngredientQty.Location = new System.Drawing.Point(216, 373);
             this.numIngredientQty.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
             this.numIngredientQty.Name = "numIngredientQty";
             this.numIngredientQty.Size = new System.Drawing.Size(67, 37);
@@ -338,9 +340,9 @@
             this.btnClearRecipe.FillColor = System.Drawing.Color.White;
             this.btnClearRecipe.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.btnClearRecipe.ForeColor = System.Drawing.Color.Red;
-            this.btnClearRecipe.Location = new System.Drawing.Point(290, 373);
+            this.btnClearRecipe.Location = new System.Drawing.Point(298, 373);
             this.btnClearRecipe.Name = "btnClearRecipe";
-            this.btnClearRecipe.Size = new System.Drawing.Size(43, 37);
+            this.btnClearRecipe.Size = new System.Drawing.Size(50, 37);
             this.btnClearRecipe.TabIndex = 43;
             this.btnClearRecipe.Text = "🗑";
             // 

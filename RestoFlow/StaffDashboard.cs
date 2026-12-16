@@ -65,7 +65,8 @@ namespace RestoFlow
         private void BuildStaffStationUI()
         {
             this.Controls.Clear();
-            this.BackColor = Color.FromArgb(248, 246, 243);
+            Color pageBg = Color.FromArgb(255, 224, 192);
+            this.BackColor = pageBg;
             this.Size = new Size(1060, 740);
 
             int contentW = this.Width - 48;
@@ -87,7 +88,7 @@ namespace RestoFlow
                 ? "Here's your counter shift at a glance. Take customer orders, process payments and monitor table occupancy."
                 : isWaiter
                 ? "Here's your floor shift at a glance. Monitor table status, seat guests and serve ready dishes from the kitchen."
-                : "Here's your shift at a glance. Take orders at the counter, watch the kitchen tickets and keep tables moving.";
+                : "Here's your shift at a glance. Take orders at the counter, watch order status and keep tables moving.";
 
             // 1. DARK ESPRESSO HERO BANNER
             Guna2Panel pnlHero = new Guna2Panel
@@ -96,7 +97,7 @@ namespace RestoFlow
                 Size = new Size(contentW, 184),
                 BorderRadius = 18,
                 FillColor = heroDark,
-                BackColor = Color.FromArgb(248, 246, 243)
+                BackColor = pageBg
             };
             this.Controls.Add(pnlHero);
 
@@ -105,7 +106,7 @@ namespace RestoFlow
                 Text = stationEyebrow,
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 138, 40),
-                BackColor = heroDark,
+                BackColor = Color.Transparent,
                 Location = new Point(26, 20),
                 AutoSize = true
             };
@@ -115,7 +116,7 @@ namespace RestoFlow
                 Text = $"Kumusta, {_staffName}!",
                 Font = new Font("Segoe UI", 18F, FontStyle.Bold),
                 ForeColor = Color.White,
-                BackColor = heroDark,
+                BackColor = Color.Transparent,
                 Location = new Point(24, 42),
                 AutoSize = true
             };
@@ -125,7 +126,7 @@ namespace RestoFlow
                 Text = stationSub,
                 Font = new Font("Segoe UI", 9.5F),
                 ForeColor = Color.FromArgb(205, 198, 192),
-                BackColor = heroDark,
+                BackColor = Color.Transparent,
                 Location = new Point(26, 82),
                 AutoSize = true
             };
@@ -140,20 +141,14 @@ namespace RestoFlow
             {
                 actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
             }
-            else if (isCashier)
-            {
-                actionSpecs.Add(("🛒  Take an order", "btnPOS"));
-                actionSpecs.Add(("▦  Table status", "btnTables"));
-            }
             else if (isWaiter)
             {
                 actionSpecs.Add(("▦  Table status", "btnTables"));
-                actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
+                actionSpecs.Add(("🛒  Take an order", "btnPOS"));
             }
             else
             {
                 actionSpecs.Add(("🛒  Take an order", "btnPOS"));
-                actionSpecs.Add(("🍳  Kitchen tickets", "btnKitchen"));
                 actionSpecs.Add(("▦  Table status", "btnTables"));
             }
 
@@ -197,7 +192,7 @@ namespace RestoFlow
                 BorderThickness = 1,
                 BorderColor = Color.FromArgb(232, 228, 224),
                 FillColor = Color.White,
-                BackColor = Color.FromArgb(248, 246, 243)
+                BackColor = pageBg
             };
 
             Label lblLiveTitle = new Label
@@ -205,7 +200,7 @@ namespace RestoFlow
                 Text = "Live tickets",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 28, 26),
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 Location = new Point(20, 16),
                 AutoSize = true
             };
@@ -215,11 +210,11 @@ namespace RestoFlow
                 Text = "Open kitchen",
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(245, 138, 40),
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 Location = new Point(leftW - 105, 18),
                 AutoSize = true,
                 Cursor = Cursors.Hand,
-                Visible = !isCashier
+                Visible = isChef
             };
             lblOpenKitchen.MouseEnter += (s, e) => lblOpenKitchen.Font = new Font(lblOpenKitchen.Font, FontStyle.Bold | FontStyle.Underline);
             lblOpenKitchen.MouseLeave += (s, e) => lblOpenKitchen.Font = new Font(lblOpenKitchen.Font, FontStyle.Bold);
@@ -247,14 +242,14 @@ namespace RestoFlow
                 BorderThickness = 1,
                 BorderColor = Color.FromArgb(232, 228, 224),
                 FillColor = Color.White,
-                BackColor = Color.FromArgb(248, 246, 243)
+                BackColor = pageBg
             };
             Label lblTableTitle = new Label
             {
                 Text = "Table status",
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 28, 26),
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 Location = new Point(20, 16),
                 AutoSize = true
             };
@@ -263,7 +258,7 @@ namespace RestoFlow
                 Text = "0 tables",
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = Color.Gray,
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 Location = new Point(rightW - 72, 19),
                 AutoSize = true
             };
@@ -278,7 +273,7 @@ namespace RestoFlow
             {
                 Location = new Point(18, 232),
                 Size = new Size(rightW - 36, 28),
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 WrapContents = false
             };
             AddLegendDot(pnlLegendRow, Color.FromArgb(34, 197, 94), "Available");
@@ -291,6 +286,7 @@ namespace RestoFlow
             this.Controls.Add(pnlTicketsCard);
             this.Controls.Add(pnlTableCard);
         }
+
         private void AddLegendDot(FlowLayoutPanel parent, Color dotColor, string text)
         {
             Label dot = new Label
@@ -298,7 +294,7 @@ namespace RestoFlow
                 Text = "●",
                 Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
                 ForeColor = dotColor,
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 AutoSize = true,
                 Margin = new Padding(0, 2, 2, 0)
             };
@@ -307,13 +303,14 @@ namespace RestoFlow
                 Text = text,
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.DimGray,
-                BackColor = Color.White,
+                BackColor = Color.Transparent,
                 AutoSize = true,
                 Margin = new Padding(0, 3, 10, 0)
             };
             parent.Controls.Add(dot);
             parent.Controls.Add(lbl);
         }
+
         private Guna2Button CreateHeroActionBtn(string labelText, int x, int y, int w, Color parentDark)
         {
             Guna2Button btn = new Guna2Button
@@ -325,8 +322,8 @@ namespace RestoFlow
                 BorderThickness = 1,
                 BorderColor = Color.FromArgb(65, 52, 42),
                 FillColor = Color.FromArgb(46, 35, 26),
-                BackColor = parentDark,
-                UseTransparentBackground = false,
+                BackColor = Color.Transparent,
+                UseTransparentBackground = true,
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                 TextAlign = HorizontalAlignment.Left,
@@ -338,6 +335,7 @@ namespace RestoFlow
             btn.HoverState.ForeColor = Color.White;
             return btn;
         }
+
         private Guna2Panel CreateKpiCard(string title, string initialVal, string sub, int x, int y, int w, int h, Color tintColor, out Label valLabel)
         {
             Guna2Panel card = new Guna2Panel
@@ -352,7 +350,7 @@ namespace RestoFlow
                 ForeColor = Color.FromArgb(100, 95, 90),
                 Location = new Point(18, 16),
                 AutoSize = true,
-                BackColor = Color.White
+                BackColor = Color.Transparent
             };
             valLabel = new Label
             {
@@ -361,7 +359,7 @@ namespace RestoFlow
                 ForeColor = Color.FromArgb(25, 23, 21),
                 Location = new Point(16, 42),
                 AutoSize = true,
-                BackColor = Color.White
+                BackColor = Color.Transparent
             };
             Label lblSub = new Label
             {
@@ -370,7 +368,7 @@ namespace RestoFlow
                 ForeColor = Color.Gray,
                 Location = new Point(18, 88),
                 AutoSize = true,
-                BackColor = Color.White
+                BackColor = Color.Transparent
             };
             card.Controls.Add(lblTitle);
             card.Controls.Add(valLabel);
@@ -378,6 +376,7 @@ namespace RestoFlow
             CardHoverHelper.AttachKpiCard(card, tintColor);
             return card;
         }
+
         private void NavigateSidebar(string buttonName)
         {
             Form mainForm = this.FindForm();
@@ -388,6 +387,7 @@ namespace RestoFlow
                 btn.PerformClick();
             }
         }
+
         private void MarkOrderAsServed(int orderId)
         {
             try
@@ -409,6 +409,7 @@ namespace RestoFlow
                 MessageBox.Show("Error marking order served: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
+
         public void LoadStaffStationData()
         {
             try
@@ -504,7 +505,7 @@ ORDER BY CASE WHEN LOWER(o.status) = 'ready' THEN 0 ELSE 1 END, o.id DESC";
                                 Text = $"#{oid} · {tbl}",
                                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                                 ForeColor = Color.FromArgb(30, 28, 26),
-                                BackColor = row.BackColor,
+                                BackColor = Color.Transparent,
                                 Location = new Point(6, 6),
                                 AutoSize = true
                             };
@@ -513,7 +514,7 @@ ORDER BY CASE WHEN LOWER(o.status) = 'ready' THEN 0 ELSE 1 END, o.id DESC";
                                 Text = summary,
                                 Font = new Font("Segoe UI", 8.5F),
                                 ForeColor = Color.DimGray,
-                                BackColor = row.BackColor,
+                                BackColor = Color.Transparent,
                                 Location = new Point(6, 28),
                                 Size = new Size(row.Width - (isReady ? 225 : 156), 20),
                                 AutoEllipsis = true
@@ -523,7 +524,7 @@ ORDER BY CASE WHEN LOWER(o.status) = 'ready' THEN 0 ELSE 1 END, o.id DESC";
                                 Text = $"{mins} min",
                                 Font = new Font("Segoe UI", 8.5F),
                                 ForeColor = Color.Gray,
-                                BackColor = row.BackColor,
+                                BackColor = Color.Transparent,
                                 Location = new Point(row.Width - (isReady ? 215 : 140), 16),
                                 Size = new Size(58, 20),
                                 TextAlign = ContentAlignment.MiddleRight
@@ -575,6 +576,7 @@ ORDER BY CASE WHEN LOWER(o.status) = 'ready' THEN 0 ELSE 1 END, o.id DESC";
                             Text = "No active kitchen tickets right now.",
                             Font = new Font("Segoe UI", 9.5F),
                             ForeColor = Color.Gray,
+                            BackColor = Color.Transparent,
                             Padding = new Padding(8, 20, 0, 0),
                             AutoSize = true
                         };

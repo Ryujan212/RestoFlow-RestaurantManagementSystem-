@@ -171,13 +171,15 @@ namespace RestoFlow
                     {
                         string baseName = txtFullName.Text.Trim().Split(' ')[0].ToLower();
                         generatedUser = baseName + new Random().Next(100, 999);
+                        string hashedDefaultPass = ModalBackdropHelper.HashPassword("123");
 
                         string sql = @"INSERT INTO users (full_name, username, password_hash, role, shift, contact_number, status, email)
-                                       VALUES (@name, @user, '123', @role, @shift, @contact, @status, @email)";
+                                       VALUES (@name, @user, @pass, @role, @shift, @contact, @status, @email)";
                         using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
                             cmd.Parameters.AddWithValue("@name", txtFullName.Text.Trim());
                             cmd.Parameters.AddWithValue("@user", generatedUser);
+                            cmd.Parameters.AddWithValue("@pass", hashedDefaultPass);
                             cmd.Parameters.AddWithValue("@role", cmbRole.Text);
                             cmd.Parameters.AddWithValue("@shift", finalShiftValue);
                             cmd.Parameters.AddWithValue("@contact", contact);
@@ -218,7 +220,6 @@ namespace RestoFlow
                 {
                     MessageBox.Show("Staff details updated successfully!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-
                 this.DialogResult = DialogResult.OK;
                 this.Close();
             }
@@ -226,6 +227,9 @@ namespace RestoFlow
             {
                 MessageBox.Show("Error saving staff: " + ex.Message, "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+        private void txtEmail_TextChanged(object sender, EventArgs e)
+        {
         }
     }
 }

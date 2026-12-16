@@ -27,7 +27,6 @@ namespace RestoFlow
             }
 
             Color normalBorder = innerPanel != null ? innerPanel.BorderColor : Color.FromArgb(230, 226, 222);
-            Padding baseMargin = card.Margin;
             bool isHovered = false;
 
             void ApplyHover(bool hover)
@@ -35,39 +34,20 @@ namespace RestoFlow
                 if (card.IsDisposed || isHovered == hover) return;
                 isHovered = hover;
 
-                if (hover)
+                if (innerPanel != null)
                 {
-                    card.Margin = new Padding(
-                        baseMargin.Left,
-                        Math.Max(0, baseMargin.Top - 4),
-                        baseMargin.Right,
-                        baseMargin.Bottom + 4
-                    );
-
-                    if (innerPanel != null)
+                    if (hover)
                     {
                         normalBorder = innerPanel.BorderColor;
                         innerPanel.BorderColor = Color.FromArgb(249, 115, 22);
                         innerPanel.BorderThickness = 2;
-                        innerPanel.ShadowDecoration.Enabled = true;
-                        innerPanel.ShadowDecoration.Depth = 18;
-                        innerPanel.ShadowDecoration.Color = Color.FromArgb(70, 0, 0, 0);
-                        innerPanel.ShadowDecoration.Shadow = new Padding(0, 2, 0, 6);
-                        innerPanel.ShadowDecoration.BorderRadius = innerPanel.BorderRadius;
-                        innerPanel.Invalidate();
                     }
-                }
-                else
-                {
-                    card.Margin = baseMargin;
-
-                    if (innerPanel != null)
+                    else
                     {
                         innerPanel.BorderColor = normalBorder;
                         innerPanel.BorderThickness = 1;
-                        innerPanel.ShadowDecoration.Enabled = false;
-                        innerPanel.Invalidate();
                     }
+                    innerPanel.Invalidate();
                 }
             }
 
@@ -102,19 +82,16 @@ namespace RestoFlow
             pnl.BorderThickness = 1;
             pnl.BorderColor = Color.FromArgb(232, 228, 224);
             pnl.FillColor = Color.White;
-            pnl.UseTransparentBackground = true;
 
-            int baseTop = pnl.Top;
             bool isLifted = false;
 
             pnl.Paint += (s, e) =>
             {
                 if (pnl.Width <= 4 || pnl.Height <= 4) return;
-                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-                Rectangle topBand = new Rectangle(1, 1, pnl.Width - 2, Math.Min(58, pnl.Height / 2));
+                Rectangle topBand = new Rectangle(1, 1, pnl.Width - 2, Math.Min(52, pnl.Height / 2));
                 using (LinearGradientBrush brush = new LinearGradientBrush(
                     topBand,
-                    Color.FromArgb(55, topTintColor),
+                    Color.FromArgb(45, topTintColor),
                     Color.FromArgb(0, Color.White),
                     LinearGradientMode.Vertical))
                 {
@@ -129,21 +106,13 @@ namespace RestoFlow
 
                 if (lift)
                 {
-                    pnl.Region = null;
-                    pnl.Top = baseTop - 3;
-                    pnl.BorderColor = Color.FromArgb(220, 215, 210);
-                    pnl.ShadowDecoration.Enabled = true;
-                    pnl.ShadowDecoration.Depth = 20;
-                    pnl.ShadowDecoration.Color = Color.FromArgb(75, 0, 0, 0);
-                    pnl.ShadowDecoration.Shadow = new Padding(0, 2, 0, 6);
-                    pnl.ShadowDecoration.BorderRadius = pnl.BorderRadius;
-                    pnl.BringToFront();
+                    pnl.BorderColor = topTintColor;
+                    pnl.BorderThickness = 2;
                 }
                 else
                 {
-                    pnl.Top = baseTop;
                     pnl.BorderColor = Color.FromArgb(232, 228, 224);
-                    pnl.ShadowDecoration.Enabled = false;
+                    pnl.BorderThickness = 1;
                 }
                 pnl.Invalidate();
             }

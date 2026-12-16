@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace RestoFlow
@@ -11,9 +12,10 @@ namespace RestoFlow
         public LoginPage()
         {
             InitializeComponent();
-            lbCreateOne.Cursor = Cursors.Hand;
+            HideRegistrationControls();
 
-            // Enforce clean Tab navigation: Username -> Password -> Login button
+            ModalBackdropHelper.MaskPasswordBox(txtPassword);
+
             txtUsername.TabIndex = 0;
             txtUsername.TabStop = true;
             txtPassword.TabIndex = 1;
@@ -21,10 +23,49 @@ namespace RestoFlow
             btnLogin.TabIndex = 2;
             btnLogin.TabStop = true;
 
-            // Allow pressing Enter key on Username or Password to log in immediately
             txtUsername.KeyDown += Input_KeyDown;
             txtPassword.KeyDown += Input_KeyDown;
-            this.Shown += (s, e) => txtUsername.Focus();
+
+            this.Shown += (s, e) =>
+            {
+                _isLoggingIn = false;
+                btnLogin.Enabled = true;
+                this.Cursor = Cursors.Default;
+
+                this.WindowState = FormWindowState.Normal;
+                this.TopMost = true;
+                this.Activate();
+                this.BringToFront();
+                this.TopMost = false;
+
+                txtUsername.Focus();
+            };
+        }
+
+        private void HideRegistrationControls()
+        {
+            if (lbCreateOne != null)
+            {
+                lbCreateOne.Visible = false;
+                lbCreateOne.Enabled = false;
+            }
+            HideRegisterLabelsRecursive(this);
+        }
+
+        private void HideRegisterLabelsRecursive(Control parent)
+        {
+            foreach (Control c in parent.Controls)
+            {
+                if (c is Label lbl && !string.IsNullOrWhiteSpace(lbl.Text))
+                {
+                    string t = lbl.Text.ToLower();
+                    if (t.Contains("don't have an account") || t.Contains("dont have an account") || t.Contains("register") || t.Contains("create one"))
+                    {
+                        lbl.Visible = false;
+                    }
+                }
+                if (c.HasChildren) HideRegisterLabelsRecursive(c);
+            }
         }
 
         private void Input_KeyDown(object sender, KeyEventArgs e)
@@ -36,7 +77,7 @@ namespace RestoFlow
             }
         }
 
-        private void btnLogin_Click(object sender, EventArgs e)
+        private async void btnLogin_Click(object sender, EventArgs e)
         {
             if (_isLoggingIn) return;
 
@@ -51,34 +92,34 @@ namespace RestoFlow
                 return;
             }
 
-            // 1. Built-in demo accounts (admin / 123 and staff / 123)
-            if (user.Equals("admin", StringComparison.OrdinalIgnoreCase) && pass == "123")
-            {
-                OpenMainApp(1, "Admin", "Admin");
-                return;
-            }
-            if (user.Equals("staff", StringComparison.OrdinalIgnoreCase) && pass == "123")
-            {
-                OpenMainApp(2, "Staff", "Staff");
-                return;
-            }
+            _isLoggingIn = true;
+            string origText = btnLogin.Text;
+            btnLogin.Text = "Logging in...";
+            btnLogin.Enabled = false;
+            this.Cursor = Cursors.WaitCursor;
 
-            // 2. Check Database using Singleton Connection
             try
             {
+                await Task.Delay(400);
+                if (this.IsDisposed) return;
+
+                string hashedPass = ModalBackdropHelper.HashPassword(pass);
+
                 using (SqlConnection conn = AppSession.Instance.CreateConnection())
                 {
                     conn.Open();
                     string sql = @"
-                        SELECT TOP 1 id, full_name, role FROM (
-                            SELECT id, full_name, role FROM dbo.registered_accounts WHERE username = @user AND password_hash = @pass
+                        SELECT TOP 1 id, full_name FROM (
+                            SELECT id, full_name, role FROM dbo.registered_accounts WHERE username = @user AND (password_hash = @hashedPass OR password_hash = @pass)
                             UNION ALL
-                            SELECT id, full_name, role FROM dbo.users WHERE username = @user AND password_hash = @pass
-                        ) AS combined_accounts";
+                            SELECT id, full_name, role FROM dbo.users WHERE username = @user AND (password_hash = @hashedPass OR password_hash = @pass)
+                        ) AS owner_account
+                        WHERE LOWER(ISNULL(role, 'admin')) IN ('admin', 'owner', 'store owner', 'manager')";
 
                     using (SqlCommand cmd = new SqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@user", user);
+                        cmd.Parameters.AddWithValue("@hashedPass", hashedPass);
                         cmd.Parameters.AddWithValue("@pass", pass);
 
                         using (SqlDataReader r = cmd.ExecuteReader())
@@ -86,46 +127,68 @@ namespace RestoFlow
                             if (r.Read())
                             {
                                 int uid = Convert.ToInt32(r["id"]);
-                                string fullName = r["full_name"].ToString();
-                                string role = r["role"].ToString();
+                                string fullName = string.IsNullOrWhiteSpace(r["full_name"]?.ToString())
+                                    ? "Store Owner"
+                                    : r["full_name"].ToString();
 
-                                OpenMainApp(uid, fullName, role);
+                                OpenMainApp(uid, fullName, "Store Owner");
                                 return;
                             }
                         }
                     }
                 }
 
-                MessageBox.Show("Invalid username or password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ResetLoginButton(origText);
+                MessageBox.Show("Invalid Store Owner credentials.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 txtPassword.SelectAll();
                 txtPassword.Focus();
             }
             catch (Exception ex)
             {
+                ResetLoginButton(origText);
                 MessageBox.Show("Database connection error: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void ResetLoginButton(string origText)
+        {
+            if (this.IsDisposed) return;
+            _isLoggingIn = false;
+            btnLogin.Text = origText;
+            btnLogin.Enabled = true;
+            this.Cursor = Cursors.Default;
         }
 
         private void OpenMainApp(int userId, string fullName, string role)
         {
             _isLoggingIn = true;
 
-            // Store logged-in user and refresh restaurant settings in the Singleton instance
-            AppSession.Instance.SetCurrentUser(fullName, role, userId);
+            AppSession.Instance.SetCurrentUser(fullName, "Store Owner", userId);
             AppSession.Instance.RefreshSettings();
 
-            Form1 mainForm = new Form1(userId, fullName, role);
-            mainForm.FormClosed += (s, e) => this.Close();
+            Form1 mainForm = new Form1(userId, fullName, "Store Owner");
+            mainForm.FormClosed += (s, e) =>
+            {
+                if (!this.IsDisposed) this.Close();
+            };
+
+            mainForm.Shown += (s, e) =>
+            {
+                mainForm.WindowState = FormWindowState.Normal;
+                mainForm.FormBorderStyle = FormBorderStyle.None;
+                mainForm.Bounds = Screen.FromControl(mainForm).Bounds;
+                mainForm.TopMost = true;
+                mainForm.Activate();
+                mainForm.TopMost = false;
+            };
+
             this.Hide();
             mainForm.Show();
         }
 
         private void lbCreateOne_Click(object sender, EventArgs e)
         {
-            RegisterPage reg = new RegisterPage();
-            reg.FormClosed += (snd, args) => this.Show();
-            this.Hide();
-            reg.Show();
+            // Registration disabled: 1 Store Owner user only
         }
     }
 }

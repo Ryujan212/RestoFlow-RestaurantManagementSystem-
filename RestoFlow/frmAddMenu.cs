@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Data;
-using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
@@ -17,29 +17,62 @@ namespace RestoFlow
             InitializeComponent();
             _editMenuId = editMenuId;
 
-            // Real-life restaurant limits (fixes Designer default Maximum = 100 clamp!)
             txtPrice.Minimum = 0;
             txtPrice.Maximum = 100000;
-            txtPrice.DecimalPlaces = 2;
+            txtPrice.DecimalPlaces = 0;
 
             numStock.Minimum = 0;
-            numStock.Maximum = 10000;
+            numStock.Maximum = 100000;
+            numStock.DecimalPlaces = 0;
 
-            numIngredientQty.Minimum = 0;
-            numIngredientQty.Maximum = 10000;
+            HideInventoryRecipeSection();
 
             btnCancel.Cursor = Cursors.Hand;
             btnBrowseImage.Cursor = Cursors.Hand;
-            btnClearRecipe.Cursor = Cursors.Hand;
             btnSaveMenu.Cursor = Cursors.Hand;
 
             this.Load += FrmAddMenu_Load;
 
             btnCancel.Click += (s, e) => this.Close();
             btnBrowseImage.Click += btnBrowseImage_Click;
-            btnClearRecipe.Click += (s, e) => { cmbIngredient.SelectedIndex = -1; numIngredientQty.Value = 0; };
             btnSaveMenu.Click += btnSaveMenu_Click;
         }
+
+        private void HideInventoryRecipeSection()
+        {
+            if (cmbIngredient != null) cmbIngredient.Visible = false;
+            if (numIngredientQty != null) numIngredientQty.Visible = false;
+            if (btnClearRecipe != null) btnClearRecipe.Visible = false;
+
+            foreach (Control c in this.Controls)
+            {
+                if (c == btnCancel || c == btnSaveMenu || c == btnBrowseImage || c == picPreview) continue;
+
+                if (c is Label lbl && !string.IsNullOrWhiteSpace(lbl.Text))
+                {
+                    string t = lbl.Text.Trim();
+                    if (t.StartsWith("Recipe", StringComparison.OrdinalIgnoreCase) ||
+                        t.IndexOf("ingredient", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        t.IndexOf("inventory", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        lbl.Visible = false;
+                    }
+                }
+            }
+
+            if (btnSaveMenu != null && btnCancel != null)
+            {
+                int minBtnTop = Math.Max(
+                    numStock.Bottom + 24,
+                    btnBrowseImage != null ? btnBrowseImage.Bottom + 18 : 0
+                );
+
+                btnCancel.Top = minBtnTop;
+                btnSaveMenu.Top = minBtnTop;
+                this.ClientSize = new Size(this.ClientSize.Width, btnSaveMenu.Bottom + 22);
+            }
+        }
+
 
         private void FrmAddMenu_Load(object sender, EventArgs e)
         {
@@ -67,14 +100,6 @@ namespace RestoFlow
                     cmbCategory.ValueMember = "id";
                     cmbCategory.DataSource = dtCat;
                     cmbCategory.SelectedIndex = -1;
-
-                    SqlDataAdapter daIng = new SqlDataAdapter("SELECT id, name + ' (' + unit + ')' AS display_name FROM ingredients ORDER BY name ASC", conn);
-                    DataTable dtIng = new DataTable();
-                    daIng.Fill(dtIng);
-                    cmbIngredient.DisplayMember = "display_name";
-                    cmbIngredient.ValueMember = "id";
-                    cmbIngredient.DataSource = dtIng;
-                    cmbIngredient.SelectedIndex = -1;
                 }
             }
             catch { }
@@ -151,7 +176,7 @@ namespace RestoFlow
 
             if (txtPrice.Value <= 0)
             {
-                MessageBox.Show("Please enter a valid selling price greater than ₱0.00.", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please enter a valid selling price greater than ₱0.", "Invalid Price", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtPrice.Focus();
                 return;
             }
@@ -162,7 +187,6 @@ namespace RestoFlow
                 {
                     conn.Open();
 
-                    // Real-life check: Prevent duplicate dish names in the menu
                     using (SqlCommand chk = new SqlCommand(
                         "SELECT COUNT(*) FROM menu_items WHERE LOWER(LTRIM(RTRIM(name))) = LOWER(@name) AND id <> @id", conn))
                     {
@@ -170,21 +194,18 @@ namespace RestoFlow
                         chk.Parameters.AddWithValue("@id", _editMenuId);
                         if (Convert.ToInt32(chk.ExecuteScalar()) > 0)
                         {
-                            MessageBox.Show($"A menu item named '{name}' already exists.", "Duplicate Dish", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            MessageBox.Show("A menu item named '" + name + "' already exists.", "Duplicate Dish", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             txtFoodName.Focus();
                             txtFoodName.SelectAll();
                             return;
                         }
                     }
 
-                    int savedMenuId = _editMenuId;
-
                     if (_editMenuId == 0)
                     {
                         string insertSql = @"
                             INSERT INTO menu_items (name, category_id, price, stock, description, image_url)
-                            VALUES (@name, @catId, @price, @stock, @desc, @img);
-                            SELECT SCOPE_IDENTITY();";
+                            VALUES (@name, @catId, @price, @stock, @desc, @img);";
                         using (SqlCommand cmd = new SqlCommand(insertSql, conn))
                         {
                             cmd.Parameters.AddWithValue("@name", name);
@@ -193,7 +214,7 @@ namespace RestoFlow
                             cmd.Parameters.AddWithValue("@stock", (int)numStock.Value);
                             cmd.Parameters.AddWithValue("@desc", txtDescription.Text.Trim());
                             cmd.Parameters.AddWithValue("@img", _selectedImagePath);
-                            savedMenuId = Convert.ToInt32(cmd.ExecuteScalar());
+                            cmd.ExecuteNonQuery();
                         }
                     }
                     else
@@ -212,23 +233,6 @@ namespace RestoFlow
                             cmd.Parameters.AddWithValue("@img", _selectedImagePath);
                             cmd.Parameters.AddWithValue("@id", _editMenuId);
                             cmd.ExecuteNonQuery();
-                        }
-                    }
-
-                    if (cmbIngredient.SelectedValue != null && numIngredientQty.Value > 0)
-                    {
-                        using (SqlCommand delRec = new SqlCommand("DELETE FROM recipes WHERE menu_item_id = @mid", conn))
-                        {
-                            delRec.Parameters.AddWithValue("@mid", savedMenuId);
-                            delRec.ExecuteNonQuery();
-                        }
-                        string recSql = "INSERT INTO recipes (menu_item_id, ingredient_id, qty_per_order) VALUES (@mid, @ingId, @qty)";
-                        using (SqlCommand cmdRec = new SqlCommand(recSql, conn))
-                        {
-                            cmdRec.Parameters.AddWithValue("@mid", savedMenuId);
-                            cmdRec.Parameters.AddWithValue("@ingId", Convert.ToInt32(cmbIngredient.SelectedValue));
-                            cmdRec.Parameters.AddWithValue("@qty", numIngredientQty.Value);
-                            cmdRec.ExecuteNonQuery();
                         }
                     }
                 }

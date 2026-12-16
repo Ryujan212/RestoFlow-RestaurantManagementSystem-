@@ -1,10 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data.SqlClient; // If this shows an error, change to: using Microsoft.Data.SqlClient;
+using System.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Windows.Forms.DataVisualization.Charting;
 using Guna.UI2.WinForms;
@@ -13,32 +14,84 @@ namespace RestoFlow
 {
     public partial class Dashboard : UserControl
     {
+        private bool _isInitialLoaded = false;
+        private bool _isLoading = false;
+        private bool _recentGridStyled = false;
+
+        // Cached fonts & 56x56 thumbnails so returning to Dashboard has zero GDI/Disk lag
+        private readonly Font _badgeFont = new Font("Segoe UI", 6.8F, FontStyle.Bold);
+        private readonly Font _dishNameFont = new Font("Segoe UI", 9.2F, FontStyle.Bold);
+        private readonly Font _dishSoldFont = new Font("Segoe UI", 7.8F, FontStyle.Regular);
+        private readonly Font _dishRevFont = new Font("Segoe UI", 9.2F, FontStyle.Bold);
+        private readonly Dictionary<string, Image> _thumbCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+
         public Dashboard()
         {
             InitializeComponent();
+            this.DoubleBuffered = true;
+            ThemeHelper.EnableDoubleBuffer(this);
+            ThemeHelper.EnableDoubleBuffer(flpTopDishes);
+            ThemeHelper.EnableDoubleBuffer(dgvRecentorders);
+
             this.Load += Dashboard_Load;
             this.VisibleChanged += (s, e) =>
             {
-                if (this.Visible) LoadDashboardData();
+                if (this.Visible && _isInitialLoaded)
+                {
+                    LoadDashboardData();
+                }
             };
         }
 
         private void Dashboard_Load(object sender, EventArgs e)
         {
-            CardHoverHelper.AttachKpiCard(pnlTodaySales, Color.FromArgb(251, 146, 60));     // Soft Orange
-            CardHoverHelper.AttachKpiCard(pnlOrder, Color.FromArgb(52, 211, 153));          // Soft Mint Green
-            CardHoverHelper.AttachKpiCard(pnlTablesOccupied, Color.FromArgb(96, 165, 250)); // Soft Sky Blue
-            CardHoverHelper.AttachKpiCard(pnlLowStockItems, Color.FromArgb(251, 113, 133)); // Soft Rose
+            ApplyStreamlinedStoreOwnerLayout();
+
+            CardHoverHelper.AttachKpiCard(pnlTodaySales, Color.FromArgb(251, 146, 60)); // Soft Orange
+            CardHoverHelper.AttachKpiCard(pnlOrder, Color.FromArgb(52, 211, 153));      // Soft Mint Green
 
             AddViewAllOrdersLink();
+            InitRecentOrdersGrid();
+            _isInitialLoaded = true;
             LoadDashboardData();
+        }
+
+        private void ApplyStreamlinedStoreOwnerLayout()
+        {
+            if (pnlTablesOccupied != null) pnlTablesOccupied.Visible = false;
+            if (pnlLowStockItems != null) pnlLowStockItems.Visible = false;
+
+            if (pnlTodaySales != null && pnlOrder != null)
+            {
+                int totalW = (pnlLowStockItems != null ? pnlLowStockItems.Right : (this.ClientSize.Width - 24)) - pnlTodaySales.Left;
+                int gap = 16;
+                int halfW = Math.Max(260, (totalW - gap) / 2);
+
+                pnlTodaySales.Width = halfW;
+                pnlOrder.Left = pnlTodaySales.Right + gap;
+                pnlOrder.Width = halfW;
+            }
+
+            if (flpDashTableStatus?.Parent != null && flpDashTableStatus.Parent != this)
+            {
+                Control tableCard = flpDashTableStatus.Parent;
+                int rightBound = tableCard.Right;
+                tableCard.Visible = false;
+
+                if (dgvRecentorders?.Parent != null && dgvRecentorders.Parent != this)
+                {
+                    Control recentCard = dgvRecentorders.Parent;
+                    recentCard.Width = Math.Max(recentCard.Width, rightBound - recentCard.Left);
+                    dgvRecentorders.Width = recentCard.ClientSize.Width - (dgvRecentorders.Left * 2);
+                }
+            }
         }
 
         private void AddViewAllOrdersLink()
         {
-            if (guna2DataGridView1 == null || guna2DataGridView1.Parent == null) return;
+            if (dgvRecentorders == null || dgvRecentorders.Parent == null) return;
 
-            Control cardParent = guna2DataGridView1.Parent;
+            Control cardParent = dgvRecentorders.Parent;
             if (cardParent.Controls.ContainsKey("lblViewAllRecentOrders")) return;
 
             Label lblViewAll = new Label
@@ -53,7 +106,7 @@ namespace RestoFlow
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
-            lblViewAll.Location = new Point(guna2DataGridView1.Right - lblViewAll.PreferredWidth - 4, 20);
+            lblViewAll.Location = new Point(dgvRecentorders.Right - lblViewAll.PreferredWidth - 4, 20);
 
             lblViewAll.MouseEnter += (s, e) => lblViewAll.Font = new Font(lblViewAll.Font, FontStyle.Bold | FontStyle.Underline);
             lblViewAll.MouseLeave += (s, e) => lblViewAll.Font = new Font(lblViewAll.Font, FontStyle.Bold);
@@ -68,7 +121,7 @@ namespace RestoFlow
             Form mainForm = this.FindForm();
             if (mainForm == null) return;
 
-            string[] possibleNames = { "btnTransaction", "btnTransactions", "guna2Button6" };
+            string[] possibleNames = { "btnTH", "btnTransaction", "btnTransactions", "guna2Button6" };
             foreach (string name in possibleNames)
             {
                 Control[] found = mainForm.Controls.Find(name, true);
@@ -99,81 +152,154 @@ namespace RestoFlow
             }
         }
 
-        public void LoadDashboardData()
+        public async void LoadDashboardData()
         {
+            if (_isLoading || this.IsDisposed) return;
+            _isLoading = true;
+
             try
             {
-                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                var data = await Task.Run(() =>
                 {
-                    conn.Open();
-
-                    string salesSql = @"
-                        SELECT 
-                            ISNULL(SUM(total_amount), 0) AS today_sales,
-                            COUNT(1) AS today_orders
-                        FROM orders
-                        WHERE CAST(created_at AS DATE) = CAST(GETDATE() AS DATE)
-                          AND status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')";
-
                     decimal todaySales = 0m;
                     int todayOrders = 0;
+                    var chartLabels = new List<string>();
+                    var chartValues = new List<decimal>();
+                    var topDishes = new List<(string name, string imgUrl, int sold, decimal rev)>();
+                    var recentOrders = new List<(string id, string orderType, string processedBy, string items, string total, string status)>();
 
-                    using (SqlCommand cmd = new SqlCommand(salesSql, conn))
-                    using (SqlDataReader r = cmd.ExecuteReader())
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
-                        if (r.Read())
+                        conn.Open();
+
+                        // 1. Today's Sales & Orders
+                        string salesSql = @"
+                            SELECT 
+                                ISNULL(SUM(total_amount), 0) AS today_sales,
+                                COUNT(1) AS today_orders
+                            FROM orders
+                            WHERE CAST(created_at AS DATE) = CAST(GETDATE() AS DATE)
+                              AND LOWER(status) NOT IN ('refunded', 'cancelled')";
+
+                        using (SqlCommand cmd = new SqlCommand(salesSql, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
                         {
-                            todaySales = Convert.ToDecimal(r["today_sales"]);
-                            todayOrders = Convert.ToInt32(r["today_orders"]);
+                            if (r.Read())
+                            {
+                                todaySales = Convert.ToDecimal(r["today_sales"]);
+                                todayOrders = Convert.ToInt32(r["today_orders"]);
+                            }
+                        }
+
+                        // 2. Sales Overview Chart (Last 7 days)
+                        string chartQuery = @"
+                            SELECT CAST(created_at AS DATE) AS sale_date, SUM(total_amount) AS daily_total
+                            FROM orders
+                            WHERE created_at >= DATEADD(DAY, -7, CAST(GETDATE() AS DATE))
+                              AND LOWER(status) NOT IN ('refunded', 'cancelled')
+                            GROUP BY CAST(created_at AS DATE)
+                            ORDER BY sale_date ASC";
+
+                        using (SqlCommand cmd = new SqlCommand(chartQuery, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                DateTime dt = Convert.ToDateTime(r["sale_date"]);
+                                chartLabels.Add(dt.ToString("ddd"));
+                                chartValues.Add(Convert.ToDecimal(r["daily_total"]));
+                            }
+                        }
+
+                        // 3. Top Selling Dishes
+                        string dishQuery = @"
+                            SELECT TOP 10
+                                m.name AS dish_name,
+                                ISNULL(MAX(m.image_url), '') AS image_url,
+                                SUM(oi.quantity) AS total_sold,
+                                SUM(oi.quantity * oi.unit_price) AS total_rev
+                            FROM order_items oi
+                            JOIN orders o ON oi.order_id = o.id
+                            JOIN menu_items m ON oi.menu_item_id = m.id
+                            WHERE LOWER(o.status) NOT IN ('refunded', 'cancelled')
+                            GROUP BY m.name
+                            ORDER BY total_sold DESC";
+
+                        using (SqlCommand cmd = new SqlCommand(dishQuery, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                topDishes.Add((
+                                    r["dish_name"].ToString(),
+                                    r["image_url"].ToString(),
+                                    Convert.ToInt32(r["total_sold"]),
+                                    Convert.ToDecimal(r["total_rev"])
+                                ));
+                            }
+                        }
+
+                        // 4. Recent Orders (TOP 25 so Recent Orders table is scrollable)
+                        bool hasProcCol = Convert.ToInt32(new SqlCommand(
+                            "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
+                        string procExpr = hasProcCol
+                            ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
+                            : "'Store Owner'";
+
+                        string recentQuery = $@"
+                            SELECT TOP 25
+                                o.id,
+                                ISNULL(NULLIF(o.order_type, ''), 'Counter') AS order_type,
+                                {procExpr} AS processed_by,
+                                (SELECT COUNT(1) FROM order_items oi WHERE oi.order_id = o.id) AS item_cnt,
+                                o.total_amount,
+                                CASE WHEN LOWER(o.status) IN ('refunded', 'cancelled') THEN 'Refunded' ELSE 'Paid' END AS status
+                            FROM orders o
+                            ORDER BY o.id DESC";
+
+                        using (SqlCommand cmd = new SqlCommand(recentQuery, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
+                        {
+                            while (r.Read())
+                            {
+                                recentOrders.Add((
+                                    "#" + r["id"],
+                                    r["order_type"].ToString(),
+                                    r["processed_by"].ToString(),
+                                    $"{r["item_cnt"]} items",
+                                    $"₱{Convert.ToDecimal(r["total_amount"]):N2}",
+                                    r["status"].ToString()
+                                ));
+                            }
                         }
                     }
 
-                    AnimateNumber(lblTodaysSales, todaySales, isCurrency: true);
-                    AnimateNumber(lblOrdersToday, todayOrders, isCurrency: false);
+                    return (todaySales, todayOrders, chartLabels, chartValues, topDishes, recentOrders);
+                });
 
-                    string tblSql = @"
-                        SELECT 
-                            COUNT(1) AS total_tbl,
-                            SUM(CASE WHEN LOWER(status) = 'occupied' THEN 1 ELSE 0 END) AS occ_tbl
-                        FROM dining_tables";
-                    using (SqlCommand cmdTbl = new SqlCommand(tblSql, conn))
-                    using (SqlDataReader r = cmdTbl.ExecuteReader())
-                    {
-                        if (r.Read())
-                        {
-                            int totalTbl = r["total_tbl"] != DBNull.Value ? Convert.ToInt32(r["total_tbl"]) : 0;
-                            int occTbl = r["occ_tbl"] != DBNull.Value ? Convert.ToInt32(r["occ_tbl"]) : 0;
-                            lblTablesOccupied.Text = $"{occTbl}/{totalTbl}";
-                        }
-                    }
+                if (this.IsDisposed) return;
 
-                    int lowIng = Convert.ToInt32(new SqlCommand("SELECT COUNT(1) FROM ingredients WHERE stock_qty <= reorder_level", conn).ExecuteScalar());
-                    int lowMenu = 0;
-                    string menuStockCol = Convert.ToString(new SqlCommand(@"
-                        SELECT TOP 1 name FROM sys.columns 
-                        WHERE object_id = OBJECT_ID('dbo.menu_items') 
-                          AND name IN ('stock', 'stock_qty', 'quantity', 'available_stock')", conn).ExecuteScalar());
+                AnimateNumber(lblTodaysSales, data.todaySales, isCurrency: true);
+                AnimateNumber(lblOrdersToday, data.todayOrders, isCurrency: false);
 
-                    if (!string.IsNullOrEmpty(menuStockCol))
-                    {
-                        lowMenu = Convert.ToInt32(new SqlCommand($"SELECT COUNT(1) FROM menu_items WHERE ISNULL([{menuStockCol}], 0) <= 5", conn).ExecuteScalar());
-                    }
-
-                    AnimateNumber(lblLowStockItems, lowIng + lowMenu, isCurrency: false);
-
-                    LoadSalesOverviewChart(conn);
-                    LoadTopSellingDishes(conn);
-                    LoadRecentOrders(conn);
-                    LoadDashboardTables(conn);
-                }
+                RenderSalesOverviewChart(data.chartLabels, data.chartValues);
+                RenderTopSellingDishes(data.topDishes);
+                RenderRecentOrders(data.recentOrders);
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Error loading dashboard: " + ex.Message, "Dashboard Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                if (!this.IsDisposed)
+                {
+                    MessageBox.Show("Error loading dashboard: " + ex.Message, "Dashboard Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+            }
+            finally
+            {
+                _isLoading = false;
             }
         }
 
-        private void LoadSalesOverviewChart(SqlConnection conn)
+        private void RenderSalesOverviewChart(List<string> labels, List<decimal> values)
         {
             chartSalesOverview.Series.Clear();
             chartSalesOverview.Legends.Clear();
@@ -187,28 +313,6 @@ namespace RestoFlow
             chartSalesOverview.Series.Add(series);
             chartSalesOverview.ChartAreas.First().AxisX.MajorGrid.Enabled = false;
             chartSalesOverview.ChartAreas.First().AxisY.MajorGrid.LineColor = Color.WhiteSmoke;
-
-            var labels = new List<string>();
-            var values = new List<decimal>();
-
-            string query = @"
-                SELECT CAST(created_at AS DATE) AS sale_date, SUM(total_amount) AS daily_total
-                FROM orders
-                WHERE created_at >= DATEADD(DAY, -7, CAST(GETDATE() AS DATE))
-                  AND status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
-                GROUP BY CAST(created_at AS DATE)
-                ORDER BY sale_date ASC";
-
-            using (SqlCommand cmd = new SqlCommand(query, conn))
-            using (SqlDataReader r = cmd.ExecuteReader())
-            {
-                while (r.Read())
-                {
-                    DateTime dt = Convert.ToDateTime(r["sale_date"]);
-                    labels.Add(dt.ToString("ddd"));
-                    values.Add(Convert.ToDecimal(r["daily_total"]));
-                }
-            }
 
             Base44GridStyler.AnimateBarChart(chartSalesOverview, labels, values);
         }
@@ -226,6 +330,47 @@ namespace RestoFlow
                 ctrl.Region?.Dispose();
                 ctrl.Region = new Region(path);
             }
+        }
+
+        private Image GetCachedDishThumb(string imageUrl, Color picBg, Color badgeFore)
+        {
+            string cacheKey = !string.IsNullOrWhiteSpace(imageUrl) ? imageUrl : $"fallback_{picBg.ToArgb()}";
+            if (_thumbCache.TryGetValue(cacheKey, out Image cached))
+            {
+                return cached;
+            }
+
+            Image result = null;
+            if (!string.IsNullOrWhiteSpace(imageUrl) && File.Exists(imageUrl))
+            {
+                try
+                {
+                    using (var fs = new FileStream(imageUrl, FileMode.Open, FileAccess.Read))
+                    using (var img = Image.FromStream(fs))
+                    {
+                        result = new Bitmap(img, new Size(56, 56));
+                    }
+                }
+                catch { }
+            }
+
+            if (result == null)
+            {
+                Bitmap fallback = new Bitmap(56, 56);
+                using (Graphics g = Graphics.FromImage(fallback))
+                {
+                    g.Clear(picBg);
+                    using (Font f = new Font("Segoe UI Emoji", 17F))
+                    using (SolidBrush br = new SolidBrush(badgeFore))
+                    {
+                        g.DrawString("🍽️", f, br, new PointF(11, 12));
+                    }
+                }
+                result = fallback;
+            }
+
+            _thumbCache[cacheKey] = result;
+            return result;
         }
 
         private Guna2Panel CreateTopDishCard(int rank, string dishName, int totalSold, decimal totalRev, string imageUrl, int cardWidth)
@@ -269,6 +414,7 @@ namespace RestoFlow
                 picBg = Color.FromArgb(244, 244, 245);
                 badgeText = $"#{rank}";
             }
+
             Guna2Panel card = new Guna2Panel
             {
                 Size = new Size(cardWidth, 80),
@@ -278,65 +424,54 @@ namespace RestoFlow
                 FillColor = bgFill,
                 Margin = new Padding(0, 0, 0, 6)
             };
+
             PictureBox pic = new PictureBox
             {
                 Location = new Point(10, 12),
                 Size = new Size(56, 56),
                 SizeMode = PictureBoxSizeMode.StretchImage,
-                BackColor = picBg
+                BackColor = picBg,
+                Image = GetCachedDishThumb(imageUrl, picBg, badgeFore)
             };
-            if (!string.IsNullOrWhiteSpace(imageUrl) && File.Exists(imageUrl))
-            {
-                pic.Image = Image.FromFile(imageUrl);
-            }
-            else
-            {
-                Bitmap fallback = new Bitmap(56, 56);
-                using (Graphics g = Graphics.FromImage(fallback))
-                {
-                    g.Clear(picBg);
-                    using (Font f = new Font("Segoe UI Emoji", 17F))
-                    {
-                        g.DrawString("🍽️", f, new SolidBrush(badgeFore), new PointF(11, 12));
-                    }
-                }
-                pic.Image = fallback;
-            }
             ApplyRoundedCorners(pic, 10);
+
             Label lblBadge = new Label
             {
                 Text = badgeText,
-                Font = new Font("Segoe UI", 6.8F, FontStyle.Bold),
+                Font = _badgeFont,
                 ForeColor = badgeFore,
                 BackColor = badgeBg,
                 Location = new Point(74, 7),
                 AutoSize = true,
                 Padding = new Padding(5, 1, 5, 1)
             };
+
             int revBoxWidth = 116;
             Label lblName = new Label
             {
                 Text = dishName,
-                Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
+                Font = _dishNameFont,
                 ForeColor = Color.FromArgb(30, 28, 26),
                 BackColor = bgFill,
                 Location = new Point(74, 28),
                 Size = new Size(Math.Max(90, cardWidth - 74 - revBoxWidth - 14), 24),
                 AutoEllipsis = true
             };
+
             Label lblSold = new Label
             {
                 Text = $"{totalSold:N0} sold",
-                Font = new Font("Segoe UI", 7.8F),
+                Font = _dishSoldFont,
                 ForeColor = Color.FromArgb(113, 113, 122),
                 BackColor = bgFill,
                 Location = new Point(74, 53),
                 Size = new Size(120, 18)
             };
+
             Label lblRev = new Label
             {
                 Text = $"₱{totalRev:N2}",
-                Font = new Font("Segoe UI", 9.2F, FontStyle.Bold),
+                Font = _dishRevFont,
                 ForeColor = Color.FromArgb(22, 101, 52),
                 BackColor = bgFill,
                 AutoSize = false,
@@ -345,6 +480,7 @@ namespace RestoFlow
                 Padding = new Padding(0, 0, 2, 0),
                 Location = new Point(cardWidth - revBoxWidth - 10, 28)
             };
+
             card.Controls.Add(pic);
             card.Controls.Add(lblBadge);
             card.Controls.Add(lblName);
@@ -352,109 +488,80 @@ namespace RestoFlow
             card.Controls.Add(lblRev);
             return card;
         }
-        private void LoadTopSellingDishes(SqlConnection conn)
+
+        private void RenderTopSellingDishes(List<(string name, string imgUrl, int sold, decimal rev)> topDishes)
         {
             flpTopDishes.SuspendLayout();
-            flpTopDishes.Controls.Clear();
+            while (flpTopDishes.Controls.Count > 0)
+            {
+                Control oldCard = flpTopDishes.Controls[0];
+                flpTopDishes.Controls.RemoveAt(0);
+                oldCard.Dispose();
+            }
+
             flpTopDishes.AutoScroll = true;
             flpTopDishes.WrapContents = false;
             flpTopDishes.FlowDirection = FlowDirection.TopDown;
+
             int cardWidth = Math.Max(220, flpTopDishes.ClientSize.Width - 22);
-            string query = @"
-SELECT TOP 10
-m.name AS dish_name,
-ISNULL(MAX(m.image_url), '') AS image_url,
-SUM(oi.quantity) AS total_sold,
-SUM(oi.quantity * oi.unit_price) AS total_rev
-FROM order_items oi
-JOIN orders o ON oi.order_id = o.id
-JOIN menu_items m ON oi.menu_item_id = m.id
-WHERE o.status IN ('paid', 'completed', 'served', 'new', 'preparing', 'ready')
-GROUP BY m.name
-ORDER BY total_sold DESC";
-            int rank = 1;
-            using (SqlCommand cmd = new SqlCommand(query, conn))
-            using (SqlDataReader r = cmd.ExecuteReader())
+            var cards = new Control[topDishes.Count];
+            for (int i = 0; i < topDishes.Count; i++)
             {
-                while (r.Read())
-                {
-                    string dishName = r["dish_name"].ToString();
-                    string imgUrl = r["image_url"].ToString();
-                    int totalSold = Convert.ToInt32(r["total_sold"]);
-                    decimal totalRev = Convert.ToDecimal(r["total_rev"]);
-                    Guna2Panel dishCard = CreateTopDishCard(rank, dishName, totalSold, totalRev, imgUrl, cardWidth);
-                    flpTopDishes.Controls.Add(dishCard);
-                    rank++;
-                }
+                var d = topDishes[i];
+                cards[i] = CreateTopDishCard(i + 1, d.name, d.sold, d.rev, d.imgUrl, cardWidth);
             }
-            flpTopDishes.ResumeLayout();
+            flpTopDishes.Controls.AddRange(cards);
+            flpTopDishes.ResumeLayout(true);
         }
-        private void LoadRecentOrders(SqlConnection conn)
+
+        private void InitRecentOrdersGrid()
         {
-            Base44GridStyler.Apply(guna2DataGridView1);
-            if (guna2DataGridView1.Columns.Count == 0)
+            if (_recentGridStyled || dgvRecentorders == null) return;
+            _recentGridStyled = true;
+
+            Base44GridStyler.Apply(dgvRecentorders);
+
+            // Enable vertical scrolling & mouse wheel scrolling on Recent Orders
+            dgvRecentorders.AllowUserToAddRows = false;
+            dgvRecentorders.AllowUserToDeleteRows = false;
+            dgvRecentorders.ReadOnly = true;
+            dgvRecentorders.RowHeadersVisible = false;
+            dgvRecentorders.ScrollBars = ScrollBars.Vertical;
+            dgvRecentorders.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.None;
+            dgvRecentorders.RowTemplate.Height = 36;
+            dgvRecentorders.MouseWheel += (s, ev) =>
             {
-                guna2DataGridView1.Columns.Add("colOrder", "ORDER");
-                guna2DataGridView1.Columns.Add("colTable", "TABLE");
-                guna2DataGridView1.Columns.Add("colItems", "ITEMS");
-                guna2DataGridView1.Columns.Add("colTotal", "TOTAL");
-                guna2DataGridView1.Columns.Add("colStatus", "STATUS");
-            }
-            guna2DataGridView1.Rows.Clear();
-            string query = @"
-SELECT TOP 6
-o.id,
-CASE
-WHEN t.number IS NULL THEN 'Takeout'
-WHEN CAST(t.number AS VARCHAR(20)) LIKE 'Table%' THEN CAST(t.number AS VARCHAR(20))
-ELSE 'Table ' + CAST(t.number AS VARCHAR(20))
-END AS tbl_name,
-(SELECT COUNT(1) FROM order_items oi WHERE oi.order_id = o.id) AS item_cnt,
-o.total_amount,
-UPPER(LEFT(o.status, 1)) + LOWER(SUBSTRING(o.status, 2, LEN(o.status))) AS status
-FROM orders o
-LEFT JOIN dining_tables t ON o.table_id = t.id
-ORDER BY o.id DESC";
-            using (SqlCommand cmd = new SqlCommand(query, conn))
-            using (SqlDataReader r = cmd.ExecuteReader())
-            {
-                while (r.Read())
-                {
-                    guna2DataGridView1.Rows.Add(
-                    "#" + r["id"],
-                    r["tbl_name"].ToString(),
-                    $"{r["item_cnt"]} items",
-                    $"₱{Convert.ToDecimal(r["total_amount"]):N2}",
-                    r["status"].ToString()
-                    );
-                }
-            }
+                if (dgvRecentorders.RowCount <= 0) return;
+                int current = dgvRecentorders.FirstDisplayedScrollingRowIndex;
+                if (current < 0) current = 0;
+                int next = ev.Delta < 0
+                    ? Math.Min(dgvRecentorders.RowCount - 1, current + 2)
+                    : Math.Max(0, current - 2);
+                dgvRecentorders.FirstDisplayedScrollingRowIndex = next;
+            };
+
+            dgvRecentorders.Columns.Clear();
+            dgvRecentorders.Columns.Add("colOrder", "ORDER");
+            dgvRecentorders.Columns.Add("colType", "TYPE");
+            dgvRecentorders.Columns.Add("colProcessedBy", "PROCESSED BY");
+            dgvRecentorders.Columns.Add("colItems", "ITEMS");
+            dgvRecentorders.Columns.Add("colTotal", "TOTAL");
+            dgvRecentorders.Columns.Add("colStatus", "STATUS");
         }
-        private void LoadDashboardTables(SqlConnection conn)
+
+        private void RenderRecentOrders(List<(string id, string orderType, string processedBy, string items, string total, string status)> recentOrders)
         {
-            flpDashTableStatus.Controls.Clear();
-            int count = 0;
-            string query = @"
-SELECT
-REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS clean_num,
-seats,
-status
-FROM dining_tables
-ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC, number ASC";
-            using (SqlCommand cmd = new SqlCommand(query, conn))
-            using (SqlDataReader r = cmd.ExecuteReader())
+            InitRecentOrdersGrid();
+            dgvRecentorders.SuspendLayout();
+            dgvRecentorders.Rows.Clear();
+            foreach (var o in recentOrders)
             {
-                while (r.Read())
-                {
-                    count++;
-                    ucDashMiniTable tile = new ucDashMiniTable();
-                    tile.SetMiniTable(r["clean_num"].ToString(), Convert.ToInt32(r["seats"]), r["status"].ToString());
-                    tile.Margin = new Padding(4);
-                    flpDashTableStatus.Controls.Add(tile);
-                }
+                int idx = dgvRecentorders.Rows.Add(o.id, o.orderType, o.processedBy, o.items, o.total, o.status);
+                dgvRecentorders.Rows[idx].Height = 36;
             }
-            lblDashTotalTables.Text = $"{count} {(count == 1 ? "table" : "tables")}";
+            dgvRecentorders.ResumeLayout();
         }
+
         private void AnimateNumber(Label lbl, decimal targetValue, bool isCurrency)
         {
             if (targetValue == 0)
@@ -462,11 +569,17 @@ ORDER BY TRY_CAST(REPLACE(CAST(number AS VARCHAR(20)), 'Table ', '') AS INT) ASC
                 lbl.Text = isCurrency ? "₱0.00" : "0";
                 return;
             }
-            int steps = 25;
+            int steps = 20;
             int currentStep = 0;
-            Timer animTimer = new Timer { Interval = 16 };
+            Timer animTimer = new Timer { Interval = 18 };
             animTimer.Tick += (s, e) =>
             {
+                if (this.IsDisposed || lbl.IsDisposed)
+                {
+                    animTimer.Stop();
+                    animTimer.Dispose();
+                    return;
+                }
                 currentStep++;
                 double progress = 1.0 - Math.Pow(1.0 - ((double)currentStep / steps), 3);
                 decimal currentVal = targetValue * (decimal)progress;

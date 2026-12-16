@@ -28,13 +28,18 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
-            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
-            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea2 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend2 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.label17 = new System.Windows.Forms.Label();
+            this.label14 = new System.Windows.Forms.Label();
+            this.dtpEndDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
+            this.dtpStartDate = new Guna.UI2.WinForms.Guna2DateTimePicker();
+            this.btnApply = new Guna.UI2.WinForms.Guna2Button();
             this.guna2Panel8 = new Guna.UI2.WinForms.Guna2Panel();
             this.label11 = new System.Windows.Forms.Label();
             this.dgvBestSelling = new Guna.UI2.WinForms.Guna2DataGridView();
@@ -91,6 +96,11 @@
             // 
             this.panel1.AutoScroll = true;
             this.panel1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(224)))), ((int)(((byte)(192)))));
+            this.panel1.Controls.Add(this.label17);
+            this.panel1.Controls.Add(this.label14);
+            this.panel1.Controls.Add(this.dtpEndDate);
+            this.panel1.Controls.Add(this.dtpStartDate);
+            this.panel1.Controls.Add(this.btnApply);
             this.panel1.Controls.Add(this.guna2Panel8);
             this.panel1.Controls.Add(this.guna2Panel7);
             this.panel1.Controls.Add(this.pnlRevenueChart);
@@ -104,11 +114,87 @@
             this.panel1.Controls.Add(this.btnExportPdf);
             this.panel1.Controls.Add(this.btn14Days);
             this.panel1.Controls.Add(this.btn7Days);
-            this.panel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.panel1.Location = new System.Drawing.Point(0, 0);
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(1440, 1148);
             this.panel1.TabIndex = 0;
+            // 
+            // label17
+            // 
+            this.label17.AutoSize = true;
+            this.label17.BackColor = System.Drawing.Color.Transparent;
+            this.label17.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label17.Location = new System.Drawing.Point(385, 48);
+            this.label17.Name = "label17";
+            this.label17.Size = new System.Drawing.Size(35, 25);
+            this.label17.TabIndex = 14;
+            this.label17.Text = "To:";
+            // 
+            // label14
+            // 
+            this.label14.AutoSize = true;
+            this.label14.BackColor = System.Drawing.Color.Transparent;
+            this.label14.Font = new System.Drawing.Font("Segoe UI Semibold", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.label14.Location = new System.Drawing.Point(20, 48);
+            this.label14.Name = "label14";
+            this.label14.Size = new System.Drawing.Size(59, 25);
+            this.label14.TabIndex = 13;
+            this.label14.Text = "From:";
+            // 
+            // dtpEndDate
+            // 
+            this.dtpEndDate.BackColor = System.Drawing.Color.Transparent;
+            this.dtpEndDate.BorderColor = System.Drawing.Color.DimGray;
+            this.dtpEndDate.BorderRadius = 10;
+            this.dtpEndDate.BorderThickness = 1;
+            this.dtpEndDate.Checked = true;
+            this.dtpEndDate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.dtpEndDate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dtpEndDate.Format = System.Windows.Forms.DateTimePickerFormat.Long;
+            this.dtpEndDate.Location = new System.Drawing.Point(426, 39);
+            this.dtpEndDate.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
+            this.dtpEndDate.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
+            this.dtpEndDate.Name = "dtpEndDate";
+            this.dtpEndDate.Size = new System.Drawing.Size(292, 34);
+            this.dtpEndDate.TabIndex = 12;
+            this.dtpEndDate.Value = new System.DateTime(2026, 12, 14, 21, 6, 39, 280);
+            // 
+            // dtpStartDate
+            // 
+            this.dtpStartDate.BackColor = System.Drawing.Color.Transparent;
+            this.dtpStartDate.BorderColor = System.Drawing.Color.DimGray;
+            this.dtpStartDate.BorderRadius = 10;
+            this.dtpStartDate.BorderThickness = 1;
+            this.dtpStartDate.Checked = true;
+            this.dtpStartDate.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(192)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
+            this.dtpStartDate.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.dtpStartDate.Format = System.Windows.Forms.DateTimePickerFormat.Long;
+            this.dtpStartDate.Location = new System.Drawing.Point(85, 39);
+            this.dtpStartDate.MaxDate = new System.DateTime(9998, 12, 31, 0, 0, 0, 0);
+            this.dtpStartDate.MinDate = new System.DateTime(1753, 1, 1, 0, 0, 0, 0);
+            this.dtpStartDate.Name = "dtpStartDate";
+            this.dtpStartDate.Size = new System.Drawing.Size(292, 34);
+            this.dtpStartDate.TabIndex = 11;
+            this.dtpStartDate.Value = new System.DateTime(2026, 12, 14, 21, 6, 39, 280);
+            // 
+            // btnApply
+            // 
+            this.btnApply.BackColor = System.Drawing.Color.Transparent;
+            this.btnApply.BorderRadius = 10;
+            this.btnApply.BorderThickness = 1;
+            this.btnApply.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(115)))), ((int)(((byte)(22)))));
+            this.btnApply.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
+            this.btnApply.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
+            this.btnApply.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
+            this.btnApply.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
+            this.btnApply.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
+            this.btnApply.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnApply.ForeColor = System.Drawing.Color.White;
+            this.btnApply.Location = new System.Drawing.Point(737, 39);
+            this.btnApply.Name = "btnApply";
+            this.btnApply.Size = new System.Drawing.Size(112, 34);
+            this.btnApply.TabIndex = 10;
+            this.btnApply.Text = "Apply";
             // 
             // guna2Panel8
             // 
@@ -131,26 +217,26 @@
             // 
             // dgvBestSelling
             // 
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.White;
-            this.dgvBestSelling.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(88)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.White;
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvBestSelling.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.White;
+            this.dgvBestSelling.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(88)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvBestSelling.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.dgvBestSelling.ColumnHeadersHeight = 4;
             this.dgvBestSelling.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.EnableResizing;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.White;
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
-            this.dgvBestSelling.DefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.White;
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Microsoft Sans Serif", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(71)))), ((int)(((byte)(69)))), ((int)(((byte)(94)))));
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvBestSelling.DefaultCellStyle = dataGridViewCellStyle6;
             this.dgvBestSelling.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(231)))), ((int)(((byte)(229)))), ((int)(((byte)(255)))));
             this.dgvBestSelling.Location = new System.Drawing.Point(23, 51);
             this.dgvBestSelling.Name = "dgvBestSelling";
@@ -211,16 +297,16 @@
             // 
             // chartRevenueByDay
             // 
-            chartArea1.Name = "ChartArea1";
-            this.chartRevenueByDay.ChartAreas.Add(chartArea1);
-            legend1.Name = "Legend1";
-            this.chartRevenueByDay.Legends.Add(legend1);
+            chartArea2.Name = "ChartArea1";
+            this.chartRevenueByDay.ChartAreas.Add(chartArea2);
+            legend2.Name = "Legend1";
+            this.chartRevenueByDay.Legends.Add(legend2);
             this.chartRevenueByDay.Location = new System.Drawing.Point(24, 68);
             this.chartRevenueByDay.Name = "chartRevenueByDay";
-            series1.ChartArea = "ChartArea1";
-            series1.Legend = "Legend1";
-            series1.Name = "Series1";
-            this.chartRevenueByDay.Series.Add(series1);
+            series2.ChartArea = "ChartArea1";
+            series2.Legend = "Legend1";
+            series2.Name = "Series1";
+            this.chartRevenueByDay.Series.Add(series2);
             this.chartRevenueByDay.Size = new System.Drawing.Size(840, 259);
             this.chartRevenueByDay.TabIndex = 2;
             this.chartRevenueByDay.Text = "chart1";
@@ -514,16 +600,15 @@
             // 
             this.btn30Days.BackColor = System.Drawing.Color.Transparent;
             this.btn30Days.BorderRadius = 10;
-            this.btn30Days.Checked = true;
             this.btn30Days.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(115)))), ((int)(((byte)(22)))));
             this.btn30Days.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
             this.btn30Days.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
             this.btn30Days.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
             this.btn30Days.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btn30Days.FillColor = System.Drawing.Color.White;
+            this.btn30Days.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
             this.btn30Days.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btn30Days.ForeColor = System.Drawing.Color.Black;
-            this.btn30Days.Location = new System.Drawing.Point(1150, 28);
+            this.btn30Days.ForeColor = System.Drawing.Color.White;
+            this.btn30Days.Location = new System.Drawing.Point(1160, 39);
             this.btn30Days.Name = "btn30Days";
             this.btn30Days.Size = new System.Drawing.Size(81, 34);
             this.btn30Days.TabIndex = 3;
@@ -540,12 +625,12 @@
             this.btnExportPdf.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
             this.btnExportPdf.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
             this.btnExportPdf.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btnExportPdf.FillColor = System.Drawing.Color.White;
+            this.btnExportPdf.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(128)))), ((int)(((byte)(255)))), ((int)(((byte)(255)))));
             this.btnExportPdf.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnExportPdf.ForeColor = System.Drawing.Color.Teal;
-            this.btnExportPdf.Location = new System.Drawing.Point(1249, 20);
+            this.btnExportPdf.ForeColor = System.Drawing.Color.DarkSlateGray;
+            this.btnExportPdf.Location = new System.Drawing.Point(1269, 39);
             this.btnExportPdf.Name = "btnExportPdf";
-            this.btnExportPdf.Size = new System.Drawing.Size(157, 42);
+            this.btnExportPdf.Size = new System.Drawing.Size(137, 34);
             this.btnExportPdf.TabIndex = 2;
             this.btnExportPdf.Text = "📥Export PDF";
             this.btnExportPdf.Click += new System.EventHandler(this.btnExportPdf_Click);
@@ -554,16 +639,15 @@
             // 
             this.btn14Days.BackColor = System.Drawing.Color.Transparent;
             this.btn14Days.BorderRadius = 10;
-            this.btn14Days.Checked = true;
             this.btn14Days.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(115)))), ((int)(((byte)(22)))));
             this.btn14Days.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
             this.btn14Days.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
             this.btn14Days.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
             this.btn14Days.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btn14Days.FillColor = System.Drawing.Color.White;
+            this.btn14Days.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
             this.btn14Days.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btn14Days.ForeColor = System.Drawing.Color.Black;
-            this.btn14Days.Location = new System.Drawing.Point(1063, 28);
+            this.btn14Days.ForeColor = System.Drawing.Color.White;
+            this.btn14Days.Location = new System.Drawing.Point(1060, 39);
             this.btn14Days.Name = "btn14Days";
             this.btn14Days.Size = new System.Drawing.Size(81, 34);
             this.btn14Days.TabIndex = 1;
@@ -574,16 +658,15 @@
             // 
             this.btn7Days.BackColor = System.Drawing.Color.Transparent;
             this.btn7Days.BorderRadius = 10;
-            this.btn7Days.Checked = true;
             this.btn7Days.CheckedState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(249)))), ((int)(((byte)(115)))), ((int)(((byte)(22)))));
             this.btn7Days.DisabledState.BorderColor = System.Drawing.Color.DarkGray;
             this.btn7Days.DisabledState.CustomBorderColor = System.Drawing.Color.DarkGray;
             this.btn7Days.DisabledState.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(169)))), ((int)(((byte)(169)))), ((int)(((byte)(169)))));
             this.btn7Days.DisabledState.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(141)))), ((int)(((byte)(141)))), ((int)(((byte)(141)))));
-            this.btn7Days.FillColor = System.Drawing.Color.White;
+            this.btn7Days.FillColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(128)))), ((int)(((byte)(0)))));
             this.btn7Days.Font = new System.Drawing.Font("Segoe UI", 7F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btn7Days.ForeColor = System.Drawing.Color.Black;
-            this.btn7Days.Location = new System.Drawing.Point(984, 28);
+            this.btn7Days.ForeColor = System.Drawing.Color.White;
+            this.btn7Days.Location = new System.Drawing.Point(960, 39);
             this.btn7Days.Name = "btn7Days";
             this.btn7Days.Size = new System.Drawing.Size(73, 34);
             this.btn7Days.TabIndex = 0;
@@ -598,6 +681,7 @@
             this.Name = "salesReport";
             this.Size = new System.Drawing.Size(1440, 1148);
             this.panel1.ResumeLayout(false);
+            this.panel1.PerformLayout();
             this.guna2Panel8.ResumeLayout(false);
             this.guna2Panel8.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.dgvBestSelling)).EndInit();
@@ -627,7 +711,6 @@
         private System.Windows.Forms.Panel panel1;
         private Guna.UI2.WinForms.Guna2Button btn7Days;
         private Guna.UI2.WinForms.Guna2Button btn30Days;
-        private Guna.UI2.WinForms.Guna2Button btnExportPdf;
         private Guna.UI2.WinForms.Guna2Button btn14Days;
         private Guna.UI2.WinForms.Guna2Panel pnlGrossSales;
         private System.Windows.Forms.Label label3;
@@ -663,5 +746,11 @@
         private Guna.UI2.WinForms.Guna2Panel guna2Panel8;
         private System.Windows.Forms.Label label11;
         private Guna.UI2.WinForms.Guna2DataGridView dgvBestSelling;
+        private System.Windows.Forms.Label label17;
+        private System.Windows.Forms.Label label14;
+        private Guna.UI2.WinForms.Guna2DateTimePicker dtpEndDate;
+        private Guna.UI2.WinForms.Guna2DateTimePicker dtpStartDate;
+        private Guna.UI2.WinForms.Guna2Button btnApply;
+        private Guna.UI2.WinForms.Guna2Button btnExportPdf;
     }
 }
