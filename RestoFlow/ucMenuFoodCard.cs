@@ -19,6 +19,7 @@ namespace RestoFlow
         private bool _isSelected = false;
         private Label _customCheckBadge;
         private int _lastWidth = -1;
+        private Size _lastRegionSize = Size.Empty;
 
         private static readonly Dictionary<string, Image> _menuThumbCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
         private static readonly object _cacheLock = new object();
@@ -29,14 +30,8 @@ namespace RestoFlow
             this.DoubleBuffered = true;
             this.BackColor = Color.White;
 
-            if (lblCategory != null)
-            {
-                lblCategory.UseMnemonic = false;
-            }
-            if (lblFoodName != null)
-            {
-                lblFoodName.UseMnemonic = false;
-            }
+            if (lblCategory != null) lblCategory.UseMnemonic = false;
+            if (lblFoodName != null) lblFoodName.UseMnemonic = false;
 
             HideDesignerCheckBoxes(this);
 
@@ -78,7 +73,6 @@ namespace RestoFlow
             };
         }
 
-        // Thread-safe thumbnail preloader (called inside Task.Run so UI thread never freezes)
         public static Image PreloadMenuThumbnail(string imagePath)
         {
             if (string.IsNullOrWhiteSpace(imagePath)) return null;
@@ -86,9 +80,7 @@ namespace RestoFlow
             lock (_cacheLock)
             {
                 if (_menuThumbCache.TryGetValue(imagePath, out Image cached))
-                {
                     return cached;
-                }
             }
 
             if (!File.Exists(imagePath)) return null;
@@ -101,8 +93,14 @@ namespace RestoFlow
                     Bitmap thumb = new Bitmap(240, 140);
                     using (Graphics g = Graphics.FromImage(thumb))
                     {
+                        g.SmoothingMode = SmoothingMode.AntiAlias;
                         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                        g.DrawImage(rawImg, 0, 0, 240, 140);
+                        g.Clear(Color.White);
+                        using (GraphicsPath gp = CreateRoundRectPath(new Rectangle(0, 0, 240, 140), 12))
+                        {
+                            g.SetClip(gp);
+                            g.DrawImage(rawImg, 0, 0, 240, 140);
+                        }
                     }
                     lock (_cacheLock)
                     {
@@ -121,18 +119,37 @@ namespace RestoFlow
             }
         }
 
+        private static GraphicsPath CreateRoundRectPath(Rectangle rect, int radius)
+        {
+            GraphicsPath path = new GraphicsPath();
+            int d = radius * 2;
+            path.AddArc(rect.X, rect.Y, d, d, 180, 90);
+            path.AddArc(rect.Right - d, rect.Y, d, d, 270, 90);
+            path.AddArc(rect.Right - d, rect.Bottom - d, d, d, 0, 90);
+            path.AddArc(rect.X, rect.Bottom - d, d, d, 90, 90);
+            path.CloseAllFigures();
+            return path;
+        }
+
+        private void ApplyRoundedCornersOnce(int radius)
+        {
+            if (this.Width <= radius * 2 || this.Height <= radius * 2) return;
+            if (_lastRegionSize == this.Size && this.Region != null) return;
+
+            _lastRegionSize = this.Size;
+            using (GraphicsPath path = CreateRoundRectPath(new Rectangle(0, 0, this.Width, this.Height), radius))
+            {
+                this.Region?.Dispose();
+                this.Region = new Region(path);
+            }
+        }
+
         private void HideDesignerCheckBoxes(Control parent)
         {
             foreach (Control c in parent.Controls)
             {
-                if (c is Guna2CheckBox || c is CheckBox)
-                {
-                    c.Visible = false;
-                }
-                if (c.HasChildren)
-                {
-                    HideDesignerCheckBoxes(c);
-                }
+                if (c is Guna2CheckBox || c is CheckBox) c.Visible = false;
+                if (c.HasChildren) HideDesignerCheckBoxes(c);
             }
         }
 
@@ -149,8 +166,7 @@ namespace RestoFlow
 
             foreach (Control child in parent.Controls)
             {
-                if (child == btnEdit || child == btnDelete)
-                    continue;
+                if (child == btnEdit || child == btnDelete) continue;
 
                 child.MouseDown += (s, e) =>
                 {
@@ -158,10 +174,7 @@ namespace RestoFlow
                         OnSelectionToggled?.Invoke(this, EventArgs.Empty);
                 };
 
-                if (child.HasChildren)
-                {
-                    WireCardSelectionClicks(child);
-                }
+                if (child.HasChildren) WireCardSelectionClicks(child);
             }
         }
 
@@ -218,7 +231,6 @@ namespace RestoFlow
         private void CustomCheckBadge_Paint(object sender, PaintEventArgs e)
         {
             if (!(sender is Label lbl)) return;
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             using (Pen borderPen = new Pen(_isSelected ? Color.FromArgb(234, 88, 12) : Color.FromArgb(170, 165, 160), 2f))
             {
                 e.Graphics.DrawRectangle(borderPen, 1, 1, lbl.Width - 3, lbl.Height - 3);
@@ -243,7 +255,6 @@ namespace RestoFlow
             }
 
             SyncCheckBoxVisuals();
-
             this.Cursor = _multiSelectMode ? Cursors.Hand : Cursors.Default;
             this.Invalidate(true);
         }
@@ -251,6 +262,7 @@ namespace RestoFlow
         private void LayoutCardElements()
         {
             int contentWidth = Math.Max(120, this.Width - 28);
+            this.BackColor = _isSelected ? Color.FromArgb(255, 237, 213) : Color.White;
 
             if (lblCategory != null)
             {
@@ -267,7 +279,6 @@ namespace RestoFlow
                 picFood.Left = 14;
                 picFood.Width = contentWidth;
                 picFood.SizeMode = PictureBoxSizeMode.StretchImage;
-                ApplyRoundedCorners(picFood, 12);
             }
 
             if (lblFoodName != null)
@@ -292,23 +303,8 @@ namespace RestoFlow
                 btnDelete.Width = btnW;
             }
 
-            ApplyRoundedCorners(this, 16);
+            ApplyRoundedCornersOnce(16);
             SyncCheckBoxVisuals();
-        }
-
-        private void ApplyRoundedCorners(Control ctrl, int radius)
-        {
-            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            using (GraphicsPath path = new GraphicsPath())
-            {
-                path.AddArc(0, 0, radius, radius, 180, 90);
-                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-                path.CloseAllFigures();
-                ctrl.Region?.Dispose();
-                ctrl.Region = new Region(path);
-            }
         }
 
         public void BindMenuItem(int id, string name, string category, decimal price, int stock, string imagePath, bool isAdmin)

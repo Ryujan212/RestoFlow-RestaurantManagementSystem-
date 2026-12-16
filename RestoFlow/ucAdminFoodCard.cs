@@ -19,17 +19,19 @@ namespace RestoFlow
 
         private bool _isArranging = false;
         private int _lastArrangedWidth = -1;
+        private Size _lastRegionSize = Size.Empty;
 
-        // Shared static fonts & downscaled 240x196 thumbnail cache (0ms load, zero lag on scroll)
         private static readonly Font _nameFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         private static readonly Font _priceFont = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         private static readonly Font _stockFont = new Font("Segoe UI", 8.5F, FontStyle.Bold);
         private static readonly Dictionary<string, Image> _posThumbCache = new Dictionary<string, Image>(StringComparer.OrdinalIgnoreCase);
+        private static readonly object _posCacheLock = new object();
 
         public ucAdminFoodCard()
         {
             InitializeComponent();
             this.DoubleBuffered = true;
+            this.BackColor = Color.White;
             this.MinimumSize = Size.Empty;
             this.MaximumSize = Size.Empty;
 
@@ -60,12 +62,14 @@ namespace RestoFlow
             };
         }
 
-        private static Image GetCachedPosThumbnail(string imagePath)
+        public static Image PreloadPosThumbnail(string imagePath)
         {
             if (string.IsNullOrWhiteSpace(imagePath)) return null;
-            if (_posThumbCache.TryGetValue(imagePath, out Image cached))
+
+            lock (_posCacheLock)
             {
-                return cached;
+                if (_posThumbCache.TryGetValue(imagePath, out Image cached))
+                    return cached;
             }
 
             if (!File.Exists(imagePath)) return null;
@@ -81,8 +85,15 @@ namespace RestoFlow
                         g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                         g.DrawImage(rawImg, 0, 0, 240, 196);
                     }
-                    _posThumbCache[imagePath] = thumb;
-                    return thumb;
+                    lock (_posCacheLock)
+                    {
+                        if (!_posThumbCache.ContainsKey(imagePath))
+                            _posThumbCache[imagePath] = thumb;
+                        else
+                            thumb.Dispose();
+
+                        return _posThumbCache[imagePath];
+                    }
                 }
             }
             catch
@@ -93,11 +104,33 @@ namespace RestoFlow
 
         public static void ClearThumbnailCache()
         {
-            foreach (var img in _posThumbCache.Values)
+            lock (_posCacheLock)
             {
-                try { img?.Dispose(); } catch { }
+                foreach (var img in _posThumbCache.Values)
+                {
+                    try { img?.Dispose(); } catch { }
+                }
+                _posThumbCache.Clear();
             }
-            _posThumbCache.Clear();
+        }
+
+        private void ApplyRoundedCornersOnce(int radius)
+        {
+            if (this.Width <= radius * 2 || this.Height <= radius * 2) return;
+            if (_lastRegionSize == this.Size && this.Region != null) return;
+
+            _lastRegionSize = this.Size;
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                int d = radius * 2;
+                path.AddArc(0, 0, d, d, 180, 90);
+                path.AddArc(this.Width - d, 0, d, d, 270, 90);
+                path.AddArc(this.Width - d, this.Height - d, d, d, 0, 90);
+                path.AddArc(0, this.Height - d, d, d, 90, 90);
+                path.CloseAllFigures();
+                this.Region?.Dispose();
+                this.Region = new Region(path);
+            }
         }
 
         private void ArrangeLayoutIfNeeded(bool force)
@@ -146,7 +179,7 @@ namespace RestoFlow
                 lblFoodStock.Size = new Size(Math.Max(85, (w / 2) - pad), 24);
                 lblFoodStock.Location = new Point(w - pad - lblFoodStock.Width, bottomRowTop);
 
-                ApplyRoundedCorners(this, 16);
+                ApplyRoundedCornersOnce(16);
             }
             finally
             {
@@ -154,26 +187,11 @@ namespace RestoFlow
             }
         }
 
-        private void ApplyRoundedCorners(Control ctrl, int radius)
-        {
-            if (ctrl == null || ctrl.Width <= radius * 2 || ctrl.Height <= radius * 2) return;
-            using (GraphicsPath path = new GraphicsPath())
-            {
-                path.AddArc(0, 0, radius, radius, 180, 90);
-                path.AddArc(ctrl.Width - radius, 0, radius, radius, 270, 90);
-                path.AddArc(ctrl.Width - radius, ctrl.Height - radius, radius, radius, 0, 90);
-                path.AddArc(0, ctrl.Height - radius, radius, radius, 90, 90);
-                path.CloseAllFigures();
-                ctrl.Region?.Dispose();
-                ctrl.Region = new Region(path);
-            }
-        }
-
         private void TriggerClick(object sender, EventArgs e)
         {
             if (Stock <= 0)
             {
-                MessageBox.Show($"{ItemName} is currently sold out!", "Out of Stock", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ModalBackdropHelper.ShowToast($"{ItemName} is currently sold out!", isWarning: true);
                 return;
             }
             OnFoodClicked?.Invoke(this, EventArgs.Empty);
@@ -192,7 +210,7 @@ namespace RestoFlow
             UpdateLiveStock(stock);
             ArrangeLayoutIfNeeded(force: true);
 
-            Image thumb = GetCachedPosThumbnail(imagePath);
+            Image thumb = PreloadPosThumbnail(imagePath);
             if (thumb != null)
             {
                 pcbFoodImage.Image = thumb;
@@ -201,6 +219,7 @@ namespace RestoFlow
 
         public void UpdateLiveStock(int remaining)
         {
+            if (Stock == remaining && lblFoodStock.Text != "") return;
             Stock = remaining;
             if (remaining <= 0)
             {

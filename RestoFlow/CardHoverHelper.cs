@@ -83,6 +83,7 @@ namespace RestoFlow
             pnl.BorderColor = Color.FromArgb(232, 228, 224);
             pnl.FillColor = Color.White;
 
+            int baseTop = pnl.Top;
             bool isLifted = false;
 
             pnl.Paint += (s, e) =>
@@ -106,11 +107,14 @@ namespace RestoFlow
 
                 if (lift)
                 {
+                    pnl.Top = baseTop - 3;
                     pnl.BorderColor = topTintColor;
                     pnl.BorderThickness = 2;
+                    pnl.BringToFront();
                 }
                 else
                 {
+                    pnl.Top = baseTop;
                     pnl.BorderColor = Color.FromArgb(232, 228, 224);
                     pnl.BorderThickness = 1;
                 }

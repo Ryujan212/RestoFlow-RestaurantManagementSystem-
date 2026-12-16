@@ -40,7 +40,7 @@ namespace RestoFlow
                 }
                 else
                 {
-                    MessageBox.Show($"Only {MaxStock} left in stock.", "Stock Limit", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ModalBackdropHelper.ShowToast($"Max available stock is {MaxStock}.", isWarning: true);
                 }
             };
 
@@ -125,7 +125,7 @@ namespace RestoFlow
             {
                 if (finalCommit)
                 {
-                    Quantity = 1;
+                    Quantity = Math.Min(1, MaxStock);
                     RefreshLabels();
                     OnCartUpdated?.Invoke(this, EventArgs.Empty);
                 }
@@ -138,7 +138,7 @@ namespace RestoFlow
                 {
                     if (finalCommit)
                     {
-                        Quantity = 1;
+                        Quantity = Math.Min(1, MaxStock);
                         RefreshLabels();
                         OnCartUpdated?.Invoke(this, EventArgs.Empty);
                     }
@@ -152,7 +152,7 @@ namespace RestoFlow
                     _txtQty.Text = typedQty.ToString();
                     _txtQty.SelectionStart = _txtQty.Text.Length;
                     _updatingQtyText = false;
-                    ModalBackdropHelper.ShowToast($"Max available stock is {MaxStock}.", isWarning: true);
+                    ModalBackdropHelper.ShowToast($"Only {MaxStock} left in stock for {ItemName}.", isWarning: true);
                 }
 
                 if (Quantity != typedQty)
@@ -243,8 +243,8 @@ namespace RestoFlow
             MenuItemId = id;
             ItemName = name;
             UnitPrice = unitPrice;
-            Quantity = qty;
-            MaxStock = maxStock;
+            MaxStock = Math.Max(0, maxStock);
+            Quantity = Math.Min(Math.Max(1, qty), Math.Max(1, MaxStock));
 
             lblCartItemName.Text = name;
             lblCartUnitPrice.Text = $"₱{unitPrice:N2} each";
@@ -258,6 +258,10 @@ namespace RestoFlow
             {
                 Quantity++;
                 RefreshLabels();
+            }
+            else
+            {
+                ModalBackdropHelper.ShowToast($"Only {MaxStock} left in stock for {ItemName}.", isWarning: true);
             }
         }
 

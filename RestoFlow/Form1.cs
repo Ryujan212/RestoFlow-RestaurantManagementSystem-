@@ -351,6 +351,96 @@ namespace RestoFlow
                 SpeakModuleVoice("Login successful. Welcome back, Store Owner.", cancelPrevious: true);
                 SpeakModuleVoice(lblHeaderTitle.Text + ". " + lblHeaderDesc.Text, cancelPrevious: false);
             }
+
+            PrewarmAllViewsAsync();
+        }
+
+        private async void PrewarmAllViewsAsync()
+        {
+            try
+            {
+                await Task.Delay(1400);
+                if (_isClosing || this.IsDisposed) return;
+
+                PrewarmSingleView("Menu", () => new Menu());
+                await Task.Delay(180);
+                if (_isClosing || this.IsDisposed) return;
+
+                PrewarmSingleView("POS", () => new PointofSale());
+                await Task.Delay(180);
+                if (_isClosing || this.IsDisposed) return;
+
+                PrewarmSingleView("TransactionHistory", () => new ucTransaction());
+                await Task.Delay(180);
+                if (_isClosing || this.IsDisposed) return;
+
+                PrewarmSingleView("Reports", () => new salesReport());
+                await Task.Delay(180);
+                if (_isClosing || this.IsDisposed) return;
+
+                PrewarmSingleView("Settings", () =>
+                {
+                    Settings settingsView = new Settings();
+                    settingsView.SetLoggedInUser(_currentUserName, "Store Owner");
+                    return settingsView;
+                });
+            }
+            catch { }
+        }
+
+        private void PrewarmSingleView(string key, ViewFactory factory)
+        {
+            if (_isClosing || this.IsDisposed || _viewCache.ContainsKey(key)) return;
+            try
+            {
+                Control view = factory();
+                view.SuspendLayout();
+                if (view is Form frm)
+                {
+                    frm.TopLevel = false;
+                    frm.FormBorderStyle = FormBorderStyle.None;
+                }
+                int maxRight = 0;
+                int maxBottom = 0;
+                foreach (Control child in view.Controls)
+                {
+                    if (child.Visible)
+                    {
+                        if (child.Right > maxRight) maxRight = child.Right;
+                        if (child.Bottom > maxBottom) maxBottom = child.Bottom;
+                    }
+                }
+                int targetWidth = contentPanel.ClientSize.Width;
+                int targetHeight = contentPanel.ClientSize.Height;
+                if (maxRight > 100 && targetWidth > 100)
+                {
+                    float ratioX = (float)targetWidth / (maxRight + 24);
+                    if (Math.Abs(ratioX - 1.0f) > 0.01f)
+                    {
+                        view.Scale(new SizeF(ratioX, 1.0f));
+                    }
+                }
+                view.Dock = DockStyle.None;
+                view.Location = new Point(0, 0);
+                view.Width = targetWidth;
+                view.Height = Math.Max(targetHeight, maxBottom + 24);
+                foreach (Control c in view.Controls)
+                {
+                    if (c is FlowLayoutPanel flp && flp.Top > 120)
+                    {
+                        flp.Width = view.ClientSize.Width - flp.Left - 24;
+                        flp.Height = Math.Max(flp.Height, view.ClientSize.Height - flp.Top - 16);
+                    }
+                }
+                MakeEverythingRounded(view);
+                AttachSmoothWheelRecursive(view);
+                view.Visible = false;
+                view.ResumeLayout(false);
+
+                _viewCache[key] = view;
+                contentPanel.Controls.Add(view);
+            }
+            catch { }
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

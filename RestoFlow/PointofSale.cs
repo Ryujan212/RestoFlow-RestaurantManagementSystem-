@@ -30,6 +30,8 @@ namespace RestoFlow
         private int _posGridTargetY = 0;
         private readonly Font _cartRowFont = new Font("Segoe UI", 8.5F, FontStyle.Regular);
 
+        private readonly Dictionary<int, ucAdminFoodCard> _posCardLookup = new Dictionary<int, ucAdminFoodCard>();
+
         private string _restaurantName = "RESTOFLOW STORE";
         private string _restaurantAddress = "";
         private string _restaurantContact = "";
@@ -409,7 +411,7 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
             ApplyNonVatAndAccountabilityLayout();
             LoadRestaurantSettingsAsync();
             LoadNextOrderNumberAsync();
-            LoadCategories();
+            LoadCategoriesAsync();
             LoadMenuGridAsync();
             SelectOrderType("Dine-in");
             SwitchPaymentMethod("Cash");
@@ -647,41 +649,52 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
             }
         }
 
-        private void LoadCategories()
+        private async void LoadCategoriesAsync()
         {
+            if (this.IsDisposed) return;
             ConfigurePosCategoryBar();
-            _posCatTrack.SuspendLayout();
-            while (_posCatTrack.Controls.Count > 0)
-            {
-                Control oldPill = _posCatTrack.Controls[0];
-                _posCatTrack.Controls.RemoveAt(0);
-                oldPill.Dispose();
-            }
-            _posCatTrack.Controls.Add(CreateCategoryPill(0, "All"));
+
             try
             {
-                using (SqlConnection conn = AppSession.Instance.CreateConnection())
+                var cats = await Task.Run(() =>
                 {
-                    conn.Open();
-                    EnsureRestaurantMenuOrder(conn);
-
-                    string query = "SELECT id, name FROM menu_categories ORDER BY ISNULL(sort_order, 50) ASC, id ASC";
-                    using (SqlCommand cmd = new SqlCommand(query, conn))
-                    using (SqlDataReader r = cmd.ExecuteReader())
+                    var list = new List<(int id, string name)>();
+                    using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
-                        while (r.Read())
+                        conn.Open();
+                        EnsureRestaurantMenuOrder(conn);
+
+                        string query = "SELECT id, name FROM menu_categories ORDER BY ISNULL(sort_order, 50) ASC, id ASC";
+                        using (SqlCommand cmd = new SqlCommand(query, conn))
+                        using (SqlDataReader r = cmd.ExecuteReader())
                         {
-                            _posCatTrack.Controls.Add(CreateCategoryPill(Convert.ToInt32(r["id"]), r["name"].ToString()));
+                            while (r.Read())
+                            {
+                                list.Add((Convert.ToInt32(r["id"]), r["name"].ToString()));
+                            }
                         }
                     }
+                    return list;
+                });
+
+                if (this.IsDisposed) return;
+
+                _posCatTrack.SuspendLayout();
+                while (_posCatTrack.Controls.Count > 0)
+                {
+                    Control oldPill = _posCatTrack.Controls[0];
+                    _posCatTrack.Controls.RemoveAt(0);
+                    oldPill.Dispose();
                 }
-            }
-            catch { }
-            finally
-            {
+                _posCatTrack.Controls.Add(CreateCategoryPill(0, "All"));
+                foreach (var c in cats)
+                {
+                    _posCatTrack.Controls.Add(CreateCategoryPill(c.id, c.name));
+                }
                 _posCatTrack.ResumeLayout(true);
                 UpdatePosCategoryScrollRange();
             }
+            catch { }
         }
 
         private Guna2Button CreateCategoryPill(int catId, string name)
@@ -749,13 +762,17 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                             {
                                 while (r.Read())
                                 {
+                                    string imgUrl = r["image_url"] != DBNull.Value ? r["image_url"].ToString() : "";
+                                    // Pre-decode thumbnail in background thread so UI thread is 0ms instant!
+                                    ucAdminFoodCard.PreloadPosThumbnail(imgUrl);
+
                                     list.Add(new PosFoodDto
                                     {
                                         Id = Convert.ToInt32(r["id"]),
                                         Name = r["name"].ToString(),
                                         Price = Convert.ToDecimal(r["price"]),
                                         Stock = Convert.ToInt32(r["stock"]),
-                                        ImageUrl = r["image_url"] != DBNull.Value ? r["image_url"].ToString() : ""
+                                        ImageUrl = imgUrl
                                     });
                                 }
                             }
@@ -777,6 +794,7 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                     flpPosMenuGrid.Controls.RemoveAt(0);
                     oldCard.Dispose();
                 }
+                _posCardLookup.Clear();
 
                 flpPosMenuGrid.AutoScrollPosition = new Point(0, 0);
                 flpPosMenuGrid.Padding = new Padding(8, 8, 8, 32);
@@ -796,6 +814,7 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                     card.OnFoodClicked += (s, e) => AddItemToCart(card);
                     AttachPosGridWheelRecursive(card);
                     newCards[i] = card;
+                    _posCardLookup[dto.Id] = card;
                 }
 
                 flpPosMenuGrid.Controls.AddRange(newCards);
@@ -819,35 +838,49 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
 
         private void AddItemToCart(ucAdminFoodCard food)
         {
+            int maxAvailable = food.OriginalStock;
+            if (maxAvailable <= 0)
+            {
+                ModalBackdropHelper.ShowToast(food.ItemName + " is out of stock.", isWarning: true);
+                return;
+            }
+
             foreach (Control ctrl in flpPosCartItem.Controls)
             {
                 if (ctrl is ucPosCartItem existing && existing.MenuItemId == food.MenuItemId)
                 {
+                    if (existing.Quantity >= maxAvailable)
+                    {
+                        ModalBackdropHelper.ShowToast($"Only {maxAvailable} left in stock for {food.ItemName}.", isWarning: true);
+                        return;
+                    }
                     existing.IncrementQty();
-                    RecalculateTotals();
+                    RecalculateTotals(food.MenuItemId);
                     return;
                 }
             }
+
             int sbSpace = flpPosCartItem.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 2;
             ucPosCartItem cartRow = new ucPosCartItem
             {
                 Width = Math.Max(160, flpPosCartItem.ClientSize.Width - sbSpace - 8),
                 Margin = new Padding(2, 2, 2, 5)
             };
-            cartRow.SetCartItem(food.MenuItemId, food.ItemName, food.Price, 1, food.Stock);
-            cartRow.OnCartUpdated += (s, e) => RecalculateTotals();
+            int capturedId = food.MenuItemId;
+            cartRow.SetCartItem(capturedId, food.ItemName, food.Price, 1, maxAvailable);
+            cartRow.OnCartUpdated += (s, e) => RecalculateTotals(capturedId);
             cartRow.OnItemRemoved += (s, e) =>
             {
                 if (!ConfirmVoidCartItem(cartRow.ItemName, cartRow.Quantity)) return;
                 flpPosCartItem.Controls.Remove(cartRow);
                 cartRow.Dispose();
                 FitCartItemsWidth();
-                RecalculateTotals();
+                RecalculateTotals(capturedId);
                 ShowPosToast(cartRow.ItemName + " was voided from the order.");
             };
             flpPosCartItem.Controls.Add(cartRow);
             FitCartItemsWidth();
-            RecalculateTotals();
+            RecalculateTotals(capturedId);
         }
 
         private void UpdateDiscountButtonUI()
@@ -893,16 +926,19 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
             }
         }
 
-        private void RecalculateTotals()
+        private void RecalculateTotals(int changedMenuItemId = 0)
         {
             _subtotal = 0m;
             int itemCount = 0;
+            var cartQuantities = new Dictionary<int, int>();
+
             foreach (Control ctrl in flpPosCartItem.Controls)
             {
                 if (ctrl is ucPosCartItem row)
                 {
                     _subtotal += row.LineSubtotal;
                     itemCount++;
+                    cartQuantities[row.MenuItemId] = row.Quantity;
                 }
             }
             if (label2 != null)
@@ -930,25 +966,20 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
 
             ValidateCashPayment();
 
-            flpPosMenuGrid.SuspendLayout();
-            foreach (Control cardCtrl in flpPosMenuGrid.Controls)
+            // O(1) instant update when a single item changes, otherwise update visible cards
+            if (changedMenuItemId > 0 && _posCardLookup.TryGetValue(changedMenuItemId, out ucAdminFoodCard targetCard))
             {
-                if (cardCtrl is ucAdminFoodCard foodCard)
+                int inCart = cartQuantities.TryGetValue(changedMenuItemId, out int q) ? q : 0;
+                targetCard.UpdateLiveStock(Math.Max(0, targetCard.OriginalStock - inCart));
+            }
+            else
+            {
+                foreach (var kv in _posCardLookup)
                 {
-                    int inCartQty = 0;
-                    foreach (Control cartCtrl in flpPosCartItem.Controls)
-                    {
-                        if (cartCtrl is ucPosCartItem ci && ci.MenuItemId == foodCard.MenuItemId)
-                        {
-                            inCartQty = ci.Quantity;
-                            break;
-                        }
-                    }
-                    int remaining = Math.Max(0, foodCard.OriginalStock - inCartQty);
-                    foodCard.UpdateLiveStock(remaining);
+                    int inCart = cartQuantities.TryGetValue(kv.Key, out int q) ? q : 0;
+                    kv.Value.UpdateLiveStock(Math.Max(0, kv.Value.OriginalStock - inCart));
                 }
             }
-            flpPosMenuGrid.ResumeLayout(false);
         }
 
         private void OpenDiscountModal()
@@ -1100,6 +1131,8 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
 
         private void btnCheckout_Click(object sender, EventArgs e)
         {
+            this.Focus();
+
             if (decimal.TryParse(numAmountReceived.Text, out decimal finalTyped))
             {
                 numAmountReceived.Value = Math.Min(numAmountReceived.Maximum, Math.Max(0, finalTyped));
@@ -1147,6 +1180,29 @@ IF COL_LENGTH('dbo.orders', 'processed_by') IS NULL
                     {
                         try
                         {
+                            foreach (Control ctrl in flpPosCartItem.Controls)
+                            {
+                                if (ctrl is ucPosCartItem checkItem)
+                                {
+                                    using (SqlCommand cmdChk = new SqlCommand("SELECT ISNULL(stock, 0) FROM menu_items WHERE id = @mid", conn, trans))
+                                    {
+                                        cmdChk.Parameters.AddWithValue("@mid", checkItem.MenuItemId);
+                                        int dbStock = Convert.ToInt32(cmdChk.ExecuteScalar() ?? 0);
+                                        if (checkItem.Quantity > dbStock)
+                                        {
+                                            trans.Rollback();
+                                            MessageBox.Show(
+                                                $"Cannot complete checkout: '{checkItem.ItemName}' only has {dbStock} left in stock (requested: {checkItem.Quantity}).",
+                                                "Insufficient Stock",
+                                                MessageBoxButtons.OK,
+                                                MessageBoxIcon.Warning);
+                                            LoadMenuGridAsync();
+                                            return;
+                                        }
+                                    }
+                                }
+                            }
+
                             string appliedDiscountType = _discountAmount > 0 ? _discountLabel : "None";
                             string orderSql = @"
 INSERT INTO orders (table_id, cashier_id, waiter_id, customer_name, order_type, subtotal, discount_type, discount_amount, vat_amount, total_amount, processed_by, status, created_at)
