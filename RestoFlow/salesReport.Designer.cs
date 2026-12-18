@@ -442,7 +442,7 @@
             this.label10.Name = "label10";
             this.label10.Size = new System.Drawing.Size(75, 19);
             this.label10.TabIndex = 2;
-            this.label10.Text = "Before VAT";
+            this.label10.Text = "Before discounts";
             // 
             // lblNetSales
             // 

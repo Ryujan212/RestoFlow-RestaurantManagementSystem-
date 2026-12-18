@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using Guna.UI2.WinForms;
 
@@ -40,9 +41,28 @@ namespace RestoFlow
             this.DoubleBuffered = true;
 
             int listH = Math.Min(270, Math.Max(118, _options.Count * 60));
-            this.ClientSize = new Size(460, 235 + listH);
+            this.ClientSize = new Size(500, 245 + listH);
+
+            ApplyFormRoundedCorners(18);
+            this.SizeChanged += (s, e) => ApplyFormRoundedCorners(18);
 
             BuildUI(listH);
+        }
+
+        private void ApplyFormRoundedCorners(int radius)
+        {
+            if (this.Width <= radius * 2 || this.Height <= radius * 2) return;
+            using (GraphicsPath path = new GraphicsPath())
+            {
+                int d = radius * 2;
+                path.AddArc(0, 0, d, d, 180, 90);
+                path.AddArc(this.Width - d, 0, d, d, 270, 90);
+                path.AddArc(this.Width - d, this.Height - d, d, d, 0, 90);
+                path.AddArc(0, this.Height - d, d, d, 90, 90);
+                path.CloseAllFigures();
+                this.Region?.Dispose();
+                this.Region = new Region(path);
+            }
         }
 
         private void BuildUI(int listH)
@@ -63,8 +83,9 @@ namespace RestoFlow
                 Font = new Font("Segoe UI", 13F, FontStyle.Bold),
                 ForeColor = Color.Black,
                 BackColor = Color.Transparent,
-                Location = new Point(22, 18),
-                Size = new Size(380, 28),
+                Location = new Point(24, 16),
+                Size = new Size(415, 36),
+                TextAlign = ContentAlignment.MiddleLeft,
                 AutoEllipsis = true,
                 UseMnemonic = false
             };
@@ -75,7 +96,7 @@ namespace RestoFlow
                 Font = new Font("Segoe UI", 9F, FontStyle.Regular),
                 ForeColor = Color.FromArgb(45, 65, 45),
                 BackColor = Color.Transparent,
-                Location = new Point(22, 46),
+                Location = new Point(24, 52),
                 AutoSize = true
             };
 
@@ -85,8 +106,9 @@ namespace RestoFlow
                 Font = new Font("Segoe UI", 11F, FontStyle.Bold),
                 ForeColor = Color.Black,
                 BackColor = Color.Transparent,
-                Location = new Point(422, 18),
-                AutoSize = true,
+                Location = new Point(460, 18),
+                Size = new Size(24, 24),
+                TextAlign = ContentAlignment.MiddleCenter,
                 Cursor = Cursors.Hand
             };
             lblClose.Click += (s, e) => { this.DialogResult = DialogResult.Cancel; this.Close(); };
@@ -97,14 +119,14 @@ namespace RestoFlow
 
             Panel pnlList = new Panel
             {
-                Location = new Point(22, 76),
-                Size = new Size(416, listH),
+                Location = new Point(24, 84),
+                Size = new Size(452, listH),
                 AutoScroll = (_options.Count * 60 > listH),
                 BackColor = Color.Transparent
             };
             pnlOuter.Controls.Add(pnlList);
 
-            int cardW = pnlList.AutoScroll ? 396 : 416;
+            int cardW = pnlList.AutoScroll ? 432 : 452;
             int y = 0;
             PosSizeOption firstAvailable = null;
 
@@ -133,8 +155,8 @@ namespace RestoFlow
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                     ForeColor = soldOut ? Color.Gray : Color.Black,
                     BackColor = Color.Transparent,
-                    Location = new Point(14, 0),
-                    Size = new Size(cardW - 185, 52),
+                    Location = new Point(16, 0),
+                    Size = new Size(cardW - 235, 52),
                     TextAlign = ContentAlignment.MiddleLeft,
                     AutoEllipsis = true,
                     UseMnemonic = false
@@ -147,8 +169,8 @@ namespace RestoFlow
                     Font = new Font("Segoe UI", 9F, FontStyle.Bold),
                     ForeColor = soldOut ? Color.Firebrick : Color.FromArgb(22, 101, 52),
                     BackColor = Color.Transparent,
-                    Location = new Point(cardW - 172, 0),
-                    Size = new Size(158, 52),
+                    Location = new Point(cardW - 216, 0),
+                    Size = new Size(202, 52),
                     TextAlign = ContentAlignment.MiddleRight,
                     UseMnemonic = false
                 };
@@ -166,7 +188,7 @@ namespace RestoFlow
                 y += 60;
             }
 
-            int footerTop = 76 + listH + 14;
+            int footerTop = 84 + listH + 14;
 
             Label lblQtyTitle = new Label
             {
@@ -174,14 +196,14 @@ namespace RestoFlow
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = Color.Black,
                 BackColor = Color.Transparent,
-                Location = new Point(22, footerTop + 9),
+                Location = new Point(24, footerTop + 9),
                 AutoSize = true
             };
 
             Guna2Button btnMinus = new Guna2Button
             {
                 Text = "−",
-                Location = new Point(108, footerTop),
+                Location = new Point(116, footerTop),
                 Size = new Size(36, 36),
                 BorderRadius = 10,
                 FillColor = Color.White,
@@ -194,7 +216,7 @@ namespace RestoFlow
 
             Panel pnlQtyBox = new Panel
             {
-                Location = new Point(150, footerTop + 2),
+                Location = new Point(158, footerTop + 2),
                 Size = new Size(52, 32),
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle
@@ -217,7 +239,7 @@ namespace RestoFlow
             Guna2Button btnPlus = new Guna2Button
             {
                 Text = "+",
-                Location = new Point(208, footerTop),
+                Location = new Point(216, footerTop),
                 Size = new Size(36, 36),
                 BorderRadius = 10,
                 FillColor = Color.White,
@@ -231,8 +253,8 @@ namespace RestoFlow
             _lblTotal = new Label
             {
                 Text = "₱0.00",
-                Location = new Point(256, footerTop),
-                Size = new Size(182, 36),
+                Location = new Point(270, footerTop),
+                Size = new Size(206, 36),
                 Font = new Font("Segoe UI", 12F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(22, 101, 52),
                 BackColor = Color.Transparent,
@@ -261,7 +283,6 @@ namespace RestoFlow
                 CommitTypedQuantity(finalCommit: false);
             };
             _txtQty.Leave += (s, e) => CommitTypedQuantity(finalCommit: true);
-
             btnMinus.Click += (s, e) =>
             {
                 if (SelectedQuantity > 1)
@@ -270,7 +291,6 @@ namespace RestoFlow
                     RefreshSummary();
                 }
             };
-
             btnPlus.Click += (s, e) =>
             {
                 if (SelectedOption != null && SelectedQuantity < SelectedOption.Stock)
@@ -292,8 +312,8 @@ namespace RestoFlow
             Guna2Button btnCancel = new Guna2Button
             {
                 Text = "Cancel",
-                Location = new Point(22, btnTop),
-                Size = new Size(150, 42),
+                Location = new Point(24, btnTop),
+                Size = new Size(160, 42),
                 BorderRadius = 10,
                 FillColor = Color.White,
                 ForeColor = Color.Black,
@@ -306,8 +326,8 @@ namespace RestoFlow
             _btnAdd = new Guna2Button
             {
                 Text = "Add to Order",
-                Location = new Point(184, btnTop),
-                Size = new Size(254, 42),
+                Location = new Point(196, btnTop),
+                Size = new Size(280, 42),
                 BorderRadius = 10,
                 FillColor = Color.FromArgb(249, 115, 22),
                 ForeColor = Color.White,
