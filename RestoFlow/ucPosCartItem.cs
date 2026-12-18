@@ -147,12 +147,24 @@ namespace RestoFlow
 
                 if (typedQty > MaxStock)
                 {
-                    typedQty = Math.Max(1, MaxStock);
-                    _updatingQtyText = true;
-                    _txtQty.Text = typedQty.ToString();
-                    _txtQty.SelectionStart = _txtQty.Text.Length;
-                    _updatingQtyText = false;
+                    int clamped = Math.Max(1, MaxStock);
+                    Quantity = clamped;
+                    lblCartSubtota.Text = $"₱{LineSubtotal:N2}";
+                    OnCartUpdated?.Invoke(this, EventArgs.Empty);
                     ModalBackdropHelper.ShowToast($"Only {MaxStock} left in stock for {ItemName}.", isWarning: true);
+
+                    if (_txtQty.IsHandleCreated)
+                    {
+                        _txtQty.BeginInvoke((Action)(() =>
+                        {
+                            if (_txtQty.IsDisposed) return;
+                            _updatingQtyText = true;
+                            _txtQty.Text = clamped.ToString();
+                            _txtQty.SelectionStart = _txtQty.Text.Length;
+                            _updatingQtyText = false;
+                        }));
+                    }
+                    return;
                 }
 
                 if (Quantity != typedQty)
@@ -246,8 +258,21 @@ namespace RestoFlow
             MaxStock = Math.Max(0, maxStock);
             Quantity = Math.Min(Math.Max(1, qty), Math.Max(1, MaxStock));
 
-            lblCartItemName.Text = name;
-            lblCartUnitPrice.Text = $"₱{unitPrice:N2} each";
+            string displayTitle = name;
+            string sizeTag = "";
+            int openParen = name.LastIndexOf('(');
+            int closeParen = name.LastIndexOf(')');
+            if (openParen > 0 && closeParen > openParen)
+            {
+                displayTitle = name.Substring(0, openParen).Trim();
+                sizeTag = name.Substring(openParen + 1, closeParen - openParen - 1).Trim();
+            }
+
+            lblCartItemName.Text = displayTitle;
+            lblCartUnitPrice.Text = string.IsNullOrEmpty(sizeTag)
+                ? $"₱{unitPrice:N2} each"
+                : $"₱{unitPrice:N2}  •  {sizeTag}";
+
             RefreshLabels();
             AdjustInnerLayout();
         }
@@ -271,7 +296,6 @@ namespace RestoFlow
             if (lblCartQty != null) lblCartQty.Text = Quantity.ToString();
             if (_txtQty != null) _txtQty.Text = Quantity.ToString();
             _updatingQtyText = false;
-
             lblCartSubtota.Text = $"₱{LineSubtotal:N2}";
         }
     }

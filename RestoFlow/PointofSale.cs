@@ -1,8 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Collections;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -30,7 +31,8 @@ namespace RestoFlow
         private int _posGridTargetY = 0;
         private readonly Font _cartRowFont = new Font("Segoe UI", 8.5F, FontStyle.Regular);
 
-        private readonly Dictionary<int, ucAdminFoodCard> _posCardLookup = new Dictionary<int, ucAdminFoodCard>();
+        private readonly Hashtable _posCardLookup = new Hashtable();
+        private readonly Hashtable _cardVariants = new Hashtable();
 
         private string _restaurantName = "RESTOFLOW STORE";
         private string _restaurantAddress = "";
@@ -44,6 +46,19 @@ namespace RestoFlow
             public decimal Price { get; set; }
             public int Stock { get; set; }
             public string ImageUrl { get; set; }
+        }
+
+        private class CategoryDto
+        {
+            public int Id { get; set; }
+            public string Name { get; set; }
+        }
+
+        private class FoodGroupHolder
+        {
+            public string BaseName { get; set; }
+            public string ImageUrl { get; set; }
+            public ArrayList Variants { get; set; } = new ArrayList();
         }
 
         public PointofSale()
@@ -250,12 +265,10 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
                 }
             }
         }
-
         private void ShowPosToast(string message)
         {
             ToastNotification.Show(this, message);
         }
-
         private void ConfigurePosCategoryBar()
         {
             flpPosCategories.WrapContents = false;
@@ -616,9 +629,9 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
             ConfigurePosCategoryBar();
             try
             {
-                var cats = await Task.Run(() =>
+                CategoryDto[] cats = await Task.Run(() =>
                 {
-                    var list = new List<(int id, string name)>();
+                    ArrayList list = new ArrayList();
                     using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
@@ -629,11 +642,15 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
                         {
                             while (r.Read())
                             {
-                                list.Add((Convert.ToInt32(r["id"]), r["name"].ToString()));
+                                list.Add(new CategoryDto
+                                {
+                                    Id = Convert.ToInt32(r["id"]),
+                                    Name = r["name"].ToString()
+                                });
                             }
                         }
                     }
-                    return list;
+                    return (CategoryDto[])list.ToArray(typeof(CategoryDto));
                 });
                 if (this.IsDisposed) return;
                 _posCatTrack.SuspendLayout();
@@ -644,9 +661,9 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
                     oldPill.Dispose();
                 }
                 _posCatTrack.Controls.Add(CreateCategoryPill(0, "All"));
-                foreach (var c in cats)
+                foreach (CategoryDto c in cats)
                 {
-                    _posCatTrack.Controls.Add(CreateCategoryPill(c.id, c.name));
+                    _posCatTrack.Controls.Add(CreateCategoryPill(c.Id, c.Name));
                 }
                 _posCatTrack.ResumeLayout(true);
                 UpdatePosCategoryScrollRange();
@@ -685,20 +702,31 @@ UPDATE dbo.menu_categories SET sort_order = 99 WHERE (name LIKE '%Beverage%' OR 
             };
             return btn;
         }
+        private static (string baseName, string sizeLabel) ParseFoodVariant(string fullName)
+        {
+            string raw = (fullName ?? "").Trim();
+            int openParen = raw.LastIndexOf('(');
+            int closeParen = raw.LastIndexOf(')');
+            if (openParen > 0 && closeParen > openParen)
+            {
+                string basePart = raw.Substring(0, openParen).Trim();
+                string inside = raw.Substring(openParen + 1, closeParen - openParen - 1).Trim();
+                return (basePart, inside);
+            }
+            return (raw, "Regular");
+        }
         private async void LoadMenuGridAsync()
         {
             if (_isLoadingGrid || this.IsDisposed) return;
             _isLoadingGrid = true;
-
             int catId = _selectedCategoryId;
             string search = txtSearchItems.Text.Trim();
             int cardW = GetFourColumnPosCardWidth();
-
             try
             {
-                var foods = await Task.Run(() =>
+                PosFoodDto[] foods = await Task.Run(() =>
                 {
-                    var list = new List<PosFoodDto>();
+                    ArrayList list = new ArrayList();
                     using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
@@ -719,7 +747,6 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                                 {
                                     string imgUrl = r["image_url"] != DBNull.Value ? r["image_url"].ToString() : "";
                                     ucAdminFoodCard.PreloadPosThumbnail(imgUrl);
-
                                     list.Add(new PosFoodDto
                                     {
                                         Id = Convert.ToInt32(r["id"]),
@@ -732,16 +759,12 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                             }
                         }
                     }
-                    return list;
+                    return (PosFoodDto[])list.ToArray(typeof(PosFoodDto));
                 });
-
                 if (this.IsDisposed) return;
-
                 _posGridScrollTimer?.Stop();
                 _posGridTargetY = 0;
-
                 flpPosMenuGrid.SuspendLayout();
-
                 while (flpPosMenuGrid.Controls.Count > 0)
                 {
                     Control oldCard = flpPosMenuGrid.Controls[0];
@@ -749,28 +772,67 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                     oldCard.Dispose();
                 }
                 _posCardLookup.Clear();
-
+                _cardVariants.Clear();
                 flpPosMenuGrid.AutoScrollPosition = new Point(0, 0);
                 flpPosMenuGrid.Padding = new Padding(8, 8, 8, 32);
                 flpPosMenuGrid.AutoScroll = true;
-
-                var newCards = new Control[foods.Count];
-                for (int i = 0; i < foods.Count; i++)
+                ArrayList grouped = new ArrayList();
+                Hashtable groupLookup = new Hashtable(StringComparer.OrdinalIgnoreCase);
+                foreach (PosFoodDto dto in foods)
                 {
-                    var dto = foods[i];
+                    var parsed = ParseFoodVariant(dto.Name);
+                    PosSizeOption opt = new PosSizeOption
+                    {
+                        MenuItemId = dto.Id,
+                        FullName = dto.Name,
+                        SizeLabel = parsed.sizeLabel,
+                        Price = dto.Price,
+                        Stock = dto.Stock
+                    };
+                    if (groupLookup.ContainsKey(parsed.baseName))
+                    {
+                        FoodGroupHolder existingGrp = (FoodGroupHolder)groupLookup[parsed.baseName];
+                        existingGrp.Variants.Add(opt);
+                    }
+                    else
+                    {
+                        FoodGroupHolder newGrp = new FoodGroupHolder
+                        {
+                            BaseName = parsed.baseName,
+                            ImageUrl = dto.ImageUrl
+                        };
+                        newGrp.Variants.Add(opt);
+                        groupLookup[parsed.baseName] = newGrp;
+                        grouped.Add(newGrp);
+                    }
+                }
+                Control[] newCards = new Control[grouped.Count];
+                for (int i = 0; i < grouped.Count; i++)
+                {
+                    FoodGroupHolder grp = (FoodGroupHolder)grouped[i];
+                    PosSizeOption[] sortedVariants = ((PosSizeOption[])grp.Variants.ToArray(typeof(PosSizeOption)))
+                    .OrderBy(v => v.Price)
+                    .ToArray();
+                    PosSizeOption primary = sortedVariants[0];
+                    int totalStock = sortedVariants.Sum(v => v.Stock);
+                    string cardTitle = sortedVariants.Length > 1 ? grp.BaseName : primary.FullName;
                     ucAdminFoodCard card = new ucAdminFoodCard
                     {
                         Width = cardW,
                         Height = 315,
                         Margin = new Padding(6)
                     };
-                    card.BindPosFood(dto.Id, dto.Name, dto.Price, dto.Stock, dto.ImageUrl);
-                    card.OnFoodClicked += (s, e) => AddItemToCart(card);
+                    card.BindPosFood(primary.MenuItemId, cardTitle, primary.Price, totalStock, grp.ImageUrl);
+                    string capturedBaseName = grp.BaseName;
+                    card.OnFoodClicked += (s, e) => OnPosFoodCardClicked(card, capturedBaseName);
                     AttachPosGridWheelRecursive(card);
                     newCards[i] = card;
-                    _posCardLookup[dto.Id] = card;
+                    _cardVariants[card] = sortedVariants;
+                    foreach (PosSizeOption v in sortedVariants)
+                    {
+                        _posCardLookup[v.MenuItemId] = card;
+                    }
                 }
-
                 flpPosMenuGrid.Controls.AddRange(newCards);
                 flpPosMenuGrid.ResumeLayout(true);
                 RecalculateTotals();
@@ -781,57 +843,108 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
                 _isLoadingGrid = false;
             }
         }
-
-        private bool ConfirmVoidCartItem(string itemName, int qty)
+        private void OnPosFoodCardClicked(ucAdminFoodCard card, string baseName)
         {
-            using (frmVoidItemModal modal = new frmVoidItemModal(itemName, qty))
+            if (!_cardVariants.ContainsKey(card))
             {
-                return modal.ShowDialog(this) == DialogResult.OK;
+                AddVariantToCart(card.MenuItemId, card.ItemName, card.Price, card.OriginalStock, 1);
+                return;
+            }
+            PosSizeOption[] variants = (PosSizeOption[])_cardVariants[card];
+            if (variants == null || variants.Length == 0)
+            {
+                AddVariantToCart(card.MenuItemId, card.ItemName, card.Price, card.OriginalStock, 1);
+                return;
+            }
+            if (variants.Length == 1)
+            {
+                PosSizeOption single = variants[0];
+                AddVariantToCart(single.MenuItemId, single.FullName, single.Price, single.Stock, 1);
+                return;
+            }
+            Hashtable cartQuantities = new Hashtable();
+            foreach (Control ctrl in flpPosCartItem.Controls)
+            {
+                if (ctrl is ucPosCartItem ci)
+                    cartQuantities[ci.MenuItemId] = ci.Quantity;
+            }
+            ArrayList liveOptions = new ArrayList();
+            foreach (PosSizeOption v in variants)
+            {
+                int inCart = cartQuantities.ContainsKey(v.MenuItemId) ? (int)cartQuantities[v.MenuItemId] : 0;
+                liveOptions.Add(new PosSizeOption
+                {
+                    MenuItemId = v.MenuItemId,
+                    FullName = v.FullName,
+                    SizeLabel = v.SizeLabel,
+                    Price = v.Price,
+                    Stock = Math.Max(0, v.Stock - inCart)
+                });
+            }
+            using (frmSelectSizeModal modal = new frmSelectSizeModal(baseName, liveOptions))
+            {
+                if (modal.ShowDialog(this) == DialogResult.OK && modal.SelectedOption != null)
+                {
+                    PosSizeOption chosen = modal.SelectedOption;
+                    PosSizeOption originalVariant = variants.FirstOrDefault(x => x.MenuItemId == chosen.MenuItemId);
+                    int maxActualStock = originalVariant != null ? originalVariant.Stock : chosen.Stock;
+                    AddVariantToCart(chosen.MenuItemId, chosen.FullName, chosen.Price, maxActualStock, modal.SelectedQuantity);
+                }
             }
         }
-        private void AddItemToCart(ucAdminFoodCard food)
+        private void AddVariantToCart(int menuItemId, string fullName, decimal price, int maxAvailable, int addQty)
         {
-            int maxAvailable = food.OriginalStock;
             if (maxAvailable <= 0)
             {
-                ModalBackdropHelper.ShowToast(food.ItemName + " is out of stock.", isWarning: true);
+                ModalBackdropHelper.ShowToast(fullName + " is out of stock.", isWarning: true);
                 return;
             }
             foreach (Control ctrl in flpPosCartItem.Controls)
             {
-                if (ctrl is ucPosCartItem existing && existing.MenuItemId == food.MenuItemId)
+                if (ctrl is ucPosCartItem existing && existing.MenuItemId == menuItemId)
                 {
                     if (existing.Quantity >= maxAvailable)
                     {
-                        ModalBackdropHelper.ShowToast($"Only {maxAvailable} left in stock for {food.ItemName}.", isWarning: true);
+                        ModalBackdropHelper.ShowToast($"Only {maxAvailable} left in stock for {fullName}.", isWarning: true);
                         return;
                     }
-                    existing.IncrementQty();
-                    RecalculateTotals(food.MenuItemId);
+                    int allowedToAdd = Math.Min(addQty, maxAvailable - existing.Quantity);
+                    for (int k = 0; k < allowedToAdd; k++)
+                    {
+                        existing.IncrementQty();
+                    }
+                    RecalculateTotals(menuItemId);
                     return;
                 }
             }
+            int initialQty = Math.Min(Math.Max(1, addQty), maxAvailable);
             int sbSpace = flpPosCartItem.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 2;
             ucPosCartItem cartRow = new ucPosCartItem
             {
                 Width = Math.Max(160, flpPosCartItem.ClientSize.Width - sbSpace - 8),
                 Margin = new Padding(2, 2, 2, 5)
             };
-            int capturedId = food.MenuItemId;
-            cartRow.SetCartItem(capturedId, food.ItemName, food.Price, 1, maxAvailable);
-            cartRow.OnCartUpdated += (s, e) => RecalculateTotals(capturedId);
+            cartRow.SetCartItem(menuItemId, fullName, price, initialQty, maxAvailable);
+            cartRow.OnCartUpdated += (s, e) => RecalculateTotals(menuItemId);
             cartRow.OnItemRemoved += (s, e) =>
             {
                 if (!ConfirmVoidCartItem(cartRow.ItemName, cartRow.Quantity)) return;
                 flpPosCartItem.Controls.Remove(cartRow);
                 cartRow.Dispose();
                 FitCartItemsWidth();
-                RecalculateTotals(capturedId);
+                RecalculateTotals(menuItemId);
                 ShowPosToast(cartRow.ItemName + " was voided from the order.");
             };
             flpPosCartItem.Controls.Add(cartRow);
             FitCartItemsWidth();
-            RecalculateTotals(capturedId);
+            RecalculateTotals(menuItemId);
+        }
+        private bool ConfirmVoidCartItem(string itemName, int qty)
+        {
+            using (frmVoidItemModal modal = new frmVoidItemModal(itemName, qty))
+            {
+                return modal.ShowDialog(this) == DialogResult.OK;
+            }
         }
         private void UpdateDiscountButtonUI()
         {
@@ -875,7 +988,7 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
         {
             _subtotal = 0m;
             int itemCount = 0;
-            var cartQuantities = new Dictionary<int, int>();
+            Hashtable cartQuantities = new Hashtable();
             foreach (Control ctrl in flpPosCartItem.Controls)
             {
                 if (ctrl is ucPosCartItem row)
@@ -904,17 +1017,30 @@ ORDER BY ISNULL(c.sort_order, 50) ASC, m.id ASC";
             if (lblVat != null) lblVat.Visible = false;
             lblGrandTotal.Text = "₱" + _grandTotal.ToString("N2");
             ValidateCashPayment();
-            if (changedMenuItemId > 0 && _posCardLookup.TryGetValue(changedMenuItemId, out ucAdminFoodCard targetCard))
+            void RefreshCardStock(ucAdminFoodCard card)
             {
-                int inCart = cartQuantities.TryGetValue(changedMenuItemId, out int q) ? q : 0;
-                targetCard.UpdateLiveStock(Math.Max(0, targetCard.OriginalStock - inCart));
+                if (_cardVariants.ContainsKey(card))
+                {
+                    PosSizeOption[] variants = (PosSizeOption[])_cardVariants[card];
+                    int totalRemaining = 0;
+                    foreach (PosSizeOption v in variants)
+                    {
+                        int inCart = cartQuantities.ContainsKey(v.MenuItemId) ? (int)cartQuantities[v.MenuItemId] : 0;
+                        totalRemaining += Math.Max(0, v.Stock - inCart);
+                    }
+                    card.UpdateLiveStock(totalRemaining);
+                }
+            }
+            if (changedMenuItemId > 0 && _posCardLookup.ContainsKey(changedMenuItemId))
+            {
+                ucAdminFoodCard targetCard = (ucAdminFoodCard)_posCardLookup[changedMenuItemId];
+                RefreshCardStock(targetCard);
             }
             else
             {
-                foreach (var kv in _posCardLookup)
+                foreach (ucAdminFoodCard card in _cardVariants.Keys)
                 {
-                    int inCart = cartQuantities.TryGetValue(kv.Key, out int q) ? q : 0;
-                    kv.Value.UpdateLiveStock(Math.Max(0, kv.Value.OriginalStock - inCart));
+                    RefreshCardStock(card);
                 }
             }
         }

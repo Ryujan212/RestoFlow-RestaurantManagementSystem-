@@ -219,7 +219,6 @@ namespace RestoFlow
 
         public void UpdateLiveStock(int remaining)
         {
-            if (Stock == remaining && lblFoodStock.Text != "") return;
             Stock = remaining;
             if (remaining <= 0)
             {
@@ -234,5 +233,6 @@ namespace RestoFlow
                 this.BackColor = Color.White;
             }
         }
+
     }
 }
