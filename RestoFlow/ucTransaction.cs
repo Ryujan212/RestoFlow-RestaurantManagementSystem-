@@ -1,10 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
+using System.Collections;
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
-using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -33,6 +32,24 @@ namespace RestoFlow
         private string _restaurantAddress = "";
         private string _restaurantContact = "";
         private string _receiptFooter = "Thank you for your purchase!";
+
+        private class RawTransactionEntry
+        {
+            public int Id { get; set; }
+            public DateTime CreatedAt { get; set; }
+            public string CustomerName { get; set; }
+            public string OrderType { get; set; }
+            public string PaymentMethod { get; set; }
+            public string ReferenceNumber { get; set; }
+            public decimal TotalAmount { get; set; }
+            public string Status { get; set; }
+        }
+
+        private class ItemsBreakdownInfo
+        {
+            public string Summary { get; set; }
+            public int TotalQty { get; set; }
+        }
 
         private class TransactionExportRow
         {
@@ -265,7 +282,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 }
             };
             _flpPageButtons.Controls.Add(btnNext);
-
             int windowSize = 5;
             int startPage = Math.Max(1, _currentPage - (windowSize / 2));
             int endPage = Math.Min(totalPages, startPage + windowSize - 1);
@@ -273,7 +289,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             {
                 startPage = Math.Max(1, endPage - windowSize + 1);
             }
-
             for (int p = endPage; p >= startPage; p--)
             {
                 int targetPage = p;
@@ -289,7 +304,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 };
                 _flpPageButtons.Controls.Add(btnNum);
             }
-
             Guna2Button btnPrev = CreatePagePill("< Prev", false, _currentPage > 1);
             btnPrev.Width = 74;
             btnPrev.Click += (s, e) =>
@@ -301,10 +315,8 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 }
             };
             _flpPageButtons.Controls.Add(btnPrev);
-
             _flpPageButtons.ResumeLayout(true);
         }
-
         private Guna2Button CreatePagePill(string text, bool isActive, bool isEnabled)
         {
             Guna2Button btn = new Guna2Button
@@ -326,7 +338,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             btn.DisabledState.BorderColor = Color.FromArgb(232, 228, 224);
             return btn;
         }
-
         private void UcTransaction_Load(object sender, EventArgs e)
         {
             LoadRestaurantSettingsAsync();
@@ -338,7 +349,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             }
             LoadTransactionsAsync();
         }
-
         private async void LoadRestaurantSettingsAsync()
         {
             try
@@ -350,7 +360,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     string footer = string.IsNullOrWhiteSpace(AppSession.Instance.ReceiptFooter) ? "Thank you for your purchase!" : AppSession.Instance.ReceiptFooter;
                     string addr = "";
                     string contact = "";
-
                     using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
@@ -366,7 +375,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     }
                     return (name, addr, contact, footer);
                 });
-
                 if (!this.IsDisposed)
                 {
                     _restaurantName = info.name;
@@ -377,12 +385,10 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             }
             catch { }
         }
-
         private void StyleGrid()
         {
             ThemeHelper.EnableDoubleBuffer(dgvTransactions);
             Base44GridStyler.Apply(dgvTransactions);
-
             dgvTransactions.AllowUserToAddRows = false;
             dgvTransactions.AllowUserToDeleteRows = false;
             dgvTransactions.ReadOnly = true;
@@ -390,7 +396,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             dgvTransactions.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTransactions.ScrollBars = ScrollBars.None;
             dgvTransactions.RowTemplate.Height = _rowHeight;
-
             dgvTransactions.Columns.Clear();
             dgvTransactions.Columns.Add("colOrderId", "ORDER #");
             dgvTransactions.Columns.Add("colDateTime", "DATE & TIME");
@@ -401,7 +406,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             dgvTransactions.Columns.Add("colRefNo", "REF / APPROVAL #");
             dgvTransactions.Columns.Add("colTotal", "TOTAL");
             dgvTransactions.Columns.Add("colStatus", "STATUS");
-
             DataGridViewButtonColumn btnViewCol = new DataGridViewButtonColumn
             {
                 Name = "colAction",
@@ -411,7 +415,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 FlatStyle = FlatStyle.Flat
             };
             dgvTransactions.Columns.Add(btnViewCol);
-
             dgvTransactions.Columns["colOrderId"].FillWeight = 68;
             dgvTransactions.Columns["colDateTime"].FillWeight = 128;
             dgvTransactions.Columns["colCustomer"].FillWeight = 95;
@@ -423,27 +426,23 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
             dgvTransactions.Columns["colStatus"].FillWeight = 75;
             dgvTransactions.Columns["colAction"].FillWeight = 66;
         }
-
-        private static Dictionary<int, (string summary, int totalQty)> LoadItemsBreakdownMap(SqlConnection conn, List<int> orderIds)
+        private static Hashtable LoadItemsBreakdownMap(SqlConnection conn, int[] orderIds)
         {
-            var map = new Dictionary<int, (string summary, int totalQty)>();
-            if (orderIds == null || orderIds.Count == 0) return map;
-
+            Hashtable map = new Hashtable();
+            if (orderIds == null || orderIds.Length == 0) return map;
             string idList = string.Join(",", orderIds);
             string sql = @"
-                SELECT 
-                    oi.order_id,
-                    oi.quantity,
-                    oi.unit_price,
-                    ISNULL(NULLIF(oi.name, ''), ISNULL(m.name, 'Item')) AS dish_name
-                FROM dbo.order_items oi
-                LEFT JOIN dbo.menu_items m ON m.id = oi.menu_item_id
-                WHERE oi.order_id IN (" + idList + @")
-                ORDER BY oi.order_id ASC, oi.id ASC";
-
-            var temp = new Dictionary<int, List<string>>();
-            var qtyTemp = new Dictionary<int, int>();
-
+SELECT
+oi.order_id,
+oi.quantity,
+oi.unit_price,
+ISNULL(NULLIF(oi.name, ''), ISNULL(m.name, 'Item')) AS dish_name
+FROM dbo.order_items oi
+LEFT JOIN dbo.menu_items m ON m.id = oi.menu_item_id
+WHERE oi.order_id IN (" + idList + @")
+ORDER BY oi.order_id ASC, oi.id ASC";
+            Hashtable temp = new Hashtable();
+            Hashtable qtyTemp = new Hashtable();
             using (SqlCommand cmd = new SqlCommand(sql, conn))
             using (SqlDataReader r = cmd.ExecuteReader())
             {
@@ -453,55 +452,53 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     int qty = Convert.ToInt32(r["quantity"]);
                     decimal price = Convert.ToDecimal(r["unit_price"]);
                     string name = r["dish_name"].ToString();
-
                     if (!temp.ContainsKey(oid))
                     {
-                        temp[oid] = new List<string>();
+                        temp[oid] = new ArrayList();
                         qtyTemp[oid] = 0;
                     }
-                    temp[oid].Add(qty + "x " + name + " (@" + price.ToString("F2") + ")");
-                    qtyTemp[oid] += qty;
+                ((ArrayList)temp[oid]).Add(qty + "x " + name + " (@" + price.ToString("F2") + ")");
+                    qtyTemp[oid] = (int)qtyTemp[oid] + qty;
                 }
             }
-
-            foreach (var kv in temp)
+            foreach (int key in temp.Keys)
             {
-                map[kv.Key] = (string.Join(" | ", kv.Value), qtyTemp[kv.Key]);
+                ArrayList items = (ArrayList)temp[key];
+                string[] arr = (string[])items.ToArray(typeof(string));
+                map[key] = new ItemsBreakdownInfo
+                {
+                    Summary = string.Join(" | ", arr),
+                    TotalQty = (int)qtyTemp[key]
+                };
             }
             return map;
         }
-
         public async void LoadTransactionsAsync()
         {
             if (_isLoading || this.IsDisposed) return;
             _isLoading = true;
-
             RecalculateExactPageFit();
-
             string search = txtSearchOrder?.Text.Trim() ?? "";
             string selectedStatus = cmbStatusFilter?.SelectedItem?.ToString() ?? "All statuses";
             int page = _currentPage;
             int pageSize = _pageSize;
             int offset = (page - 1) * pageSize;
-
             try
             {
                 var result = await Task.Run(() =>
                 {
-                    var rawEntries = new List<(int id, DateTime dt, string cust, string type, string payMethod, string refNo, decimal total, string status)>();
+                    ArrayList rawEntries = new ArrayList();
+                    ArrayList idList = new ArrayList();
                     int totalCount = 0;
-
                     using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
                         EnsureRefundAuditColumns(conn);
-
                         bool hasProcCol = Convert.ToInt32(new SqlCommand(
-                            "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
+                        "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
                         string procExpr = hasProcCol
-                            ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
-                            : "'Store Owner'";
-
+                        ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
+                        : "'Store Owner'";
                         string statusCondition = "";
                         if (selectedStatus.Equals("Paid", StringComparison.OrdinalIgnoreCase))
                             statusCondition = "AND LOWER(ISNULL(o.status, 'completed')) NOT IN ('refunded', 'cancelled', 'pending')";
@@ -509,99 +506,94 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                             statusCondition = "AND LOWER(ISNULL(o.status, '')) = 'pending'";
                         else if (selectedStatus.Equals("Refunded", StringComparison.OrdinalIgnoreCase))
                             statusCondition = "AND LOWER(ISNULL(o.status, '')) IN ('refunded', 'cancelled')";
-
                         string sql = @"
-                            SELECT 
-                                COUNT(1) OVER() AS TotalRecords,
-                                o.id,
-                                o.created_at,
-                                ISNULL(NULLIF(o.customer_name, ''), 'Walk-in') AS customer_name,
-                                ISNULL(NULLIF(o.order_type, ''), 'Dine-in') AS order_type,
-                                ISNULL(p.payment_method, 'Cash') AS payment_method,
-                                ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number,
-                                o.total_amount,
-                                CASE 
-                                    WHEN LOWER(o.status) IN ('refunded', 'cancelled') THEN 'Refunded'
-                                    WHEN LOWER(o.status) = 'pending' THEN 'Pending'
-                                    ELSE 'Paid'
-                                END AS status
-                            FROM dbo.orders o
-                            LEFT JOIN dbo.payments p ON p.order_id = o.id
-                            WHERE 1 = 1
-                              " + statusCondition + @"
-                              AND (
-                                  @search = '' 
-                                  OR CAST(o.id AS VARCHAR(20)) LIKE '%' + @search + '%'
-                                  OR ISNULL(o.customer_name, '') LIKE '%' + @search + '%'
-                                  OR ISNULL(p.reference_number, '') LIKE '%' + @search + '%'
-                                  OR " + procExpr + @" LIKE '%' + @search + '%'
-                                  OR EXISTS (
-                                      SELECT 1 FROM dbo.order_items oi2
-                                      WHERE oi2.order_id = o.id AND ISNULL(oi2.name, '') LIKE '%' + @search + '%'
-                                  )
-                              )
-                            ORDER BY o.id DESC
-                            OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
-
+SELECT
+COUNT(1) OVER() AS TotalRecords,
+o.id,
+o.created_at,
+ISNULL(NULLIF(o.customer_name, ''), 'Walk-in') AS customer_name,
+ISNULL(NULLIF(o.order_type, ''), 'Dine-in') AS order_type,
+ISNULL(p.payment_method, 'Cash') AS payment_method,
+ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number,
+o.total_amount,
+CASE
+WHEN LOWER(o.status) IN ('refunded', 'cancelled') THEN 'Refunded'
+WHEN LOWER(o.status) = 'pending' THEN 'Pending'
+ELSE 'Paid'
+END AS status
+FROM dbo.orders o
+LEFT JOIN dbo.payments p ON p.order_id = o.id
+WHERE 1 = 1
+" + statusCondition + @"
+AND (
+@search = ''
+OR CAST(o.id AS VARCHAR(20)) LIKE '%' + @search + '%'
+OR ISNULL(o.customer_name, '') LIKE '%' + @search + '%'
+OR ISNULL(p.reference_number, '') LIKE '%' + @search + '%'
+OR " + procExpr + @" LIKE '%' + @search + '%'
+OR EXISTS (
+SELECT 1 FROM dbo.order_items oi2
+WHERE oi2.order_id = o.id AND ISNULL(oi2.name, '') LIKE '%' + @search + '%'
+)
+)
+ORDER BY o.id DESC
+OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;";
                         using (SqlCommand cmd = new SqlCommand(sql, conn))
                         {
                             cmd.Parameters.AddWithValue("@search", search);
                             cmd.Parameters.AddWithValue("@offset", offset);
                             cmd.Parameters.AddWithValue("@pageSize", pageSize);
-
                             using (SqlDataReader r = cmd.ExecuteReader())
                             {
                                 while (r.Read())
                                 {
                                     if (totalCount == 0)
                                         totalCount = Convert.ToInt32(r["TotalRecords"]);
-
-                                    rawEntries.Add((
-                                        Convert.ToInt32(r["id"]),
-                                        Convert.ToDateTime(r["created_at"]),
-                                        r["customer_name"].ToString(),
-                                        r["order_type"].ToString(),
-                                        r["payment_method"].ToString(),
-                                        r["reference_number"].ToString(),
-                                        Convert.ToDecimal(r["total_amount"]),
-                                        r["status"].ToString()
-                                    ));
+                                    int oid = Convert.ToInt32(r["id"]);
+                                    idList.Add(oid);
+                                    rawEntries.Add(new RawTransactionEntry
+                                    {
+                                        Id = oid,
+                                        CreatedAt = Convert.ToDateTime(r["created_at"]),
+                                        CustomerName = r["customer_name"].ToString(),
+                                        OrderType = r["order_type"].ToString(),
+                                        PaymentMethod = r["payment_method"].ToString(),
+                                        ReferenceNumber = r["reference_number"].ToString(),
+                                        TotalAmount = Convert.ToDecimal(r["total_amount"]),
+                                        Status = r["status"].ToString()
+                                    });
                                 }
                             }
                         }
-
-                        var itemsMap = LoadItemsBreakdownMap(conn, rawEntries.Select(x => x.id).ToList());
-
-                        var rows = new List<object[]>();
-                        foreach (var e in rawEntries)
+                        int[] idsArr = (int[])idList.ToArray(typeof(int));
+                        Hashtable itemsMap = LoadItemsBreakdownMap(conn, idsArr);
+                        ArrayList rows = new ArrayList();
+                        foreach (RawTransactionEntry e in rawEntries)
                         {
-                            string itemsText = itemsMap.TryGetValue(e.id, out var info) ? info.summary : "-";
+                            ItemsBreakdownInfo info = itemsMap[e.Id] as ItemsBreakdownInfo;
+                            string itemsText = info != null ? info.Summary : "-";
                             rows.Add(new object[]
                             {
-                                "#" + e.id,
-                                e.dt.ToString("MMM dd, yyyy · hh:mm tt"),
-                                e.cust,
-                                e.type,
-                                itemsText,
-                                e.payMethod,
-                                e.refNo,
-                                "₱" + e.total.ToString("N2"),
-                                e.status,
-                                "View"
+"#" + e.Id,
+e.CreatedAt.ToString("MMM dd, yyyy · hh:mm tt"),
+e.CustomerName,
+e.OrderType,
+itemsText,
+e.PaymentMethod,
+e.ReferenceNumber,
+"₱" + e.TotalAmount.ToString("N2"),
+e.Status,
+"View"
                             });
                         }
-
                         return (rows, totalCount);
                     }
                 });
-
                 if (this.IsDisposed) return;
-
                 _totalRecords = result.totalCount;
-
                 dgvTransactions.SuspendLayout();
                 dgvTransactions.Rows.Clear();
-                foreach (var row in result.rows)
+                foreach (object[] row in result.rows)
                 {
                     int idx = dgvTransactions.Rows.Add(row);
                     dgvTransactions.Rows[idx].Height = _rowHeight;
@@ -614,7 +606,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         dgvTransactions.Rows[idx].Cells["colStatus"].Style.ForeColor = Color.ForestGreen;
                 }
                 dgvTransactions.ResumeLayout();
-
                 RecalculateExactPageFit();
                 RenderPaginationButtons();
             }
@@ -630,7 +621,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 _isLoading = false;
             }
         }
-
         private void DgvTransactions_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
@@ -639,19 +629,16 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 OpenOrderReceiptByRow(e.RowIndex);
             }
         }
-
         private void DgvTransactions_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
             OpenOrderReceiptByRow(e.RowIndex);
         }
-
         private async void OpenOrderReceiptByRow(int rowIndex)
         {
             string rawId = dgvTransactions.Rows[rowIndex].Cells["colOrderId"].Value?.ToString() ?? "";
             rawId = rawId.Replace("#", "").Trim();
             if (!int.TryParse(rawId, out int orderId)) return;
-
             this.Cursor = Cursors.WaitCursor;
             try
             {
@@ -670,51 +657,45 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     string refundNotes = "";
                     DateTime createdAt = DateTime.Now;
                     StringBuilder itemsBuilder = new StringBuilder();
-
                     using (SqlConnection conn = AppSession.Instance.CreateConnection())
                     {
                         conn.Open();
                         EnsureRefundAuditColumns(conn);
-
                         bool hasProcCol = Convert.ToInt32(new SqlCommand(
-                            "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
+                        "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
                         string procExpr = hasProcCol
-                            ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
-                            : "'Store Owner'";
-
+                        ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
+                        : "'Store Owner'";
                         bool hasDiscTypeCol = Convert.ToInt32(new SqlCommand(
-                            "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'discount_type'", conn).ExecuteScalar()) > 0;
+                        "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'discount_type'", conn).ExecuteScalar()) > 0;
                         string discTypeExpr = hasDiscTypeCol
-                            ? "ISNULL(NULLIF(o.discount_type, ''), 'None')"
-                            : "'None'";
-
+                        ? "ISNULL(NULLIF(o.discount_type, ''), 'None')"
+                        : "'None'";
                         string orderSql = @"
-                            SELECT TOP 1
-                                o.order_type,
-                                " + procExpr + @" AS processed_by,
-                                ISNULL(o.customer_name, '') AS customer_name,
-                                ISNULL(o.subtotal, o.total_amount) AS subtotal,
-                                " + discTypeExpr + @" AS discount_type,
-                                ISNULL(o.discount_amount, 0) AS discount_amount,
-                                o.total_amount,
-                                o.status,
-                                ISNULL(o.refund_reason, '') AS refund_reason,
-                                ISNULL(o.refund_notes, '') AS refund_notes,
-                                o.created_at,
-                                ISNULL(p.payment_method, 'Cash') AS payment_method,
-                                ISNULL(p.amount_paid, o.total_amount) AS amount_paid,
-                                ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number
-                            FROM dbo.orders o
-                            LEFT JOIN dbo.payments p ON p.order_id = o.id
-                            WHERE o.id = @oid";
-
+SELECT TOP 1
+o.order_type,
+" + procExpr + @" AS processed_by,
+ISNULL(o.customer_name, '') AS customer_name,
+ISNULL(o.subtotal, o.total_amount) AS subtotal,
+" + discTypeExpr + @" AS discount_type,
+ISNULL(o.discount_amount, 0) AS discount_amount,
+o.total_amount,
+o.status,
+ISNULL(o.refund_reason, '') AS refund_reason,
+ISNULL(o.refund_notes, '') AS refund_notes,
+o.created_at,
+ISNULL(p.payment_method, 'Cash') AS payment_method,
+ISNULL(p.amount_paid, o.total_amount) AS amount_paid,
+ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number
+FROM dbo.orders o
+LEFT JOIN dbo.payments p ON p.order_id = o.id
+WHERE o.id = @oid";
                         using (SqlCommand cmd = new SqlCommand(orderSql, conn))
                         {
                             cmd.Parameters.AddWithValue("@oid", orderId);
                             using (SqlDataReader r = cmd.ExecuteReader())
                             {
                                 if (!r.Read()) return (found: false, typeLabel, processedBy, customer, items: "", sub, discountType, disc, total, method, received, refNo, status, refundReason, refundNotes, createdAt);
-
                                 typeLabel = r["order_type"].ToString();
                                 processedBy = r["processed_by"].ToString();
                                 customer = r["customer_name"].ToString();
@@ -731,16 +712,14 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                                 refNo = r["reference_number"].ToString();
                             }
                         }
-
                         string itemSql = @"
-                            SELECT 
-                                ISNULL(NULLIF(oi.name, ''), ISNULL(m.name, 'Item')) AS item_name,
-                                oi.quantity,
-                                oi.unit_price
-                            FROM dbo.order_items oi
-                            LEFT JOIN dbo.menu_items m ON m.id = oi.menu_item_id
-                            WHERE oi.order_id = @oid";
-
+SELECT
+ISNULL(NULLIF(oi.name, ''), ISNULL(m.name, 'Item')) AS item_name,
+oi.quantity,
+oi.unit_price
+FROM dbo.order_items oi
+LEFT JOIN dbo.menu_items m ON m.id = oi.menu_item_id
+WHERE oi.order_id = @oid";
                         using (SqlCommand cmdItems = new SqlCommand(itemSql, conn))
                         {
                             cmdItems.Parameters.AddWithValue("@oid", orderId);
@@ -757,10 +736,8 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                             }
                         }
                     }
-
                     return (found: true, typeLabel, processedBy, customer, items: itemsBuilder.ToString(), sub, discountType, disc, total, method, received, refNo, status, refundReason, refundNotes, createdAt);
                 });
-
                 this.Cursor = Cursors.Default;
                 if (!this.IsDisposed && data.found)
                 {
@@ -773,19 +750,16 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 MessageBox.Show("Error opening receipt: " + ex.Message, "Receipt Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private async void RefundOrder(int orderId)
         {
             string selectedReason = "";
             string explanationText = "";
-
             using (frmRefundModal modal = new frmRefundModal(orderId))
             {
                 if (modal.ShowDialog(this) != DialogResult.OK) return;
                 selectedReason = modal.SelectedRefundReason;
                 explanationText = modal.RefundExplanation;
             }
-
             this.Cursor = Cursors.WaitCursor;
             try
             {
@@ -800,23 +774,22 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                             try
                             {
                                 string restoreSql = @"
-                                    UPDATE m
-                                    SET m.stock = ISNULL(m.stock, 0) + oi.quantity
-                                    FROM dbo.menu_items m
-                                    JOIN dbo.order_items oi ON oi.menu_item_id = m.id
-                                    WHERE oi.order_id = @oid";
+UPDATE m
+SET m.stock = ISNULL(m.stock, 0) + oi.quantity
+FROM dbo.menu_items m
+JOIN dbo.order_items oi ON oi.menu_item_id = m.id
+WHERE oi.order_id = @oid";
                                 using (SqlCommand cmdRestore = new SqlCommand(restoreSql, conn, trans))
                                 {
                                     cmdRestore.Parameters.AddWithValue("@oid", orderId);
                                     cmdRestore.ExecuteNonQuery();
                                 }
-
                                 string refundSql = @"
-                                    UPDATE dbo.orders
-                                    SET status = 'refunded',
-                                        refund_reason = @reason,
-                                        refund_notes = @notes
-                                    WHERE id = @oid";
+UPDATE dbo.orders
+SET status = 'refunded',
+refund_reason = @reason,
+refund_notes = @notes
+WHERE id = @oid";
                                 using (SqlCommand cmdRefund = new SqlCommand(refundSql, conn, trans))
                                 {
                                     cmdRefund.Parameters.AddWithValue("@oid", orderId);
@@ -824,7 +797,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                                     cmdRefund.Parameters.AddWithValue("@notes", explanationText);
                                     cmdRefund.ExecuteNonQuery();
                                 }
-
                                 trans.Commit();
                             }
                             catch
@@ -835,7 +807,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         }
                     }
                 });
-
                 this.Cursor = Cursors.Default;
                 ToastNotification.Show(this, "Order #" + orderId + " refunded & stock restored.");
                 LoadTransactionsAsync();
@@ -846,12 +817,11 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 MessageBox.Show("Error processing refund: " + ex.Message, "Refund Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
         private void ShowReceiptModal(
-            int orderId, string typeLabel, string processedBy, string customer,
-            string formattedItems, decimal sub, string discountType, decimal disc, decimal total,
-            string method, decimal received, string refNo, string status,
-            string refundReason, string refundNotes, DateTime createdAt)
+        int orderId, string typeLabel, string processedBy, string customer,
+        string formattedItems, decimal sub, string discountType, decimal disc, decimal total,
+        string method, decimal received, string refNo, string status,
+        string refundReason, string refundNotes, DateTime createdAt)
         {
             using (Form rcp = new Form())
             {
@@ -860,7 +830,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 rcp.StartPosition = FormStartPosition.CenterParent;
                 rcp.ClientSize = new Size(640, 680);
                 rcp.BackColor = Color.FromArgb(192, 255, 192);
-
                 Guna2Panel pnlOuter = new Guna2Panel
                 {
                     Dock = DockStyle.Fill,
@@ -871,7 +840,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     Padding = new Padding(24)
                 };
                 rcp.Controls.Add(pnlOuter);
-
                 Label lblHead = new Label
                 {
                     Text = "Order Receipt — #" + orderId,
@@ -894,7 +862,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 lblCloseX.Click += (s, e) => rcp.Close();
                 pnlOuter.Controls.Add(lblHead);
                 pnlOuter.Controls.Add(lblCloseX);
-
                 Guna2Panel pnlReceiptBox = new Guna2Panel
                 {
                     Location = new Point(24, 58),
@@ -905,7 +872,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     FillColor = Color.White
                 };
                 pnlOuter.Controls.Add(pnlReceiptBox);
-
                 int rtbWidth = 480;
                 RichTextBox rtb = new RichTextBox
                 {
@@ -923,7 +889,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 };
                 rtb.GotFocus += (s, e) => { try { HideCaret(rtb.Handle); } catch { } };
                 rtb.MouseDown += (s, e) => { try { HideCaret(rtb.Handle); } catch { } };
-
                 int lineW = 48;
                 string FormatLine(string left, string right)
                 {
@@ -941,10 +906,8 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     int pad = (lineW - text.Length) / 2;
                     return new string(' ', pad) + text;
                 }
-
                 bool isRefunded = status.Equals("Refunded", StringComparison.OrdinalIgnoreCase) ||
-                                  status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase);
-
+                status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase);
                 decimal change = method.Equals("Cash", StringComparison.OrdinalIgnoreCase) ? Math.Max(0, received - total) : 0m;
                 StringBuilder sb = new StringBuilder();
                 sb.AppendLine(CenterText(_restaurantName));
@@ -966,7 +929,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 if (!string.IsNullOrWhiteSpace(customer))
                     sb.AppendLine(FormatLine("Customer", customer));
                 sb.AppendLine(new string('-', lineW));
-
                 char[] lineSplitChars = new char[] { '\r', '\n' };
                 foreach (string rawLine in formattedItems.Split(lineSplitChars, StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -982,7 +944,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         sb.AppendLine(rawLine);
                     }
                 }
-
                 sb.AppendLine(new string('-', lineW));
                 sb.AppendLine(FormatLine("Subtotal", "₱" + sub.ToString("N2")));
                 if (disc > 0)
@@ -997,7 +958,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     sb.AppendLine(FormatLine("Amount Paid", "₱" + received.ToString("N2")));
                     sb.AppendLine(FormatLine("Change", "₱" + change.ToString("N2")));
                 }
-
                 if (isRefunded && (!string.IsNullOrWhiteSpace(refundReason) || !string.IsNullOrWhiteSpace(refundNotes)))
                 {
                     sb.AppendLine(new string('-', lineW));
@@ -1006,15 +966,12 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     if (!string.IsNullOrWhiteSpace(refundNotes))
                         sb.AppendLine("Explanation: " + refundNotes);
                 }
-
                 sb.AppendLine(new string('-', lineW));
                 sb.AppendLine(CenterText("Accountable: " + processedBy));
                 sb.AppendLine(CenterText(_receiptFooter));
                 rtb.Text = sb.ToString();
                 pnlReceiptBox.Controls.Add(rtb);
-
                 bool canRefund = !isRefunded;
-
                 Guna2Button btnClose = new Guna2Button
                 {
                     Text = "Close",
@@ -1028,7 +985,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     BorderColor = Color.FromArgb(140, 180, 140),
                     Cursor = Cursors.Hand
                 };
-
                 Guna2Button btnRefund = new Guna2Button
                 {
                     Text = canRefund ? "Refund Transaction" : "Refunded",
@@ -1043,7 +999,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     Enabled = canRefund,
                     Cursor = canRefund ? Cursors.Hand : Cursors.No
                 };
-
                 Guna2Button btnPrint = new Guna2Button
                 {
                     Text = "Print receipt",
@@ -1055,7 +1010,6 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                     Cursor = Cursors.Hand
                 };
-
                 btnClose.Click += (s, e) => rcp.Close();
                 btnRefund.Click += (s, e) =>
                 {
@@ -1068,13 +1022,13 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     pd.DocumentName = "RestoFlow_Order" + orderId;
                     int lineCount = rtb.Lines.Length;
                     int paperHeight = Math.Max(520, (lineCount * 19) + 60);
-                    pd.DefaultPageSettings.PaperSize = new System.Drawing.Printing.PaperSize("Thermal80mm", 345, paperHeight);
-                    pd.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(12, 12, 16, 16);
+                    pd.DefaultPageSettings.PaperSize = new System.Drawing.Printing.PaperSize("Thermal80mm", 440, paperHeight);
+                    pd.DefaultPageSettings.Margins = new System.Drawing.Printing.Margins(14, 14, 16, 16);
                     pd.PrintPage += (ps, pe) =>
                     {
                         using (Font printFont = new Font("Consolas", 9.5F, FontStyle.Regular))
                         {
-                            pe.Graphics.DrawString(rtb.Text, printFont, Brushes.Black, new PointF(12, 16));
+                            pe.Graphics.DrawString(rtb.Text, printFont, Brushes.Black, new PointF(14, 16));
                         }
                     };
                     using (PrintPreviewDialog preview = new PrintPreviewDialog())
@@ -1082,42 +1036,37 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         preview.Document = pd;
                         preview.Text = "Order #" + orderId + " - Print Preview";
                         preview.StartPosition = FormStartPosition.CenterParent;
-                        preview.Size = new Size(460, 720);
+                        preview.Size = new Size(540, 720);
                         preview.PrintPreviewControl.Zoom = 1.0;
                         preview.ShowDialog(rcp);
                     }
                 };
-
                 pnlOuter.Controls.Add(btnClose);
                 pnlOuter.Controls.Add(btnRefund);
                 pnlOuter.Controls.Add(btnPrint);
                 rcp.ShowDialog(this);
             }
         }
-
-        private List<TransactionExportRow> FetchDetailedFilteredTransactions()
+        private TransactionExportRow[] FetchDetailedFilteredTransactions()
         {
-            var rows = new List<TransactionExportRow>();
+            ArrayList rows = new ArrayList();
+            ArrayList idList = new ArrayList();
             string search = txtSearchOrder?.Text.Trim() ?? "";
             string selectedStatus = cmbStatusFilter?.SelectedItem?.ToString() ?? "All statuses";
-
             using (SqlConnection conn = AppSession.Instance.CreateConnection())
             {
                 conn.Open();
                 EnsureRefundAuditColumns(conn);
-
                 bool hasProcCol = Convert.ToInt32(new SqlCommand(
-                    "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
+                "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'processed_by'", conn).ExecuteScalar()) > 0;
                 string procExpr = hasProcCol
-                    ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
-                    : "'Store Owner'";
-
+                ? "ISNULL(NULLIF(o.processed_by, ''), 'Store Owner')"
+                : "'Store Owner'";
                 bool hasDiscTypeCol = Convert.ToInt32(new SqlCommand(
-                    "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'discount_type'", conn).ExecuteScalar()) > 0;
+                "SELECT COUNT(1) FROM sys.columns WHERE object_id = OBJECT_ID('dbo.orders') AND name = 'discount_type'", conn).ExecuteScalar()) > 0;
                 string discTypeExpr = hasDiscTypeCol
-                    ? "ISNULL(NULLIF(o.discount_type, ''), 'None')"
-                    : "'None'";
-
+                ? "ISNULL(NULLIF(o.discount_type, ''), 'None')"
+                : "'None'";
                 string statusCondition = "";
                 if (selectedStatus.Equals("Paid", StringComparison.OrdinalIgnoreCase))
                     statusCondition = "AND LOWER(ISNULL(o.status, 'completed')) NOT IN ('refunded', 'cancelled', 'pending')";
@@ -1125,44 +1074,42 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     statusCondition = "AND LOWER(ISNULL(o.status, '')) = 'pending'";
                 else if (selectedStatus.Equals("Refunded", StringComparison.OrdinalIgnoreCase))
                     statusCondition = "AND LOWER(ISNULL(o.status, '')) IN ('refunded', 'cancelled')";
-
                 string sql = @"
-                    SELECT 
-                        o.id,
-                        o.created_at,
-                        ISNULL(NULLIF(o.customer_name, ''), 'Walk-in') AS customer_name,
-                        ISNULL(NULLIF(o.order_type, ''), 'Dine-in') AS order_type,
-                        " + procExpr + @" AS processed_by,
-                        ISNULL(p.payment_method, 'Cash') AS payment_method,
-                        ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number,
-                        ISNULL(o.subtotal, o.total_amount) AS subtotal,
-                        " + discTypeExpr + @" AS discount_type,
-                        ISNULL(o.discount_amount, 0) AS discount_amount,
-                        o.total_amount,
-                        ISNULL(o.refund_reason, '') AS refund_reason,
-                        ISNULL(o.refund_notes, '') AS refund_notes,
-                        CASE 
-                            WHEN LOWER(o.status) IN ('refunded', 'cancelled') THEN 'Refunded'
-                            WHEN LOWER(o.status) = 'pending' THEN 'Pending'
-                            ELSE 'Paid'
-                        END AS status
-                    FROM dbo.orders o
-                    LEFT JOIN dbo.payments p ON p.order_id = o.id
-                    WHERE 1 = 1
-                      " + statusCondition + @"
-                      AND (
-                          @search = '' 
-                          OR CAST(o.id AS VARCHAR(20)) LIKE '%' + @search + '%'
-                          OR ISNULL(o.customer_name, '') LIKE '%' + @search + '%'
-                          OR ISNULL(p.reference_number, '') LIKE '%' + @search + '%'
-                          OR " + procExpr + @" LIKE '%' + @search + '%'
-                          OR EXISTS (
-                              SELECT 1 FROM dbo.order_items oi2
-                              WHERE oi2.order_id = o.id AND ISNULL(oi2.name, '') LIKE '%' + @search + '%'
-                          )
-                      )
-                    ORDER BY o.id DESC;";
-
+SELECT
+o.id,
+o.created_at,
+ISNULL(NULLIF(o.customer_name, ''), 'Walk-in') AS customer_name,
+ISNULL(NULLIF(o.order_type, ''), 'Dine-in') AS order_type,
+" + procExpr + @" AS processed_by,
+ISNULL(p.payment_method, 'Cash') AS payment_method,
+ISNULL(NULLIF(p.reference_number, ''), '-') AS reference_number,
+ISNULL(o.subtotal, o.total_amount) AS subtotal,
+" + discTypeExpr + @" AS discount_type,
+ISNULL(o.discount_amount, 0) AS discount_amount,
+o.total_amount,
+ISNULL(o.refund_reason, '') AS refund_reason,
+ISNULL(o.refund_notes, '') AS refund_notes,
+CASE
+WHEN LOWER(o.status) IN ('refunded', 'cancelled') THEN 'Refunded'
+WHEN LOWER(o.status) = 'pending' THEN 'Pending'
+ELSE 'Paid'
+END AS status
+FROM dbo.orders o
+LEFT JOIN dbo.payments p ON p.order_id = o.id
+WHERE 1 = 1
+" + statusCondition + @"
+AND (
+@search = ''
+OR CAST(o.id AS VARCHAR(20)) LIKE '%' + @search + '%'
+OR ISNULL(o.customer_name, '') LIKE '%' + @search + '%'
+OR ISNULL(p.reference_number, '') LIKE '%' + @search + '%'
+OR " + procExpr + @" LIKE '%' + @search + '%'
+OR EXISTS (
+SELECT 1 FROM dbo.order_items oi2
+WHERE oi2.order_id = o.id AND ISNULL(oi2.name, '') LIKE '%' + @search + '%'
+)
+)
+ORDER BY o.id DESC;";
                 using (SqlCommand cmd = new SqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@search", search);
@@ -1170,9 +1117,11 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     {
                         while (r.Read())
                         {
+                            int oid = Convert.ToInt32(r["id"]);
+                            idList.Add(oid);
                             rows.Add(new TransactionExportRow
                             {
-                                Id = Convert.ToInt32(r["id"]),
+                                Id = oid,
                                 CreatedAt = Convert.ToDateTime(r["created_at"]),
                                 CustomerName = r["customer_name"].ToString(),
                                 OrderType = r["order_type"].ToString(),
@@ -1190,14 +1139,15 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         }
                     }
                 }
-
-                var itemsMap = LoadItemsBreakdownMap(conn, rows.Select(x => x.Id).ToList());
-                foreach (var row in rows)
+                int[] idsArr = (int[])idList.ToArray(typeof(int));
+                Hashtable itemsMap = LoadItemsBreakdownMap(conn, idsArr);
+                foreach (TransactionExportRow row in rows)
                 {
-                    if (itemsMap.TryGetValue(row.Id, out var info))
+                    ItemsBreakdownInfo info = itemsMap[row.Id] as ItemsBreakdownInfo;
+                    if (info != null)
                     {
-                        row.ItemsSummary = info.summary;
-                        row.TotalQty = info.totalQty;
+                        row.ItemsSummary = info.Summary;
+                        row.TotalQty = info.TotalQty;
                     }
                     else
                     {
@@ -1206,14 +1156,13 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                     }
                 }
             }
-            return rows;
+            return (TransactionExportRow[])rows.ToArray(typeof(TransactionExportRow));
         }
-
         private void btnExportCSV_Click(object sender, EventArgs e)
         {
             using (SaveFileDialog sfd = new SaveFileDialog
             {
-                Filter = "Excel CSV Audit File (*.csv)|*.csv",
+                Filter = "Excel CSV Audit File (.csv)|.csv",
                 DefaultExt = "csv",
                 FileName = "RestoFlow_DetailedAudit_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".csv"
             })
@@ -1222,39 +1171,53 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                 {
                     try
                     {
-                        var allRows = FetchDetailedFilteredTransactions();
-                        if (allRows.Count == 0)
+                        TransactionExportRow[] allRows = FetchDetailedFilteredTransactions();
+                        if (allRows.Length == 0)
                         {
                             MessageBox.Show("No matching transactions found to export.", "Export CSV", MessageBoxButtons.OK, MessageBoxIcon.Information);
                             return;
                         }
-
-                        var paidRows = allRows.Where(x => x.Status == "Paid").ToList();
-                        var voidRows = allRows.Where(x => x.Status == "Refunded").ToList();
-
-                        int totalPaidQty = paidRows.Sum(x => x.TotalQty);
-                        decimal grossTotal = paidRows.Sum(x => x.Subtotal);
-                        decimal discTotal = paidRows.Sum(x => x.DiscountAmount);
-                        decimal netCollected = paidRows.Sum(x => x.TotalAmount);
-                        decimal cashTotal = paidRows.Where(x => x.PaymentMethod.Equals("Cash", StringComparison.OrdinalIgnoreCase)).Sum(x => x.TotalAmount);
-                        decimal gcashTotal = paidRows.Where(x => x.PaymentMethod.Equals("GCash", StringComparison.OrdinalIgnoreCase)).Sum(x => x.TotalAmount);
-                        decimal cardTotal = paidRows.Where(x => x.PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase)).Sum(x => x.TotalAmount);
-                        decimal voidTotal = voidRows.Sum(x => x.TotalAmount);
-
+                        int paidCount = 0;
+                        int voidCount = 0;
+                        int totalPaidQty = 0;
+                        decimal grossTotal = 0m;
+                        decimal discTotal = 0m;
+                        decimal netCollected = 0m;
+                        decimal cashTotal = 0m;
+                        decimal gcashTotal = 0m;
+                        decimal cardTotal = 0m;
+                        decimal voidTotal = 0m;
+                        foreach (TransactionExportRow r in allRows)
+                        {
+                            if (r.Status == "Paid")
+                            {
+                                paidCount++;
+                                totalPaidQty += r.TotalQty;
+                                grossTotal += r.Subtotal;
+                                discTotal += r.DiscountAmount;
+                                netCollected += r.TotalAmount;
+                                if (r.PaymentMethod.Equals("Cash", StringComparison.OrdinalIgnoreCase)) cashTotal += r.TotalAmount;
+                                else if (r.PaymentMethod.Equals("GCash", StringComparison.OrdinalIgnoreCase)) gcashTotal += r.TotalAmount;
+                                else if (r.PaymentMethod.Equals("Card", StringComparison.OrdinalIgnoreCase)) cardTotal += r.TotalAmount;
+                            }
+                            else if (r.Status == "Refunded")
+                            {
+                                voidCount++;
+                                voidTotal += r.TotalAmount;
+                            }
+                        }
                         string filterStatus = cmbStatusFilter?.SelectedItem?.ToString() ?? "All statuses";
                         string searchFilter = string.IsNullOrWhiteSpace(txtSearchOrder?.Text) ? "None" : txtSearchOrder.Text.Trim();
-
                         StringBuilder csv = new StringBuilder();
                         csv.AppendLine(EscapeCsv(_restaurantName.ToUpper() + " - DETAILED TRANSACTION AUDIT & Z-READING LOG"));
                         csv.AppendLine(EscapeCsv("Generated: " + DateTime.Now.ToString("MMM dd, yyyy hh:mm:ss tt") + " | Accountable Owner: Store Owner"));
                         csv.AppendLine(EscapeCsv("Active Filter: " + filterStatus + " | Search Query: " + searchFilter));
                         csv.AppendLine();
-
                         csv.AppendLine("SECTION 1: END-OF-DAY PAYMENT & CASH DRAWER RECONCILIATION (PHP)");
                         csv.AppendLine("Metric,Value");
-                        csv.AppendLine("Total Records Exported," + allRows.Count);
-                        csv.AppendLine("Valid Paid Orders," + paidRows.Count);
-                        csv.AppendLine("Refunded Orders," + voidRows.Count);
+                        csv.AppendLine("Total Records Exported," + allRows.Length);
+                        csv.AppendLine("Valid Paid Orders," + paidCount);
+                        csv.AppendLine("Refunded Orders," + voidCount);
                         csv.AppendLine("Total Dishes Sold (Paid)," + totalPaidQty);
                         csv.AppendLine("Gross Sales Before Discounts (PHP)," + grossTotal.ToString("F2"));
                         csv.AppendLine("Total Discounts Applied (PHP)," + discTotal.ToString("F2"));
@@ -1264,16 +1227,18 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                         csv.AppendLine("  - Card Terminal Collections (PHP)," + cardTotal.ToString("F2"));
                         csv.AppendLine("Total Refunded Amount (PHP)," + voidTotal.ToString("F2"));
                         csv.AppendLine();
-
                         csv.AppendLine("SECTION 2: ITEMIZED TRANSACTION AUDIT TRAIL");
                         csv.AppendLine("Order #,Date,Time,Customer,Order Type,Items Ordered,Total Qty,Subtotal (PHP),Discount Type,Discount (PHP),Net Total (PHP),Payment Mode,Ref / Approval #,Status,Refund Reason,Refund Explanation,Processed By");
-
-                        foreach (var r in allRows)
+                        foreach (TransactionExportRow r in allRows)
                         {
+                            string q = ((char)34).ToString();
+                            string eqPrefix = q + "=" + q + q;
+                            string eqSuffix = q + q + q;
+
                             csv.AppendLine(string.Join(",",
                                 EscapeCsv("#" + r.Id),
-                                "\"=\"\"" + r.CreatedAt.ToString("MM/dd/yyyy") + "\"\"\"",
-                                "\"=\"\"" + r.CreatedAt.ToString("hh:mm tt") + "\"\"\"",
+                                eqPrefix + r.CreatedAt.ToString("MM/dd/yyyy") + eqSuffix,
+                                eqPrefix + r.CreatedAt.ToString("hh:mm tt") + eqSuffix,
                                 EscapeCsv(r.CustomerName),
                                 EscapeCsv(r.OrderType),
                                 EscapeCsv(r.ItemsSummary),
@@ -1297,7 +1262,7 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
                             "",
                             "",
                             "",
-                            EscapeCsv(paidRows.Count + " Paid Order(s)"),
+                            EscapeCsv(paidCount + " Paid Order(s)"),
                             totalPaidQty.ToString(),
                             grossTotal.ToString("F2"),
                             "",
@@ -1331,9 +1296,10 @@ IF COL_LENGTH('dbo.orders', 'refund_notes') IS NULL
         private static string EscapeCsv(string val)
         {
             val = val ?? "";
-            if (val.Contains(",") || val.Contains("\"") || val.Contains("\n"))
+            string q = ((char)34).ToString();
+            if (val.Contains(",") || val.Contains(q) || val.Contains("\n"))
             {
-                return "\"" + val.Replace("\"", "\"\"") + "\"";
+                return q + val.Replace(q, q + q) + q;
             }
             return val;
         }
